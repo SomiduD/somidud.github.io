@@ -25,6 +25,7 @@ const SKILL_ICON_RULES = [
     ['mongo', '🍃'], ['firebase', '🔥'], ['sql server', '🗄️'], ['sqlite', '🪶'], ['schema', '📐'], ['mysql', '🐬'],
     ['docker', '🐳'], ['github actions', '🤖'], ['git', '🐙'], ['playwright', '🎭'], ['devtools', '🧪'], ['cdp', '🧪'],
     ['ai sdk', '✨'], ['gemini', '💎'], ['machine learning', '🧠'], ['esp32', '📡'], ['iot', '📶'], ['arduino', '🤖'], ['raspberry', '🍓'],
+    ['leadership', '🧭'], ['team', '🤝'], ['communication', '💬'], ['problem', '🧩'], ['time management', '⏱️'], ['adapt', '🔄'], ['creativ', '💡'], ['detail', '🔍'], ['english', '🔤'], ['sinhala', '🇱🇰'], ['tamil', '🇱🇰'],
     ['curation', '🗂️'], ['annotation', '🏷️'], ['validation', '✅'], ['ui/ux', '🎨'], ['design', '🎨'], ['figma', '🎨'], ['java', '☕'], ['r', '📉']
 ];
 function skillIcon(name) {
@@ -93,6 +94,7 @@ async function initMasterData() {
         base = getDefaultCV();
     }
     MASTER_CV_DATA = loadCVOverride() || base;
+    ['softSkills', 'languages', 'activities'].forEach(k => { if (MASTER_CV_DATA[k] === undefined && base[k] !== undefined) MASTER_CV_DATA[k] = base[k]; });
     refreshSiteFromCV();
 }
 
@@ -125,6 +127,16 @@ function renderExperience() {
                 <p>${esc(e.details)}</p>
             </div>
         </div>`).join('') : '<p style="color:var(--text-muted)">No experience added yet.</p>';
+    const acts = MASTER_CV_DATA.activities || [];
+    if (acts.length) wrap.innerHTML += '<h3 class="exp-subhead">Leadership &amp; Activities</h3>' + acts.map(e => `
+        <div class="exp-item reveal visible">
+            <div class="exp-dot"></div>
+            <div class="exp-card">
+                <div class="exp-top"><h3>${esc(e.role)}</h3>${e.period ? `<span class="exp-period">${esc(e.period)}</span>` : ''}</div>
+                <div class="exp-org">${esc(e.organization)}</div>
+                <p>${esc(e.details)}</p>
+            </div>
+        </div>`).join('');
 }
 
 // ============================================================
@@ -354,10 +366,17 @@ function toggleAccordion(header) {
 // ============================================================
 // SKILLS GRID
 // ============================================================
+function skillGroupsForSite() {
+    const g = Object.entries(MASTER_CV_DATA.skills || {});
+    if ((MASTER_CV_DATA.softSkills || []).length) g.push(['Soft Skills', MASTER_CV_DATA.softSkills]);
+    if ((MASTER_CV_DATA.languages || []).length) g.push(['Languages', MASTER_CV_DATA.languages.map(l => l.name + (l.level ? ' · ' + l.level : ''))]);
+    return g;
+}
+
 function renderSkillsGrid() {
     const container = document.getElementById('skills-container');
     if (!container) return;
-    container.innerHTML = Object.entries(MASTER_CV_DATA.skills || {}).map(([cat, skills]) => `
+    container.innerHTML = skillGroupsForSite().map(([cat, skills]) => `
         <div class="reveal">
             <div class="stack-cat-title">${esc(cat)}</div>
             <div class="stack-grid">

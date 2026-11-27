@@ -265,5 +265,39 @@ window.CV_DEFAULT = {
       "SomiduD.jpeg"
     ],
     "interval": 8
-  }
+  },
+  "softSkills": [
+    "Leadership",
+    "Team Collaboration",
+    "Communication",
+    "Problem Solving",
+    "Time Management",
+    "Adaptability",
+    "Creativity",
+    "Attention to Detail"
+  ],
+  "languages": [
+    {
+      "name": "English",
+      "level": "Professional proficiency"
+    },
+    {
+      "name": "Sinhala",
+      "level": "Native"
+    }
+  ],
+  "activities": [
+    {
+      "role": "Executive Lead — Social Media & Content Creation",
+      "organization": "CompuVate Association",
+      "period": "",
+      "details": "Leads the association's social media presence and content creation."
+    },
+    {
+      "role": "Computer Science Batch Representative",
+      "organization": "NSBM Green University",
+      "period": "",
+      "details": "Represents the Computer Science batch and acts as the link between students and the faculty."
+    }
+  ]
 };
