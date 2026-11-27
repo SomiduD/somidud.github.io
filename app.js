@@ -94,7 +94,7 @@ async function initMasterData() {
         base = getDefaultCV();
     }
     MASTER_CV_DATA = loadCVOverride() || base;
-    ['softSkills', 'languages', 'activities'].forEach(k => { if (MASTER_CV_DATA[k] === undefined && base[k] !== undefined) MASTER_CV_DATA[k] = base[k]; });
+    ['softSkills', 'languages', 'activities', 'references'].forEach(k => { if (MASTER_CV_DATA[k] === undefined && base[k] !== undefined) MASTER_CV_DATA[k] = base[k]; });
     refreshSiteFromCV();
 }
 

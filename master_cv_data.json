@@ -299,5 +299,25 @@
       "period": "",
       "details": "Represents the Computer Science batch and acts as the link between students and the faculty."
     }
+  ],
+  "references": [
+    {
+      "name": "Pavithra Subashini",
+      "position": "Head - Industry Collaboration Unit; Senior Lecturer",
+      "department": "Department of Software Engineering and Computer Security, Faculty of Computing",
+      "organization": "NSBM Green University",
+      "phone": "Mobile: +94 (77) 618 1390",
+      "email": "pavithras@nsbm.ac.lk",
+      "web": ""
+    },
+    {
+      "name": "Rasika Ranaweera (PhD)",
+      "position": "Head, Department of Software Engineering and Computing Security",
+      "department": "Faculty of Computing",
+      "organization": "NSBM Green University, Mahenwaththa, Pitipana, Homagama, Sri Lanka",
+      "phone": "Direct: +94 (11) 544 5000 | Mobile: +94 (76) 668 4965 | General: +94 (11) 544 6026",
+      "email": "ranaweera.r@nsbm.ac.lk",
+      "web": "www.nsbm.ac.lk"
+    }
   ]
 }

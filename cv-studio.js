@@ -158,6 +158,8 @@ function cvsBuildHTML() {
     blocks.soft = !side && CVS.sec.soft && soft.length ? [H('Soft Skills'), cols(soft)] : [];
     blocks.languages = !side && CVS.sec.languages && langs.length ? [H('Languages'), cols(langs.map(l => `<b>${esc(l.name)}</b>${l.level ? ' &#8212; ' + esc(l.level) : ''}`))] : [];
 
+    blocks.references = CVS.sec.references && (d.references || []).length ? [H('References'), ...d.references.map(r => `<div style="margin-bottom:8px;page-break-inside:avoid;color:#374151"><b style="color:#111827">${esc(r.name)}</b><br>${[r.position, r.department, r.organization].filter(Boolean).map(esc).join('<br>')}${r.phone ? '<br>' + esc(r.phone) : ''}${r.email ? '<br>Email: <a href="mailto:' + esc(r.email) + '" style="color:inherit;text-decoration:none">' + esc(r.email) + '</a>' : ''}${r.web ? '<br>Web: ' + esc(r.web) : ''}</div>`)] : [];
+
     // ---------- headers ----------
     const nm = cvsNameParts(p);
     const contactLine = links.map(([lab, val, href]) => href ? A(val, href, '#374151') : esc(val)).join(' &nbsp;|&nbsp; ');
@@ -187,7 +189,7 @@ function cvsBuildHTML() {
         </div>`;
     }
 
-    const body = [...(side ? [header] : [header]), ...blocks.summary, ...blocks.skills, ...blocks.experience, ...blocks.projects, ...blocks.education, ...blocks.activities, ...blocks.soft, ...blocks.languages];
+    const body = [...(side ? [header] : [header]), ...blocks.summary, ...blocks.skills, ...blocks.experience, ...blocks.projects, ...blocks.education, ...blocks.activities, ...blocks.soft, ...blocks.languages, ...blocks.references];
     const pad = side ? `${compact ? 36 : 44}px 40px 36px 290px` : `${compact ? 28 : 36}px 44px`;
     return `<div class="cv-doc" style="width:794px;box-sizing:border-box;${side ? 'position:relative;' : ''}padding:${pad};background:#fff;color:#1f2937;font-family:${fam};font-size:${fs}px;line-height:1.5;text-align:left">${sideHTML}${body.join('')}</div>`;
 }
@@ -206,7 +208,7 @@ function cvsEnsureDom() {
         </div>
         <div class="cvs-foot">
             <button class="btn btn-primary btn-sm" id="cvs-dl-pdf" onclick="cvsDownloadPDF()">⬇ Download PDF</button>
-            <button class="btn btn-outline btn-sm" onclick="cvsDownloadDoc()">📝 Word (.doc)</button>
+            <button class="btn btn-outline btn-sm" onclick="cvsDownloadDoc()">📝 Word</button>
             <button class="btn btn-ghost btn-sm" onclick="cvsPrint()">🖨 Print</button>
             <span id="cvs-status" class="cvs-status"></span>
         </div>
@@ -288,11 +290,11 @@ function cvsRenderControls() {
         <button class="btn btn-primary btn-sm" onclick="cvsApplyRole()">Tailor</button></div>
         <p class="cvs-note">Tailoring re-orders skills and picks the most relevant projects. You can still toggle anything below.</p></div>
     <div class="cvs-block"><h4>Layout</h4>
-        <div class="cvs-seg">${[['sidebar', 'Sidebar'], ['bars', 'Executive'], ['minimal', 'Minimal']].map(([t, l]) => `<button type="button" class="${CVS.template === t ? 'on' : ''}" onclick="cvsSet('template','${t}',true)">${l}</button>`).join('')}</div>
+        <div class="cvs-seg">${[['ats', 'ATS'], ['sidebar', 'Sidebar'], ['bars', 'Executive'], ['minimal', 'Minimal']].map(([t, l]) => `<button type="button" class="${CVS.template === t ? 'on' : ''}" onclick="cvsSet('template','${t}',true)">${l}</button>`).join('')}</div>
         <div class="cvs-seg">${['normal', 'compact'].map(t => `<button type="button" class="${CVS.size === t ? 'on' : ''}" onclick="cvsSet('size','${t}',true)">${t[0].toUpperCase() + t.slice(1)} spacing</button>`).join('')}</div>
         <div class="cvs-swatches">${CVS_ACCENTS.map(c => `<button type="button" class="cvs-swatch ${CVS.accent === c ? 'on' : ''}" style="background:${c}" aria-label="Colour ${c}" onclick="cvsSet('accent','${c}',true)"></button>`).join('')}<input type="color" value="${CVS.accent}" oninput="cvsSet('accent',this.value)" title="Custom colour"></div></div>
     <div class="cvs-block"><h4>Sections</h4><div class="cvs-grid2">
-        ${[['photo', 'Photo'], ['summary', 'Summary'], ['skills', 'Skills'], ['experience', 'Experience'], ['projects', 'Projects'], ['education', 'Education'], ['activities', 'Activities'], ['soft', 'Soft skills'], ['languages', 'Languages']].map(([k, l]) => chk(CVS.sec[k], `cvsSec('${k}',this.checked)`, l)).join('')}</div></div>
+        ${[['photo', 'Photo'], ['summary', 'Summary'], ['skills', 'Skills'], ['experience', 'Experience'], ['projects', 'Projects'], ['education', 'Education'], ['activities', 'Activities'], ['soft', 'Soft skills'], ['languages', 'Languages'], ['references', 'References']].map(([k, l]) => chk(CVS.sec[k], `cvsSec('${k}',this.checked)`, l)).join('')}</div></div>
     <div class="cvs-block"><h4>Headline &amp; summary</h4>
         <input class="cvs-input" type="text" value="${esc(CVS.headline)}" oninput="cvsSet('headline',this.value)">
         <textarea class="cvs-input" rows="5" oninput="cvsSet('summary',this.value)">${esc(CVS.summary)}</textarea></div>
@@ -452,6 +454,7 @@ function openCvEditor() {
         projects: (d.projects || []).map(p => ({ id: p.id, name: p.name || '', category: p.category || '', description: p.description || '', tech: (p.technologies || []).join(', '), github: p.github || '', live: p.live || '', youtubeUrl: p.youtubeUrl || '', orient: p.orient || 'auto', userAdded: !!p.userAdded })),
         education: (d.education || []).map(e => ({ institution: '', degree: '', period: '', details: '', ...e })),
         activities: (d.activities || []).map(e => ({ role: '', organization: '', period: '', details: '', ...e })),
+        references: (d.references || []).map(e => ({ name: '', position: '', department: '', organization: '', phone: '', email: '', web: '', ...e })),
         softSkills: (d.softSkills || []).join(', '),
         languages: (d.languages || []).map(l => l.name + (l.level ? ' | ' + l.level : '')).join('\n'),
     };
@@ -467,16 +470,17 @@ const CVE_FIELDS = {
     experience: [['role', 'Role / Title'], ['organization', 'Organisation'], ['period', 'Period'], ['details', 'Details', true]],
     projects: [['name', 'Name'], ['category', 'Category'], ['description', 'Description', true], ['tech', 'Technologies (comma separated)'], ['github', 'GitHub URL'], ['live', 'Live demo URL'], ['youtubeUrl', 'Video link (YouTube / Google Drive / TikTok / MP4)'], ['orient', 'Video orientation: auto, landscape, portrait or square']],
     education: [['degree', 'Degree / Qualification'], ['institution', 'Institution'], ['period', 'Period'], ['details', 'Details', true]],
+    references: [['name', 'Name'], ['position', 'Position'], ['department', 'Department / Faculty'], ['organization', 'Organisation / Address'], ['phone', 'Phone(s)'], ['email', 'Email'], ['web', 'Website']],
     activities: [['role', 'Role'], ['organization', 'Organisation'], ['period', 'Period (optional)'], ['details', 'Details', true]],
 };
-const CVE_TITLES = { experience: e => e.role || 'New experience', projects: p => p.name || 'New project', education: e => e.degree || 'New qualification', activities: e => e.role || 'New activity' };
+const CVE_TITLES = { experience: e => e.role || 'New experience', projects: p => p.name || 'New project', education: e => e.degree || 'New qualification', activities: e => e.role || 'New activity', references: e => e.name || 'New reference' };
 
 function cveInput(label, value, onInput, textarea) {
     const v = esc(value);
     return `<label class="cve-field"><span>${label}</span>${textarea ? `<textarea rows="3" oninput="${onInput}">${v}</textarea>` : `<input type="text" value="${v}" oninput="${onInput}">`}</label>`;
 }
 function cveList(sec) {
-    return `<div class="cve-section"><div class="cve-sec-head"><h3>${{ experience: '💼 Work experience', projects: '🚀 Projects', education: '🎓 Education', activities: '🌟 Leadership & activities' }[sec]} <small>(${CVE[sec].length})</small></h3>
+    return `<div class="cve-section"><div class="cve-sec-head"><h3>${{ experience: '💼 Work experience', projects: '🚀 Projects', education: '🎓 Education', activities: '🌟 Leadership & activities', references: '📇 References' }[sec]} <small>(${CVE[sec].length})</small></h3>
         <button class="btn btn-outline btn-sm" onclick="cveAdd('${sec}')">+ Add</button></div>
         ${CVE[sec].map((it, i) => `<details class="cve-item"><summary><span>${esc(CVE_TITLES[sec](it))}</span>
             <span class="cve-item-actions"><button type="button" title="Move up" onclick="event.preventDefault();cveMove('${sec}',${i},-1)">↑</button><button type="button" title="Move down" onclick="event.preventDefault();cveMove('${sec}',${i},1)">↓</button><button type="button" title="Delete" onclick="event.preventDefault();cveDel('${sec}',${i})">🗑</button></span></summary>
@@ -493,11 +497,11 @@ function cveRender() {
         ${CVE.skills.map((s, i) => `<div class="cve-skill-row"><input type="text" value="${esc(s.cat)}" placeholder="Group name" oninput="CVE.skills[${i}].cat=this.value"><input type="text" value="${esc(s.items)}" placeholder="Skill 1, Skill 2, …" oninput="CVE.skills[${i}].items=this.value"><button type="button" onclick="cveMove('skills',${i},-1)">↑</button><button type="button" onclick="cveMove('skills',${i},1)">↓</button><button type="button" onclick="cveDel('skills',${i})">🗑</button></div>`).join('')}</div>
     <div class="cve-section"><h3>🤝 Soft skills <small>(comma separated)</small></h3>${cveInput('Soft skills', CVE.softSkills, 'CVE.softSkills=this.value', true)}</div>
     <div class="cve-section"><h3>🗣️ Languages <small>(one per line: Language | Level)</small></h3>${cveInput('Languages', CVE.languages, 'CVE.languages=this.value', true)}</div>
-    ${cveList('experience')}${cveList('activities')}${cveList('projects')}${cveList('education')}`;
+    ${cveList('experience')}${cveList('activities')}${cveList('references')}${cveList('projects')}${cveList('education')}`;
 }
 function cveSetI(sec, i, f, v) { CVE[sec][i][f] = v; const s = document.querySelectorAll(`#cve-body details`); /* title refreshes on re-render */ }
 function cveAdd(sec) {
-    const blank = { experience: { role: '', organization: '', period: '', details: '' }, projects: { id: Date.now(), name: '', category: '', description: '', tech: '', github: 'https://github.com/somidud', live: '#', youtubeUrl: '', orient: 'auto', userAdded: true }, education: { institution: '', degree: '', period: '', details: '' }, activities: { role: '', organization: '', period: '', details: '' } }[sec];
+    const blank = { experience: { role: '', organization: '', period: '', details: '' }, projects: { id: Date.now(), name: '', category: '', description: '', tech: '', github: 'https://github.com/somidud', live: '#', youtubeUrl: '', orient: 'auto', userAdded: true }, education: { institution: '', degree: '', period: '', details: '' }, activities: { role: '', organization: '', period: '', details: '' }, references: { name: '', position: '', department: '', organization: '', phone: '', email: '', web: '' } }[sec];
     CVE[sec].push(blank); cveRender();
     const items = document.querySelectorAll('#cve-body details'); items[items.length - 1]?.setAttribute('open', '');
 }
@@ -517,6 +521,7 @@ function cveCollect() {
         projects: CVE.projects.filter(p => p.name.trim()).map(p => ({ id: p.id, name: p.name.trim(), category: p.category.trim(), description: p.description.trim(), technologies: p.tech.split(',').map(x => x.trim()).filter(Boolean), github: p.github.trim() || 'https://github.com/somidud', live: p.live.trim() || '#', youtubeUrl: p.youtubeUrl.trim(), orient: (p.orient || 'auto').trim().toLowerCase(), userAdded: !!p.userAdded })),
         education: CVE.education.filter(e => e.degree.trim() || e.institution.trim()),
         activities: CVE.activities.filter(e => e.role.trim() || e.organization.trim()),
+        references: CVE.references.filter(e => e.name.trim()),
         softSkills: CVE.softSkills.split(',').map(x => x.trim()).filter(Boolean),
         languages: CVE.languages.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [name, level] = l.split('|').map(x => x.trim()); return { name, level: level || '' }; }),
     };
