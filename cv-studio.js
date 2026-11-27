@@ -4,7 +4,7 @@
 // CV EDITOR  — admin-only editor for all CV data
 // ============================================================
 
-const CVS_ACCENTS = ['#1e2a44', '#1f2937', '#0f4c5c', '#5b1e2b', '#1f4d3a', '#2f2a6b'];
+const CVS_ACCENTS = ['#1e2a44', '#1f2937', '#0f4c5c', '#5b1e2b', '#1f4d3a', '#2f2a6b', '#0a7fe0'];
 let CVS_PHOTO = null;
 const CVS_ROLE_CHIPS = [
     ['📱 Mobile Dev', 'Flutter Mobile Developer'], ['🌐 Full-Stack', 'Full-Stack Web Developer'], ['⚛️ Frontend', 'React / Next.js Frontend Developer'],
@@ -132,8 +132,8 @@ function cvsBuildHTML() {
     const blocks = {};
     blocks.summary = CVS.sec.summary && CVS.summary.trim() ? [H(side ? 'Profile' : 'Professional Summary'), `<p style="margin:0;color:#374151">${esc(CVS.summary)}</p>`] : [];
     blocks.skills = CVS.sec.skills ? (() => {
-        const rows = CVS.catOrder.filter(c => CVS.cats.has(c) && d.skills[c]).map(c => {
-            const list = [...d.skills[c]].sort((x, y) => cvsScore(y, CVS.keywords) - cvsScore(x, CVS.keywords));
+        const rows = CVS.catOrder.filter(c => CVS.cats.has(c) && d.skills[c] && cvsSkillsFor(c).length).map(c => {
+            const list = [...cvsSkillsFor(c)].sort((x, y) => cvsScore(y, CVS.keywords) - cvsScore(x, CVS.keywords));
             return `<div style="margin-bottom:3px;color:#374151"><b style="color:#111827">${esc(c)}:</b> ${list.map(esc).join(', ')}</div>`;
         });
         return rows.length ? [H('Technical Skills'), ...rows] : [];
@@ -456,6 +456,7 @@ function openCvEditor() {
         activities: (d.activities || []).map(e => ({ role: '', organization: '', period: '', details: '', ...e })),
         references: (d.references || []).map(e => ({ name: '', position: '', department: '', organization: '', phone: '', email: '', web: '', ...e })),
         softSkills: (d.softSkills || []).join(', '),
+        mainStack: (d.mainStack || []).join(', '),
         languages: (d.languages || []).map(l => l.name + (l.level ? ' | ' + l.level : '')).join('\n'),
     };
     document.getElementById('cve-overlay').classList.add('open'); document.body.classList.add('modal-open');
@@ -495,6 +496,7 @@ function cveRender() {
     <div class="cve-section"><h3>📝 Professional summary</h3>${cveInput('Summary', CVE.summary, 'CVE.summary=this.value', true)}</div>
     <div class="cve-section"><div class="cve-sec-head"><h3>⚡ Skills <small>(group name + comma separated skills)</small></h3><button class="btn btn-outline btn-sm" onclick="cveAddSkill()">+ Add group</button></div>
         ${CVE.skills.map((s, i) => `<div class="cve-skill-row"><input type="text" value="${esc(s.cat)}" placeholder="Group name" oninput="CVE.skills[${i}].cat=this.value"><input type="text" value="${esc(s.items)}" placeholder="Skill 1, Skill 2, …" oninput="CVE.skills[${i}].items=this.value"><button type="button" onclick="cveMove('skills',${i},-1)">↑</button><button type="button" onclick="cveMove('skills',${i},1)">↓</button><button type="button" onclick="cveDel('skills',${i})">🗑</button></div>`).join('')}</div>
+    <div class="cve-section"><h3>⭐ Main tech stack <small>(comma separated, names exactly as in Skills — used by the CV's "Main stack" option)</small></h3>${cveInput('Main stack', CVE.mainStack, 'CVE.mainStack=this.value', true)}</div>
     <div class="cve-section"><h3>🤝 Soft skills <small>(comma separated)</small></h3>${cveInput('Soft skills', CVE.softSkills, 'CVE.softSkills=this.value', true)}</div>
     <div class="cve-section"><h3>🗣️ Languages <small>(one per line: Language | Level)</small></h3>${cveInput('Languages', CVE.languages, 'CVE.languages=this.value', true)}</div>
     ${cveList('experience')}${cveList('activities')}${cveList('references')}${cveList('projects')}${cveList('education')}`;
@@ -523,6 +525,7 @@ function cveCollect() {
         activities: CVE.activities.filter(e => e.role.trim() || e.organization.trim()),
         references: CVE.references.filter(e => e.name.trim()),
         softSkills: CVE.softSkills.split(',').map(x => x.trim()).filter(Boolean),
+        mainStack: CVE.mainStack.split(',').map(x => x.trim()).filter(Boolean),
         languages: CVE.languages.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [name, level] = l.split('|').map(x => x.trim()); return { name, level: level || '' }; }),
     };
 }

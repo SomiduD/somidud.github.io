@@ -135,7 +135,7 @@ function atsModel() {
     m.push({ t: 'contact', items: ci });
     if (sec.summary && CVS.summary.trim()) m.push({ t: 'h', text: 'Professional Summary' }, { t: 'p', text: CVS.summary.trim() });
     if (sec.skills) {
-        const rows = CVS.catOrder.filter(c => CVS.cats.has(c) && d.skills[c]).map(c => ({ t: 'skill', label: c, text: [...d.skills[c]].sort((a, b) => atsScoreAny(b) - atsScoreAny(a)).map(atsSkillLabel).join(', ') }));
+        const rows = CVS.catOrder.filter(c => CVS.cats.has(c) && d.skills[c] && cvsSkillsFor(c).length).map(c => ({ t: 'skill', label: c, text: [...cvsSkillsFor(c)].sort((a, b) => atsScoreAny(b) - atsScoreAny(a)).map(atsSkillLabel).join(', ') }));
         if (rows.length) m.push({ t: 'h', text: 'Technical Skills' }, ...rows);
     }
     const jobs = (list, head, role, org) => {

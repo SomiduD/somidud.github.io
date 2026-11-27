@@ -319,5 +319,32 @@ window.CV_DEFAULT = {
       "email": "ranaweera.r@nsbm.ac.lk",
       "web": "www.nsbm.ac.lk"
     }
+  ],
+  "mainStack": [
+    "Python",
+    "C#",
+    "Dart",
+    "PHP",
+    "TypeScript",
+    "JavaScript",
+    "React 18",
+    "Next.js 14 (App Router)",
+    "Tailwind CSS",
+    "Flutter",
+    "Node.js",
+    "Express.js",
+    "Socket.io (WebSockets)",
+    "JWT Authentication",
+    "Model Context Protocol (MCP)",
+    "MongoDB Atlas (Mongoose)",
+    "Firebase",
+    "SQL Server (SSMS)",
+    "Docker",
+    "GitHub Actions (CI/CD)",
+    "Git/GitHub",
+    "Playwright",
+    "Google Gemini",
+    "Vercel AI SDK",
+    "ESP32"
   ]
 };
