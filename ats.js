@@ -110,15 +110,33 @@ function atsTailor(role, jd) {
     const wantsPeople = [...ATS_SOFT].some(c => an.terms.has(c)) || an.terms.has('social media') || an.terms.has('content creation');
     CVS.acts = new Set((d.activities || []).map((a, i) => (wantsPeople || atsScoreText([a.role, a.organization, a.details].join(' ')) > 0) ? i : -1).filter(i => i >= 0));
     CVS.exp = new Set((d.experience || []).map((_, i) => i));
-    // summary built only from real data
+    // summary built only from real data (never emit generic placeholder role titles)
+    const cleanRole = atsCleanRole(role);
+    CVS.role = cleanRole;
     const skillNames = Object.values(d.skills || {}).flat();
     const matchedSkills = skillNames.filter(s => atsScoreText(s) > 0).slice(0, 8);
-    CVS.summary = (role ? `Seeking a ${role} position. ` : '') + (d.summary || '') + (matchedSkills.length ? ` Relevant strengths: ${matchedSkills.join(', ')}.` : '');
+    CVS.summary = (cleanRole ? `Targeting a ${cleanRole} role. ` : '') + (d.summary || '') + (matchedSkills.length ? ` Core strengths: ${matchedSkills.join(', ')}.` : '');
 }
 
+const ATS_BAD_ROLE = /^(job\s+description|about\s+(the\s+)?(job|role|us|company)|overview|role\s+overview|position\s+(summary|overview|description)|job\s+(summary|overview|details|posting)|summary|description|responsibilities|key\s+responsibilities|requirements|qualifications|who\s+we\s+are|what\s+you.?ll\s+do|we\s+are\s+hiring|introduction|company\s+overview|details|benefits|how\s+to\s+apply)$/i;
+function atsCleanRole(r) {
+    const s = String(r || '').replace(/^(job title|position|role)\s*[:\-]\s*/i, '').replace(/[|:–—-]+$/, '').trim();
+    if (!s || s.length < 3 || s.length > 65 || ATS_BAD_ROLE.test(s) || /^https?:/i.test(s)) return '';
+    return s;
+}
 function atsGuessRole(jd) {
-    const first = jd.split('\n').map(s => s.trim()).find(Boolean) || '';
-    return first.length <= 70 ? first.replace(/^(job title|position|role)\s*[:\-]\s*/i, '') : '';
+    const lines = String(jd || '').split('\n').map(s => s.trim()).filter(Boolean);
+    for (const l of lines.slice(0, 8)) {
+        const m = l.match(/^(?:job title|position|role)\s*[:\-]\s*(.+)$/i);
+        if (m) { const r = atsCleanRole(m[1]); if (r) return r; }
+    }
+    const m2 = String(jd || '').match(/(?:looking for|seeking|hiring)\s+(?:a|an)\s+([A-Z][A-Za-z0-9\/+\- ]{3,55}?(?:Engineering Intern(?:ship)?|Software Intern(?:ship)?|Intern(?:ship)?|Developer|Engineer|Architect|Analyst|Designer|Specialist|Trainee|Associate))\b/);
+    if (m2) { const r = atsCleanRole(m2[1]); if (r) return r; }
+    for (const l of lines.slice(0, 5)) {
+        const r = atsCleanRole(l);
+        if (r && /\b(intern|internship|developer|engineer|architect|analyst|designer|specialist|programmer|trainee|associate|devops|qa|scientist)\b/i.test(r)) return r;
+    }
+    return '';
 }
 
 // ---------- model (the single source for preview, PDF and DOCX) ----------
@@ -126,7 +144,8 @@ function atsModel() {
     const d = MASTER_CV_DATA, p = d.personal || {}, sec = CVS.sec, m = [];
     const U = s => /^(https?:|mailto:|tel:)/i.test(s) ? s : 'https://' + s;
     m.push({ t: 'name', text: p.fullName || p.name || '' });
-    if (CVS.headline) m.push({ t: 'title', text: CVS.headline });
+    const headLine = [CVS.headline, CVS.availability].filter(Boolean).join(' | ');
+    if (headLine) m.push({ t: 'title', text: headLine });
     const ci = [];
     if (p.phone) ci.push({ text: p.phone, url: 'tel:' + p.phone.replace(/[^+\d]/g, '') });
     if (p.email) ci.push({ text: p.email, url: 'mailto:' + p.email });
@@ -149,7 +168,7 @@ function atsModel() {
     if (sec.experience) jobs((d.experience || []).filter((_, i) => CVS.exp.has(i)), 'Work Experience', 'role', 'organization');
     if (sec.projects) {
         const byId = Object.fromEntries((d.projects || []).map(x => [x.id, x]));
-        const it = CVS.projOrder.filter(id => CVS.proj.has(id) && byId[id]).map(id => byId[id]);
+        const it = CVS.projOrder.filter(id => CVS.proj.has(id) && byId[id]).map(id => typeof cvsProjectView === 'function' ? cvsProjectView(byId[id]) : byId[id]);
         if (it.length) {
             m.push({ t: 'h', text: 'Projects' });
             it.forEach(pr => {
@@ -164,13 +183,16 @@ function atsModel() {
     }
     if (sec.education) {
         const it = (d.education || []).filter((_, i) => CVS.edu.has(i));
-        if (it.length) { m.push({ t: 'h', text: 'Education' }); it.forEach(e => m.push({ t: 'job', left: [e.degree, e.institution].filter(Boolean).join(' | '), right: e.period || '' })); }
+        if (it.length) { m.push({ t: 'h', text: 'Education' }); it.forEach(e => m.push({ t: 'job', left: [e.degree, e.institution].filter(Boolean).join(' | '), right: typeof cvsEduPeriod === 'function' ? cvsEduPeriod(e) : (e.period || '') })); }
     }
     if (sec.activities) jobs((d.activities || []).filter((_, i) => CVS.acts.has(i)), 'Leadership and Activities', 'role', 'organization');
     const soft = CVS.softList || d.softSkills || [];
     if (sec.soft && soft.length) m.push({ t: 'h', text: 'Soft Skills' }, { t: 'p', text: soft.join(', ') });
     if (sec.languages && (d.languages || []).length) m.push({ t: 'h', text: 'Languages' }, { t: 'p', text: d.languages.map(l => l.name + (l.level ? ' (' + l.level + ')' : '')).join(', ') });
-    if (sec.references && (d.references || []).length) {
+    const rm = typeof cvsRefMode === 'function' ? cvsRefMode() : (sec.references ? 'full' : 'off');
+    if (rm === 'request') {
+        m.push({ t: 'h', text: 'References' }, { t: 'p', text: 'References available upon request.' });
+    } else if (rm === 'full' && (d.references || []).length) {
         m.push({ t: 'h', text: 'References' });
         d.references.forEach(r => {
             m.push({ t: 'refname', text: r.name });
@@ -210,15 +232,24 @@ function atsHTML() {
 
 // ---------- PDF (real text) ----------
 function atsClean(s) {
-    return String(s ?? '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2026/g, '...').replace(/[\u2192\u2794]/g, '->').replace(/\u00A0/g, ' ')
-        .replace(/[^\x20-\x7E\xA0-\xFF\u2022\u2013\u2014]/g, '');
+    return String(s ?? '')
+        .replace(/[\u2018\u2019\u2032]/g, "'")
+        .replace(/[\u201C\u201D\u2033]/g, '"')
+        .replace(/[\u2013\u2014\u2212]/g, '-')
+        .replace(/\u2022/g, '-')
+        .replace(/\u2026/g, '...')
+        .replace(/[\u2192\u2794]/g, '->')
+        .replace(/\u00A0/g, ' ')
+        .replace(/[^\x20-\x7E]/g, '');
 }
 async function atsDownloadPDF() {
     if (!window.jspdf) { showToast('PDF engine could not load (offline?). Use Print and Save as PDF.', 'warning'); return; }
     const m = atsModel(), { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
-    const M = 17, W = 210 - 2 * M, BOT = 297 - 15, PT = 0.3528; let y = M;
-    const lh = size => size * PT * 1.3;
+    const compact = CVS.size === 'compact';
+    const M = compact ? 13 : 17, W = 210 - 2 * M, BOT = 297 - (compact ? 12 : 15), PT = 0.3528; let y = M;
+    const bodySz = compact ? 9.5 : 10;
+    const lh = size => size * PT * (compact ? 1.24 : 1.3);
     const ensure = h => { if (y + h > BOT) { pdf.addPage(); y = M; } };
     const font = (size, b, i) => { pdf.setFont('helvetica', b ? (i ? 'bolditalic' : 'bold') : (i ? 'italic' : 'normal')); pdf.setFontSize(size); };
     const para = (text, { size = 10, b = false, i = false, indent = 0, gap = 0 } = {}) => {
@@ -241,15 +272,15 @@ async function atsDownloadPDF() {
     pdf.setTextColor(0, 0, 0); pdf.setDrawColor(0, 0, 0);
     m.forEach((x, k) => {
         switch (x.t) {
-            case 'name': para(x.text, { size: 20, b: true, gap: 0.5 }); break;
-            case 'title': para(x.text, { size: 11, gap: 1 }); break;
-            case 'contact': inline(x.items); y += 1; break;
-            case 'h': ensure(16); y += 3.5; font(10.5, true); pdf.text(atsClean(x.text).toUpperCase(), M, y + lh(10.5) * 0.78); y += lh(10.5) + 0.3; pdf.setLineWidth(0.35); pdf.line(M, y, M + W, y); y += 1.8; break;
-            case 'p': para(x.text, { gap: 0.8 }); break;
-            case 'skill': { font(10, true); const lab = atsClean(x.label) + ': '; const lw = pdf.getTextWidth(lab); font(10, false); const lines = pdf.splitTextToSize(atsClean(x.text), W - lw); lines.forEach((l, i) => { ensure(lh(10)); if (i === 0) { font(10, true); pdf.text(lab, M, y + lh(10) * 0.78); font(10, false); } pdf.text(l, M + lw, y + lh(10) * 0.78); y += lh(10); }); y += 0.6; break; }
-            case 'job': { ensure(lh(10) * 3); y += 1.6; font(10, true); const rw = x.right ? pdf.getTextWidth(atsClean(x.right)) + 4 : 0; const lines = pdf.splitTextToSize(atsClean(x.left), W - rw); lines.forEach((l, i) => { ensure(lh(10)); pdf.text(l, M, y + lh(10) * 0.78); if (i === 0 && x.right) { font(10, false); pdf.text(atsClean(x.right), M + W, y + lh(10) * 0.78, { align: 'right' }); font(10, true); } y += lh(10); }); break; }
-            case 'sub': para(x.text, { size: 9.5, i: true }); break;
-            case 'b': { font(10, false); const lines = pdf.splitTextToSize(atsClean(x.text), W - 7); lines.forEach((l, i) => { ensure(lh(10)); if (i === 0) pdf.text('\u2022', M + 2, y + lh(10) * 0.78); pdf.text(l, M + 6, y + lh(10) * 0.78); y += lh(10); }); y += 0.3; break; }
+            case 'name': para(x.text, { size: compact ? 18 : 20, b: true, gap: 0.4 }); break;
+            case 'title': para(x.text, { size: compact ? 10 : 11, gap: 0.8 }); break;
+            case 'contact': inline(x.items, compact ? 9 : 9.5); y += 0.8; break;
+            case 'h': ensure(14); y += compact ? 2.4 : 3.5; font(bodySz + 0.5, true); pdf.text(atsClean(x.text).toUpperCase(), M, y + lh(bodySz + 0.5) * 0.78); y += lh(bodySz + 0.5) + 0.2; pdf.setLineWidth(0.35); pdf.line(M, y, M + W, y); y += compact ? 1.3 : 1.8; break;
+            case 'p': para(x.text, { size: bodySz, gap: compact ? 0.5 : 0.8 }); break;
+            case 'skill': { font(bodySz, true); const lab = atsClean(x.label) + ': '; const lw = pdf.getTextWidth(lab); font(bodySz, false); const lines = pdf.splitTextToSize(atsClean(x.text), W - lw); lines.forEach((l, i) => { ensure(lh(bodySz)); if (i === 0) { font(bodySz, true); pdf.text(lab, M, y + lh(bodySz) * 0.78); font(bodySz, false); } pdf.text(l, M + lw, y + lh(bodySz) * 0.78); y += lh(bodySz); }); y += compact ? 0.35 : 0.6; break; }
+            case 'job': { ensure(lh(bodySz) * 3); y += compact ? 1.1 : 1.6; font(bodySz, true); const rw = x.right ? pdf.getTextWidth(atsClean(x.right)) + 4 : 0; const lines = pdf.splitTextToSize(atsClean(x.left), W - rw); lines.forEach((l, i) => { ensure(lh(bodySz)); pdf.text(l, M, y + lh(bodySz) * 0.78); if (i === 0 && x.right) { font(bodySz, false); pdf.text(atsClean(x.right), M + W, y + lh(bodySz) * 0.78, { align: 'right' }); font(bodySz, true); } y += lh(bodySz); }); break; }
+            case 'sub': para(x.text, { size: bodySz - 0.5, i: true }); break;
+            case 'b': { font(bodySz, false); const lines = pdf.splitTextToSize(atsClean(x.text), W - 7); lines.forEach((l, i) => { ensure(lh(bodySz)); if (i === 0) pdf.text('-', M + 2, y + lh(bodySz) * 0.78); pdf.text(l, M + 6, y + lh(bodySz) * 0.78); y += lh(bodySz); }); y += compact ? 0.2 : 0.3; break; }
             case 'links': inline(x.items, 9); break;
             case 'refname': ensure(lh(10) * 3); y += 1.5; para(x.text, { b: true }); break;
             case 'pl': if (x.url) inline([x], 9.5); else para(x.text, { size: 9.5 }); break;

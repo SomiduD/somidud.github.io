@@ -86,7 +86,8 @@ function cvsTailor(role) {
     cats.sort((a, b) => b.s - a.s || a.i - b.i);
     CVS.catOrder = cats.map(x => x.c);
     const base = d.summary || '';
-    CVS.summary = `Seeking a ${role} position. ` + base;
+    const cr = typeof atsCleanRole === 'function' ? atsCleanRole(role) : role;
+    CVS.summary = (cr ? `Targeting a ${cr} role. ` : '') + base;
 }
 
 // ---------- document builder ----------
@@ -144,12 +145,12 @@ function cvsBuildHTML() {
     })() : [];
     blocks.projects = CVS.sec.projects ? (() => {
         const byId = Object.fromEntries((d.projects || []).map(x => [x.id, x]));
-        const it = CVS.projOrder.filter(id => CVS.proj.has(id) && byId[id]).map(id => byId[id]);
+        const it = CVS.projOrder.filter(id => CVS.proj.has(id) && byId[id]).map(id => typeof cvsProjectView === 'function' ? cvsProjectView(byId[id]) : byId[id]);
         return it.length ? [H('Key Projects'), ...it.map(pr => `<div style="margin-bottom:${compact ? 7 : 10}px;page-break-inside:avoid"><div style="color:#111827"><b>${esc(pr.name)}</b> <span style="color:#6b7280;font-size:${fs - 1}px">| ${esc(pr.category)}</span></div><div style="color:#374151">${esc(pr.description)}</div><div style="color:${a};font-size:${fs - 1}px;margin-top:1px"><b>Tech:</b> ${(pr.technologies || []).map(esc).join(', ')}</div>${cvsProjLinks(pr, fs, a)}</div>`)] : [];
     })() : [];
     blocks.education = CVS.sec.education ? (() => {
         const it = (d.education || []).filter((_, i) => CVS.edu.has(i));
-        return it.length ? [H('Education'), ...it.map(e => row(`<b>${esc(e.degree)}</b><br><span style="color:#374151">${esc(e.institution)}</span>`, esc(e.period)))] : [];
+        return it.length ? [H('Education'), ...it.map(e => row(`<b>${esc(e.degree)}</b><br><span style="color:#374151">${esc(e.institution)}</span>`, esc(typeof cvsEduPeriod === 'function' ? cvsEduPeriod(e) : e.period)))] : [];
     })() : [];
     blocks.activities = CVS.sec.activities ? (() => {
         const it = (d.activities || []).filter((_, i) => CVS.acts.has(i));
@@ -158,19 +159,20 @@ function cvsBuildHTML() {
     blocks.soft = !side && CVS.sec.soft && soft.length ? [H('Soft Skills'), cols(soft)] : [];
     blocks.languages = !side && CVS.sec.languages && langs.length ? [H('Languages'), cols(langs.map(l => `<b>${esc(l.name)}</b>${l.level ? ' &#8212; ' + esc(l.level) : ''}`))] : [];
 
-    blocks.references = CVS.sec.references && (d.references || []).length ? [H('References'), ...d.references.map(r => `<div style="margin-bottom:8px;page-break-inside:avoid;color:#374151"><b style="color:#111827">${esc(r.name)}</b><br>${[r.position, r.department, r.organization].filter(Boolean).map(esc).join('<br>')}${r.phone ? '<br>' + esc(r.phone) : ''}${r.email ? '<br>Email: <a href="mailto:' + esc(r.email) + '" style="color:inherit;text-decoration:none">' + esc(r.email) + '</a>' : ''}${r.web ? '<br>Web: ' + esc(r.web) : ''}</div>`)] : [];
+    const _rm = typeof cvsRefMode === 'function' ? cvsRefMode() : (CVS.sec.references ? 'full' : 'off');
+    blocks.references = _rm === 'request' ? [H('References'), `<p style="margin:0;color:#374151">References available upon request.</p>`] : (_rm === 'full' && (d.references || []).length ? [H('References'), ...d.references.map(r => `<div style="margin-bottom:8px;page-break-inside:avoid;color:#374151"><b style="color:#111827">${esc(r.name)}</b><br>${[r.position, r.department, r.organization].filter(Boolean).map(esc).join('<br>')}${r.phone ? '<br>' + esc(r.phone) : ''}${r.email ? '<br>Email: <a href="mailto:' + esc(r.email) + '" style="color:inherit;text-decoration:none">' + esc(r.email) + '</a>' : ''}${r.web ? '<br>Web: ' + esc(r.web) : ''}</div>`)] : []);
 
     // ---------- headers ----------
     const nm = cvsNameParts(p);
     const contactLine = links.map(([lab, val, href]) => href ? A(val, href, '#374151') : esc(val)).join(' &nbsp;|&nbsp; ');
     let header = '';
     if (side) {
-        header = `<div style="margin-bottom:4px"><div style="font-size:${compact ? 30 : 34}px;font-weight:300;letter-spacing:.01em;color:#1f2937;line-height:1.1">${esc(nm.first)}</div><div style="font-size:${compact ? 30 : 34}px;font-weight:800;color:${a};line-height:1.15">${esc(nm.last)}</div><div style="font-size:${fs}px;letter-spacing:.1em;text-transform:uppercase;color:#4b5563;margin-top:8px">${esc(CVS.headline)}</div></div>`;
+        header = `<div style="margin-bottom:4px"><div style="font-size:${compact ? 30 : 34}px;font-weight:300;letter-spacing:.01em;color:#1f2937;line-height:1.1">${esc(nm.first)}</div><div style="font-size:${compact ? 30 : 34}px;font-weight:800;color:${a};line-height:1.15">${esc(nm.last)}</div><div style="font-size:${fs}px;letter-spacing:.1em;text-transform:uppercase;color:#4b5563;margin-top:8px">${esc([CVS.headline, CVS.availability].filter(Boolean).join(' | '))}</div></div>`;
     } else {
         const img = photo ? `<img src="${photo.square}" width="${tpl === 'bars' ? 104 : 96}" height="${tpl === 'bars' ? 104 : 96}" alt="" style="display:block;width:${tpl === 'bars' ? 104 : 96}px;height:${tpl === 'bars' ? 104 : 96}px;${tpl === 'minimal' ? 'border-radius:50%;' : ''}object-fit:cover">` : '';
         header = `<table style="width:100%;border-collapse:collapse;${tpl === 'minimal' ? `border-bottom:2px solid ${a};` : ''}margin-bottom:2px"><tr><td style="vertical-align:middle;padding-bottom:${tpl === 'minimal' ? 12 : 4}px">
             <div style="font-size:${compact ? 25 : 29}px;font-weight:800;color:#111827;letter-spacing:-.01em;line-height:1.15">${esc(p.fullName || p.name)}</div>
-            <div style="font-size:${fs + 1}px;letter-spacing:.1em;text-transform:uppercase;color:${tpl === 'minimal' ? a : '#374151'};margin-top:5px">${esc(CVS.headline)}</div>
+            <div style="font-size:${fs + 1}px;letter-spacing:.1em;text-transform:uppercase;color:${tpl === 'minimal' ? a : '#374151'};margin-top:5px">${esc([CVS.headline, CVS.availability].filter(Boolean).join(' | '))}</div>
             <div style="font-size:${fs - 1}px;margin-top:8px;line-height:1.7">${contactLine}</div></td>
             ${img ? `<td style="width:${(tpl === 'bars' ? 104 : 96) + 16}px;text-align:right;vertical-align:middle">${img}</td>` : ''}</tr></table>`;
     }
@@ -270,7 +272,7 @@ function cvsRenderPreview() { cvsRenderFromHTML(cvsBuildHTML()); }
 
 function cvsSet(key, val, rerenderControls) { CVS[key] = val; if (rerenderControls) cvsRenderControls(); cvsRenderPreview(); }
 function cvsToggle(setName, val, on) { on ? CVS[setName].add(val) : CVS[setName].delete(val); cvsRenderPreview(); }
-function cvsSec(k, on) { CVS.sec[k] = on; cvsRenderPreview(); }
+function cvsSec(k, on) { CVS.sec[k] = on; if (k === 'references') CVS.refMode = on ? (CVS.refMode === 'off' ? 'request' : CVS.refMode) : 'off'; cvsRenderPreview(); }
 function cvsApplyRole(role) {
     role = (role ?? document.getElementById('cvs-role')?.value ?? '').trim();
     if (!role) { showToast('⚠️ Enter or pick a target role first', 'warning'); return; }
@@ -381,12 +383,22 @@ async function cvsDownloadPDF() {
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
         for (let i = 0; i < pages.length; i++) {
-            const canvas = await html2canvas(pages[i], { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, width: CVS_PAGE_W, height: CVS_PAGE_H, windowWidth: CVS_PAGE_W });
+            let target = pages[i], capW = CVS_PAGE_W, capH = CVS_PAGE_H;
+            if (target.hasAttribute('data-onepage')) {
+                capW = parseInt(target.getAttribute('data-fitw'), 10) || CVS_PAGE_W;
+                capH = Math.round(capW * (CVS_PAGE_H / CVS_PAGE_W));
+                const inner = target.firstElementChild;
+                inner.style.transform = ''; inner.style.width = capW + 'px'; inner.style.minHeight = capH + 'px';
+                host.style.width = capW + 'px';
+                target.style.width = capW + 'px'; target.style.height = capH + 'px';
+                target = inner;
+            }
+            const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0, x: 0, y: 0, width: capW, height: capH, windowWidth: capW });
             if (i) pdf.addPage('a4', 'portrait');
             pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
             // make links clickable in the PDF
-            const pr0 = pages[i].getBoundingClientRect(), k = 210 / CVS_PAGE_W;
-            pages[i].querySelectorAll('a[href]').forEach(a => { const r = a.getBoundingClientRect(); if (r.width) pdf.link((r.left - pr0.left) * k, (r.top - pr0.top) * k, r.width * k, r.height * k, { url: a.href }); });
+            const pr0 = target.getBoundingClientRect(), k = 210 / capW;
+            target.querySelectorAll('a[href]').forEach(a => { const r = a.getBoundingClientRect(); if (r.width) pdf.link((r.left - pr0.left) * k, (r.top - pr0.top) * k, r.width * k, r.height * k, { url: a.href }); });
         }
         pdf.save(cvsFileBase() + '.pdf');
         showToast('CV downloaded (' + pages.length + (pages.length > 1 ? ' pages)' : ' page)'), 'success'); cvsStatus('PDF saved');
