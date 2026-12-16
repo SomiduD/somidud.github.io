@@ -2,7 +2,7 @@ window.CV_DEFAULT = {
   "personal": {
     "name": "Somidu Dilankara",
     "fullName": "R. D. Somidu Dilankara Ranasinghe",
-    "headline": "Full-Stack Software Engineer | AI & IoT Developer",
+    "headline": "Computer Science Undergraduate, University of Plymouth | Full-Stack, AI & IoT Developer",
     "email": "somidu.d.ranasinghe@gmail.com",
     "phone": "071-5480383",
     "location": "Yakkala, Sri Lanka",
@@ -11,7 +11,7 @@ window.CV_DEFAULT = {
     "github": "github.com/somidud",
     "facebook": "facebook.com/share/1LGZ6LKfCR/"
   },
-  "summary": "Computer Science undergraduate (NSBM Green University / University of Plymouth, UK) building end-to-end software across full-stack web, applied AI, mobile, and IoT systems. Ships practical solutions—from a multilingual AI shopping agent powered by Google Gemini and MCP to real-time Socket.io/Docker platforms, Playwright/CDP predictive pipelines, and ESP32 autonomous hardware. Combines strong foundations in algorithms, relational database architecture, and object-oriented programming with user-centric UI/UX design.",
+  "summary": "Computer Science undergraduate at the University of Plymouth (NSBM Green University) building end-to-end software across full-stack web, applied AI, mobile, and IoT systems. Ships practical solutions—from a multilingual AI shopping agent powered by Google Gemini and MCP to real-time Socket.io/Docker platforms, Playwright/CDP predictive pipelines, and ESP32 autonomous hardware. Combines strong foundations in algorithms, relational database architecture, and object-oriented programming with user-centric UI/UX design.",
   "skills": {
     "Programming Languages": [
       "Python",

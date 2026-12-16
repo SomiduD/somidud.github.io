@@ -17,6 +17,69 @@ function tintRgb(rgb, ratio = 0.94) {
     return rgb.map(c => Math.round(c + (255 - c) * ratio));
 }
 
+// Crisp monochrome vector icons drawn with pure jsPDF paths (zero text tokens -> 100% ATS-safe, zero alignment drift)
+function drawMonoIcon(pdf, type, x, cy, sz, rgb) {
+    const r = sz / 2;
+    const top = cy - r;
+    const lw = Math.max(0.22, sz * 0.085);
+    pdf.setDrawColor(...rgb);
+    pdf.setFillColor(...rgb);
+    pdf.setLineWidth(lw);
+
+    if (type === 'email') {
+        pdf.roundedRect(x, top + sz * 0.14, sz, sz * 0.72, 0.25, 0.25, 'S');
+        pdf.line(x + 0.15, top + sz * 0.2, x + r, cy + sz * 0.06);
+        pdf.line(x + sz - 0.15, top + sz * 0.2, x + r, cy + sz * 0.06);
+    } else if (type === 'phone') {
+        // Minimal monochrome smartphone / handset silhouette
+        pdf.roundedRect(x + sz * 0.18, top + sz * 0.04, sz * 0.64, sz * 0.92, 0.35, 0.35, 'S');
+        pdf.line(x + sz * 0.34, top + sz * 0.22, x + sz * 0.66, top + sz * 0.22);
+        pdf.circle(x + r, top + sz * 0.8, sz * 0.06, 'F');
+    } else if (type === 'location') {
+        pdf.circle(x + r, top + sz * 0.38, sz * 0.30, 'S');
+        pdf.line(x + r - sz * 0.24, top + sz * 0.56, x + r, top + sz * 0.96);
+        pdf.line(x + r + sz * 0.24, top + sz * 0.56, x + r, top + sz * 0.96);
+        pdf.circle(x + r, top + sz * 0.38, sz * 0.09, 'F');
+    } else if (type === 'portfolio') {
+        // Monochrome globe
+        pdf.circle(x + r, cy, r * 0.88, 'S');
+        pdf.ellipse(x + r, cy, r * 0.42, r * 0.88, 'S');
+        pdf.line(x + sz * 0.08, cy, x + sz * 0.92, cy);
+    } else if (type === 'linkedin') {
+        // Monochrome LinkedIn rounded badge with pure-vector "i" and "n" (no pdf.text -> zero ATS noise)
+        pdf.roundedRect(x, top + sz * 0.04, sz, sz * 0.92, 0.45, 0.45, 'F');
+        pdf.setDrawColor(255, 255, 255);
+        pdf.setFillColor(255, 255, 255);
+        pdf.setLineWidth(Math.max(0.28, sz * 0.12));
+        // "i" dot & stem
+        pdf.circle(x + sz * 0.27, top + sz * 0.28, sz * 0.065, 'F');
+        pdf.line(x + sz * 0.27, top + sz * 0.44, x + sz * 0.27, top + sz * 0.77);
+        // "n" left stem, bridge, right stem
+        pdf.line(x + sz * 0.48, top + sz * 0.44, x + sz * 0.48, top + sz * 0.77);
+        pdf.line(x + sz * 0.48, top + sz * 0.48, x + sz * 0.73, top + sz * 0.48);
+        pdf.line(x + sz * 0.73, top + sz * 0.48, x + sz * 0.73, top + sz * 0.77);
+    } else if (type === 'github') {
+        // Monochrome GitHub badge: filled circle with clean white octocat head + ears
+        pdf.circle(x + r, cy, r * 0.92, 'F');
+        pdf.setFillColor(255, 255, 255);
+        pdf.setDrawColor(255, 255, 255);
+        // Head oval + two small ears + shoulders
+        pdf.ellipse(x + r, cy + sz * 0.02, sz * 0.29, sz * 0.22, 'F');
+        pdf.triangle(x + sz * 0.24, cy - sz * 0.08, x + sz * 0.30, cy - sz * 0.30, x + sz * 0.42, cy - sz * 0.15, 'F');
+        pdf.triangle(x + sz * 0.76, cy - sz * 0.08, x + sz * 0.70, cy - sz * 0.30, x + sz * 0.58, cy - sz * 0.15, 'F');
+        pdf.rect(x + sz * 0.38, cy + sz * 0.20, sz * 0.24, sz * 0.26, 'F');
+    } else if (type === 'video') {
+        pdf.roundedRect(x, top + sz * 0.14, sz, sz * 0.72, 0.3, 0.3, 'S');
+        pdf.triangle(x + sz * 0.40, top + sz * 0.33, x + sz * 0.40, top + sz * 0.67, x + sz * 0.70, cy, 'F');
+    } else {
+        // External link arrow
+        pdf.roundedRect(x, top + sz * 0.14, sz * 0.76, sz * 0.76, 0.2, 0.2, 'S');
+        pdf.line(x + sz * 0.42, cy + sz * 0.08, x + sz * 0.92, top + sz * 0.12);
+        pdf.line(x + sz * 0.62, top + sz * 0.12, x + sz * 0.92, top + sz * 0.12);
+        pdf.line(x + sz * 0.92, top + sz * 0.12, x + sz * 0.92, top + sz * 0.42);
+    }
+}
+
 // Measure & render engine for single-column templates (executive-ats, editorial, overleaf-jake)
 function renderSingleColPDF(jsPDFCtor, model, opts) {
     const tpl = model.meta.template;
@@ -74,23 +137,26 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
         return w;
     };
 
-    // Draw clean inline row of contact/project links with exact wrapping & zero overlap
-    const drawLinkRow = (items, sz, centered = false, sep = '  |  ') => {
+    // Draw clean inline row of contact/project links with crisp monochrome vector logos & exact wrapping
+    const drawLinkRow = (items, sz, centered = false, sep = '   |   ') => {
         setF(sz, false, false, muted);
         const h = lh(sz);
         const sw = pdf.getTextWidth(sep);
-        // Group items into lines first so centered mode works accurately
+        const iconSz = sz * PT * sc * 0.92;
+        const iconGap = 1.3 * sc;
         const lines = [[]];
         let curW = 0;
         items.forEach(it => {
             const txt = cvCleanAscii(it.label);
-            const w = pdf.getTextWidth(txt);
+            const tw = pdf.getTextWidth(txt);
+            const iw = it.type ? (iconSz + iconGap) : 0;
+            const w = iw + tw;
             const need = lines[lines.length - 1].length ? sw + w : w;
             if (lines[lines.length - 1].length && curW + need > W) {
-                lines.push([{ ...it, txt, w }]);
+                lines.push([{ ...it, txt, tw, iw, w }]);
                 curW = w;
             } else {
-                lines[lines.length - 1].push({ ...it, txt, w });
+                lines[lines.length - 1].push({ ...it, txt, tw, iw, w });
                 curW += need;
             }
         });
@@ -99,7 +165,12 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
             const totalW = line.reduce((acc, it, idx) => acc + it.w + (idx ? sw : 0), 0);
             let x = centered ? M + Math.max(0, (W - totalW) / 2) : M;
             const base = y + h * 0.78;
+            const iconCy = base - iconSz * 0.36;
             line.forEach((it, idx) => {
+                if (it.type) {
+                    drawMonoIcon(pdf, it.type, x, iconCy, iconSz, isLatex ? dark : accent);
+                    x += it.iw;
+                }
                 if (it.url) {
                     setF(sz, false, false, linkRgb);
                     drawLink(it.txt, x, base, it.url, sz);
@@ -107,9 +178,9 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
                     setF(sz, false, false, muted);
                     pdf.text(it.txt, x, base);
                 }
-                x += it.w;
+                x += it.tw;
                 if (idx < line.length - 1) {
-                    setF(sz, false, false, [160, 168, 180]);
+                    setF(sz, false, false, [170, 178, 190]);
                     pdf.text(sep, x, base);
                     x += sw;
                 }
@@ -314,7 +385,11 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
             }
             pr.bullets.forEach(b => drawBullet(b, 9.6));
             if (pr.links.length) {
-                const linkItems = pr.links.map(l => ({ label: cvShortLinkLabel(l), url: l.url }));
+                const linkItems = pr.links.map(l => ({
+                    type: l.label === 'GitHub' ? 'github' : (l.label === 'Video Demo' ? 'video' : 'link'),
+                    label: cvShortLinkLabel(l),
+                    url: l.url
+                }));
                 drawLinkRow(linkItems, 8.8, false, '   |   ');
             }
             y += 1.8 * sc;
@@ -534,13 +609,17 @@ function renderNordicSplitPDF(jsPDFCtor, model, opts) {
             });
             c.y += 0.4 * sc;
         };
-        c.linkLine = (label, url, sz = 8.6) => {
+        c.linkLine = (label, url, sz = 8.6, iconType = '') => {
             setF(sz, false, false, accent);
             const h = lh(sz);
-            const lines = pdf.splitTextToSize(cvCleanAscii(label), w);
-            lines.forEach(l => {
+            const iconSz = sz * PT * sc * 0.92;
+            const ind = iconType ? (iconSz + 1.5 * sc) : 0;
+            const lines = pdf.splitTextToSize(cvCleanAscii(label), w - ind);
+            lines.forEach((l, idx) => {
                 c.ensure(h);
-                drawLink(c.pg, l, x0, c.y + h * 0.78, url, sz);
+                const base = c.y + h * 0.78;
+                if (idx === 0 && iconType) drawMonoIcon(pdf, iconType, x0, base - iconSz * 0.36, iconSz, accent);
+                drawLink(c.pg, l, x0 + ind, base, url, sz);
                 c.y += h;
             });
             c.y += 0.5 * sc;
@@ -581,7 +660,7 @@ function renderNordicSplitPDF(jsPDFCtor, model, opts) {
             L.para(pr.name, 9.9, { b: true, rgb: dark, gap: 0.2 });
             if (pr.technologies.length) L.para('Tech: ' + pr.technologies.join(', '), 8.8, { i: true, rgb: accent, gap: 0.6 });
             pr.bullets.forEach(b => L.bullet(b, 9.2));
-            pr.links.forEach(l => L.linkLine(cvShortLinkLabel(l), l.url, 8.4));
+            pr.links.forEach(l => L.linkLine(cvShortLinkLabel(l), l.url, 8.4, l.label === 'GitHub' ? 'github' : (l.label === 'Video Demo' ? 'video' : 'link')));
             L.y += 1.6 * sc;
         });
     }
@@ -618,9 +697,18 @@ function renderNordicSplitPDF(jsPDFCtor, model, opts) {
 
     R.heading('Contact');
     p.contactLinks.forEach(c => {
-        R.para(c.type.toUpperCase(), 7.4, { b: true, rgb: muted, gap: 0.1 });
-        if (c.url) R.linkLine(c.label, c.url, 8.6);
-        else R.para(c.label, 8.6, { rgb: dark, gap: 0.8 });
+        if (c.url) {
+            R.linkLine(c.label, c.url, 8.5, c.type);
+            R.y += 0.4 * sc;
+        } else {
+            const h = lh(8.5), iconSz = 8.5 * PT * sc * 0.92, ind = iconSz + 1.5 * sc;
+            R.ensure(h);
+            const base = R.y + h * 0.78;
+            drawMonoIcon(pdf, c.type, R_X, base - iconSz * 0.36, iconSz, accent);
+            setF(8.5, false, false, dark);
+            pdf.text(cvCleanAscii(c.label), R_X + ind, base);
+            R.y += h + 0.9 * sc;
+        }
     });
 
     if (model.education.length) {
@@ -733,28 +821,33 @@ function cvGenerateCoverLetterPDF(jsPDFCtor, model) {
     pdf.text(cvCleanAscii(p.headline || ''), M, y + lh(10.5) * 0.7);
     y += lh(10.5) + 1.5;
 
-    // Clickable contact line
-    const sep = '  |  ';
-    setF(9.2, false, false, muted);
+    // Clickable contact line with monochrome vector icons
+    const sep = '   |   ';
+    setF(9.0, false, false, muted);
     const sw = pdf.getTextWidth(sep);
+    const ch = lh(9.0);
+    const iconSz = 9.0 * PT * 0.92, iconGap = 1.3;
     let x = M;
-    const ch = lh(9.2);
     p.contactLinks.forEach((c, idx) => {
         const txt = cvCleanAscii(c.label);
-        const w = pdf.getTextWidth(txt);
+        const tw = pdf.getTextWidth(txt);
+        const w = iconSz + iconGap + tw;
         if (x > M && x + w > M + W) { x = M; y += ch; }
+        const base = y + ch * 0.72;
+        drawMonoIcon(pdf, c.type, x, base - iconSz * 0.36, iconSz, isLatex ? dark : accent);
+        x += iconSz + iconGap;
         if (c.url) {
-            setF(9.2, false, false, accent);
-            pdf.textWithLink(txt, x, y + ch * 0.72, { url: c.url });
-            linksDrawn.push({ page: 1, text: txt, url: c.url, x, y, w, h: ch });
+            setF(9.0, false, false, accent);
+            pdf.textWithLink(txt, x, base, { url: c.url });
+            linksDrawn.push({ page: 1, text: txt, url: c.url, x, y, w: tw, h: ch });
         } else {
-            setF(9.2, false, false, muted);
-            pdf.text(txt, x, y + ch * 0.72);
+            setF(9.0, false, false, muted);
+            pdf.text(txt, x, base);
         }
-        x += w;
+        x += tw;
         if (idx < p.contactLinks.length - 1) {
-            setF(9.2, false, false, [160, 168, 180]);
-            pdf.text(sep, x, y + ch * 0.72);
+            setF(9.0, false, false, [160, 168, 180]);
+            pdf.text(sep, x, base);
             x += sw;
         }
     });

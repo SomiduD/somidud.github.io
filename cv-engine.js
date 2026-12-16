@@ -293,7 +293,7 @@ function cvCreateDefaultState(master) {
         hiringManager: 'Hiring Team',
         jdText: '',
         jdAnalysis: null,
-        headline: p.headline || 'Full-Stack Software Engineer | AI & IoT Developer',
+        headline: p.headline || 'Computer Science Undergraduate, University of Plymouth | Full-Stack, AI & IoT Developer',
         summary: d.summary || '',
         customSummary: false,
         coverLetterText: '',
@@ -343,7 +343,7 @@ function cvComposeNaturalSummary(master, state, matchedTechNames, topProjects) {
             ? `Proven builder behind ${projs[0].name}, combining reliable backend architecture with thoughtful user experience.`
             : 'Translates complex requirements into clean, maintainable, user-focused software.');
 
-    return `Computer Science undergraduate at NSBM Green University (University of Plymouth, UK${gradBit}) targeting the ${focus} role. Works hands-on across ${techPhrase}, grounded in data structures, algorithms, relational database architecture, and object-oriented engineering. ${buildHighlight}`;
+    return `Computer Science undergraduate at the University of Plymouth${gradBit} targeting the ${focus} role. Works hands-on across ${techPhrase}, grounded in data structures, algorithms, relational database architecture, and object-oriented engineering. ${buildHighlight}`;
 }
 
 // Natural, human-sounding Cover Letter builder — strictly grounded in MASTER_CV_DATA
@@ -358,7 +358,7 @@ function cvComposeCoverLetter(master, model, state) {
     const topSkills = model.skills.flatMap(g => g.items).slice(0, 7);
     const recentExp = model.experience[0];
 
-    const p1 = `I am writing to apply for the ${role} position${companyRef}. As a Computer Science undergraduate at NSBM Green University${state.gradYear ? ` (graduating in ${state.gradYear})` : ''}, I enjoy turning real problems into working software across web, mobile, AI, and embedded systems. My core toolkit includes ${topSkills.slice(0, 5).join(', ')}, and I bring both technical discipline and practical design sensibility to every project I ship.`;
+    const p1 = `I am writing to apply for the ${role} position${companyRef}. As a Computer Science undergraduate at the University of Plymouth${state.gradYear ? ` (graduating in ${state.gradYear})` : ''}, I enjoy turning real problems into working software across web, mobile, AI, and embedded systems. My core toolkit includes ${topSkills.slice(0, 5).join(', ')}, and I bring both technical discipline and practical design sensibility to every project I ship.`;
 
     let p2 = '';
     if (topProjs.length >= 2) {

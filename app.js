@@ -103,6 +103,9 @@ async function initMasterData() {
         if (MASTER_CV_DATA.personal.linkedin && MASTER_CV_DATA.personal.linkedin.includes('aaa819242')) {
             MASTER_CV_DATA.personal.linkedin = 'linkedin.com/in/somidu-dilankara'; migrated = true;
         }
+        if (MASTER_CV_DATA.personal.headline === 'Full-Stack Software Engineer | AI & IoT Developer') {
+            MASTER_CV_DATA.personal.headline = 'Computer Science Undergraduate, University of Plymouth | Full-Stack, AI & IoT Developer'; migrated = true;
+        }
         if (migrated) saveCVOverride();
     }
     ['softSkills', 'languages', 'activities', 'references', 'mainStack'].forEach(k => { if (MASTER_CV_DATA[k] === undefined && base[k] !== undefined) MASTER_CV_DATA[k] = base[k]; });
