@@ -164,7 +164,7 @@ function cvsRefresh() {
     let measuredPages = CVS.pageTarget || 2;
     if (window.jspdf?.jsPDF) {
         try {
-            const probe = cvGeneratePDFDoc(window.jspdf.jsPDF, CVS_MODEL, { photo: CVS_PHOTO, showPhoto: CVS.sec.photo });
+            const probe = cvGeneratePDFDoc(window.jspdf.jsPDF, CVS_MODEL, { photo: CVS_PHOTO, showPhoto: CVS.sec.photo, showIcons: CVS.showIcons, fontStyle: CVS.fontStyle });
             measuredPages = probe.pages;
             CVS_MODEL.atsAudit = cvComputeATSAudit(CVS_MODEL, CVS, measuredPages);
             CVS_MODEL.jobMatch = cvComputeJobMatch(MASTER_CV_DATA, CVS_MODEL, CVS);
@@ -211,7 +211,7 @@ function cvsRenderWorkspace() {
     const host = document.getElementById('cvs-preview');
     if (!host || !CVS_MODEL) return;
     if (CVS_TAB === 'cv') {
-        host.innerHTML = `<div id="cvs-sheet-outer" class="cvs-sheet-outer"><div id="cvs-sheet-wrap" class="cvs-sheet-wrap">${cvBuildPreviewHTML(CVS_MODEL, { view: 'cv', photo: CVS_PHOTO, showPhoto: CVS.sec.photo })}</div></div>`;
+        host.innerHTML = `<div id="cvs-sheet-outer" class="cvs-sheet-outer"><div id="cvs-sheet-wrap" class="cvs-sheet-wrap">${cvBuildPreviewHTML(CVS_MODEL, { view: 'cv', photo: CVS_PHOTO, showPhoto: CVS.sec.photo, showIcons: CVS.showIcons, fontStyle: CVS.fontStyle })}</div></div>`;
         cvsFitPreview();
     } else if (CVS_TAB === 'cover') {
         const clText = CVS_MODEL.coverLetter.paragraphs.join('\n\n');
@@ -223,7 +223,7 @@ function cvsRenderWorkspace() {
                 </div>
                 <textarea class="cvs-input" rows="7" oninput="CVS.customCoverLetter=true;CVS.coverLetterText=this.value;cvsRefresh()">${esc(clText)}</textarea>
             </div>
-            <div id="cvs-sheet-outer" class="cvs-sheet-outer"><div id="cvs-sheet-wrap" class="cvs-sheet-wrap">${cvBuildPreviewHTML(CVS_MODEL, { view: 'cover' })}</div></div>
+            <div id="cvs-sheet-outer" class="cvs-sheet-outer"><div id="cvs-sheet-wrap" class="cvs-sheet-wrap">${cvBuildPreviewHTML(CVS_MODEL, { view: 'cover', showIcons: CVS.showIcons, fontStyle: CVS.fontStyle })}</div></div>
         </div>`;
         cvsFitPreview();
     } else if (CVS_TAB === 'ats') {
@@ -378,6 +378,10 @@ function cvsRenderControls() {
             ${CV_TEMPLATES.map(t => `<button type="button" class="cvs-tpl-btn ${CVS.template === t.id ? 'on' : ''}" onclick="cvsSet('template','${t.id}',true)" title="${esc(t.desc)}">${esc(t.name)}</button>`).join('')}
         </div>
         <div class="cvs-seg">
+            <button type="button" class="${CVS.fontStyle !== 'sans' ? 'on' : ''}" onclick="cvsSet('fontStyle','serif',true)">Serif (ATS/OCR-Safe)</button>
+            <button type="button" class="${CVS.fontStyle === 'sans' ? 'on' : ''}" onclick="cvsSet('fontStyle','sans',true)">Sans-Serif</button>
+        </div>
+        <div class="cvs-seg">
             ${[[2, '2 Pages (Intern)'], [1, '1 Page'], [0, 'Auto']].map(([n, l]) => `<button type="button" class="${CVS.pageTarget === n ? 'on' : ''}" onclick="cvsSet('pageTarget',${n},true)">${l}</button>`).join('')}
         </div>
         <div class="cvs-swatches">
@@ -401,6 +405,7 @@ function cvsRenderControls() {
             ${[['request', 'Upon request'], ['full', 'Full (2)'], ['off', 'Off']].map(([m, l]) => `<button type="button" class="${CVS.refMode === m ? 'on' : ''}" onclick="cvsRefMode('${m}')">${l}</button>`).join('')}
         </div>
         ${chk(CVS.hrSafe, 'CVS.hrSafe=this.checked;cvsRefresh()', 'HR-safe RPA / Analytics project framing')}
+        ${chk(CVS.showIcons, 'CVS.showIcons=this.checked;cvsRefresh()', 'Show monochrome vector icons (LinkedIn, GitHub, etc.)')}
         ${chk(CVS.sec.photo, "cvsSec('photo',this.checked)", 'Show profile photo (Editorial / Nordic Split)')}
     </div>
 
@@ -472,7 +477,7 @@ function cvsCopyText(text, okMsg) {
 function cvsDownloadPDF() {
     if (!window.jspdf?.jsPDF) { showToast('PDF library still loading — please check internet and retry', 'warning'); return; }
     CVS_MODEL = cvBuildModel(MASTER_CV_DATA, CVS);
-    const res = cvGeneratePDFDoc(window.jspdf.jsPDF, CVS_MODEL, { photo: CVS_PHOTO, showPhoto: CVS.sec.photo });
+    const res = cvGeneratePDFDoc(window.jspdf.jsPDF, CVS_MODEL, { photo: CVS_PHOTO, showPhoto: CVS.sec.photo, showIcons: CVS.showIcons, fontStyle: CVS.fontStyle });
     const filename = `${cvsFileBase()}_${CVS.template}.pdf`;
     res.pdf.save(filename);
     cvsStatus(`Saved ${filename} (${res.pages}p, ${res.links.length} clickable links)`);
@@ -482,7 +487,7 @@ function cvsDownloadPDF() {
 function cvsDownloadCoverPDF() {
     if (!window.jspdf?.jsPDF) { showToast('PDF library still loading — please check internet and retry', 'warning'); return; }
     CVS_MODEL = cvBuildModel(MASTER_CV_DATA, CVS);
-    const res = cvGenerateCoverLetterPDF(window.jspdf.jsPDF, CVS_MODEL);
+    const res = cvGenerateCoverLetterPDF(window.jspdf.jsPDF, CVS_MODEL, { showIcons: CVS.showIcons, fontStyle: CVS.fontStyle });
     const name = (MASTER_CV_DATA.personal?.name || 'Somidu').replace(/\s+/g, '_');
     const filename = `CoverLetter_${name}${CVS.company ? '_' + CVS.company.replace(/[^a-z0-9]+/gi, '_') : ''}.pdf`;
     res.pdf.save(filename);
@@ -546,7 +551,7 @@ function openCvEditor() {
         summary: d.summary || '',
         skills: Object.entries(d.skills || {}).map(([cat, l]) => ({ cat, items: l.join(', ') })),
         experience: (d.experience || []).map(e => ({ role: '', organization: '', period: '', details: '', ...e })),
-        projects: (d.projects || []).map(p => ({ id: p.id, name: p.name || '', category: p.category || '', description: p.description || '', tech: (p.technologies || []).join(', '), github: p.github || '', live: p.live || '', youtubeUrl: p.youtubeUrl || '', orient: p.orient || 'auto', userAdded: !!p.userAdded })),
+        projects: (d.projects || []).map(p => ({ id: p.id, name: p.name || '', category: p.category || '', period: p.period || '', description: p.description || '', tech: (p.technologies || []).join(', '), github: p.github || '', live: p.live || '', youtubeUrl: p.youtubeUrl || '', orient: p.orient || 'auto', userAdded: !!p.userAdded })),
         education: (d.education || []).map(e => ({ institution: '', degree: '', period: '', details: '', ...e })),
         activities: (d.activities || []).map(e => ({ role: '', organization: '', period: '', details: '', ...e })),
         references: (d.references || []).map(e => ({ name: '', position: '', department: '', organization: '', phone: '', email: '', web: '', ...e })),
@@ -565,7 +570,7 @@ function closeCvEditor() {
 
 const CVE_FIELDS = {
     experience: [['role', 'Role / Title'], ['organization', 'Organisation'], ['period', 'Period'], ['details', 'Details', true]],
-    projects: [['name', 'Name'], ['category', 'Category'], ['description', 'Description', true], ['tech', 'Technologies (comma separated)'], ['github', 'GitHub URL'], ['live', 'Live demo URL'], ['youtubeUrl', 'Video link (YouTube / Google Drive / TikTok / MP4)'], ['orient', 'Video orientation: auto, landscape, portrait or square']],
+    projects: [['name', 'Name'], ['category', 'Category'], ['period', 'Role / Period (optional)'], ['description', 'Description', true], ['tech', 'Technologies (comma separated)'], ['github', 'GitHub URL'], ['live', 'Live demo URL'], ['youtubeUrl', 'Video link (YouTube / Google Drive / TikTok / MP4)'], ['orient', 'Video orientation: auto, landscape, portrait or square']],
     education: [['degree', 'Degree / Qualification'], ['institution', 'Institution'], ['period', 'Period'], ['details', 'Details', true]],
     references: [['name', 'Name'], ['position', 'Position'], ['department', 'Department / Faculty'], ['organization', 'Organisation / Address'], ['phone', 'Phone(s)'], ['email', 'Email'], ['web', 'Website']],
     activities: [['role', 'Role'], ['organization', 'Organisation'], ['period', 'Period (optional)'], ['details', 'Details', true]]
@@ -599,7 +604,7 @@ function cveRender() {
 }
 function cveSetI(sec, i, f, v) { CVE[sec][i][f] = v; }
 function cveAdd(sec) {
-    const blank = { experience: { role: '', organization: '', period: '', details: '' }, projects: { id: Date.now(), name: '', category: '', description: '', tech: '', github: 'https://github.com/somidud', live: '#', youtubeUrl: '', orient: 'auto', userAdded: true }, education: { institution: '', degree: '', period: '', details: '' }, activities: { role: '', organization: '', period: '', details: '' }, references: { name: '', position: '', department: '', organization: '', phone: '', email: '', web: '' } }[sec];
+    const blank = { experience: { role: '', organization: '', period: '', details: '' }, projects: { id: Date.now(), name: '', category: '', period: '', description: '', tech: '', github: 'https://github.com/somidud', live: '#', youtubeUrl: '', orient: 'auto', userAdded: true }, education: { institution: '', degree: '', period: '', details: '' }, activities: { role: '', organization: '', period: '', details: '' }, references: { name: '', position: '', department: '', organization: '', phone: '', email: '', web: '' } }[sec];
     CVE[sec].push(blank); cveRender();
     const items = document.querySelectorAll('#cve-body details'); items[items.length - 1]?.setAttribute('open', '');
 }
@@ -616,7 +621,7 @@ function cveCollect() {
         summary: CVE.summary.trim(),
         skills,
         experience: CVE.experience.filter(e => e.role.trim() || e.organization.trim()),
-        projects: CVE.projects.filter(p => p.name.trim()).map(p => ({ id: p.id, name: p.name.trim(), category: p.category.trim(), description: p.description.trim(), technologies: p.tech.split(',').map(x => x.trim()).filter(Boolean), github: p.github.trim() || 'https://github.com/somidud', live: p.live.trim() || '#', youtubeUrl: p.youtubeUrl.trim(), orient: (p.orient || 'auto').trim().toLowerCase(), userAdded: !!p.userAdded })),
+        projects: CVE.projects.filter(p => p.name.trim()).map(p => ({ id: p.id, name: p.name.trim(), category: p.category.trim(), period: (p.period || '').trim(), description: p.description.trim(), technologies: p.tech.split(',').map(x => x.trim()).filter(Boolean), github: p.github.trim() || 'https://github.com/somidud', live: p.live.trim() || '#', youtubeUrl: p.youtubeUrl.trim(), orient: (p.orient || 'auto').trim().toLowerCase(), userAdded: !!p.userAdded })),
         education: CVE.education.filter(e => e.degree.trim() || e.institution.trim()),
         activities: CVE.activities.filter(e => e.role.trim() || e.organization.trim()),
         references: CVE.references.filter(e => e.name.trim()),

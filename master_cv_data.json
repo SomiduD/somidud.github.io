@@ -4,7 +4,7 @@
     "fullName": "R. D. Somidu Dilankara Ranasinghe",
     "headline": "Computer Science Undergraduate, University of Plymouth | Full-Stack, AI & IoT Developer",
     "email": "somidu.d.ranasinghe@gmail.com",
-    "phone": "071-5480383",
+    "phone": "+94 71 548 0383",
     "location": "Yakkala, Sri Lanka",
     "portfolio": "somidud.github.io",
     "linkedin": "linkedin.com/in/somidu-dilankara",
@@ -40,7 +40,8 @@
       "Socket.io (WebSockets)",
       "JWT Authentication",
       "Model Context Protocol (MCP)",
-      "Microservices"
+      "Microservices",
+      "Zod"
     ],
     "Databases": [
       "MongoDB Atlas (Mongoose)",
@@ -67,7 +68,15 @@
       "Neural Networks",
       "Google ML Kit",
       "ESP32",
-      "IoT Sensors"
+      "IoT Sensors",
+      "PyTorch",
+      "torchvision",
+      "OpenCV",
+      "scikit-learn",
+      "NumPy",
+      "pandas",
+      "Matplotlib / Seaborn",
+      "Jupyter / Google Colab"
     ],
     "CS Foundations & Security": [
       "Data Structures & Algorithms",
@@ -89,19 +98,19 @@
       "role": "Data Annotator",
       "organization": "Innodata Inc. (Freelance)",
       "period": "Jul 2026 – Oct 2026",
-      "details": "Text and image annotation, data curation and dataset validation for AI training pipelines."
+      "details": "Annotated and curated structured text and image datasets to support supervised AI model training pipelines. Performed multi-pass dataset validation and quality assurance checks to enforce strict labeling guidelines and data consistency."
     },
     {
       "role": "Graphic Designer / IT Technician",
       "organization": "Ananda Printers and Publisher",
       "period": "Feb 2024 – Aug 2025",
-      "details": "Produced print and digital designs while providing day-to-day IT support and hardware/software troubleshooting."
+      "details": "Designed print-ready layouts and digital visual assets for commercial publishing projects under tight turnaround schedules. Provided hands-on IT support, hardware and software troubleshooting, and workstation maintenance to maintain reliable daily operations."
     },
     {
       "role": "Freelance Graphic Designer",
       "organization": "Fiverr",
       "period": "Feb 2024 – Aug 2025",
-      "details": "Delivered custom graphic design work to international clients with a focus on clean, user-centric visuals."
+      "details": "Delivered custom branding and digital graphic design solutions for international clients with a focus on clean visual hierarchy. Managed end-to-end client communication, requirement gathering, and iterative revisions across concurrent design orders."
     }
   ],
   "projects": [
@@ -141,6 +150,55 @@
       "orient": "landscape",
       "github": "https://github.com/somidud",
       "live": "https://full-stack-dev-with-react-health-we.vercel.app/",
+      "userAdded": false
+    },
+    {
+      "id": 8,
+      "name": "CIFAR-10 Image Classification — Neural Network Comparison Study",
+      "category": "Deep Learning • PyTorch • Computer Vision",
+      "period": "",
+      "description": "Led a 4-member team (PUSL3123 AI & Machine Learning) to implement and benchmark MLP and CNN architectures on CIFAR-10 (60,000 RGB images, 10 classes) with a leakage-free 45k/5k/10k split and shared training contract. Built a 3-layer MLP (3.68M params, 52.6% accuracy) and a lightweight CNN (60k params, 71.0% accuracy), delivering an 18 pp gain with 61x fewer parameters; applied dropout and data augmentation (rotation, translation) to reach 76.5% accuracy. Conducted width and depth scaling across 9 CNN variants with fixed-seed, three-seed mean/std reporting and automated result serialisation across Colab notebooks.",
+      "technologies": [
+        "Python",
+        "PyTorch",
+        "torchvision",
+        "NumPy",
+        "pandas",
+        "scikit-learn",
+        "Matplotlib",
+        "Seaborn",
+        "Google Colab (T4 GPU)",
+        "Google Drive API",
+        "Git/GitHub"
+      ],
+      "youtubeUrl": "",
+      "orient": "auto",
+      "github": "https://github.com/SomiduD/AI-ML-Module-Cifar10-classification",
+      "live": "#",
+      "userAdded": false
+    },
+    {
+      "id": 9,
+      "name": "Real-Time Facial Expression Recognition (FER2013)",
+      "category": "Computer Vision • PyTorch • OpenCV",
+      "period": "",
+      "description": "Leading a 4-member team (PUSL3123 AI & Machine Learning) building a PyTorch CNN that classifies seven facial expressions from the FER2013 dataset. Responsible for the data pipeline, baseline CNN architecture, training engine, and team code integration. Designing controlled ablation experiments across data augmentation, batch normalisation, dropout, weight decay, and class weighting, and integrating the model into an OpenCV webcam app displaying live predictions with confidence scores.",
+      "technologies": [
+        "Python",
+        "PyTorch",
+        "torchvision",
+        "OpenCV",
+        "NumPy",
+        "scikit-learn",
+        "Matplotlib",
+        "Jupyter",
+        "Google Colab",
+        "Git/GitHub"
+      ],
+      "youtubeUrl": "",
+      "orient": "auto",
+      "github": "https://github.com/SomiduD/PUSL3123-Assignment-2-FER2013-Emotion-Recognition-Using-Deep-Learning",
+      "live": "#",
       "userAdded": false
     },
     {
@@ -242,6 +300,12 @@
       "details": "Scientific research methodologies and molecular biology fundamentals."
     },
     {
+      "institution": "Bandaranayake College, Gampaha",
+      "degree": "G.C.E. Advanced Level (Biology Stream)",
+      "period": "2023",
+      "details": "Advanced Level studies in the Biology stream."
+    },
+    {
       "institution": "National Institute of Business Management (NIBM)",
       "degree": "Advanced Certificate in English Language (Merit)",
       "period": "Nov 2022",
@@ -258,12 +322,6 @@
       "degree": "Diploma in English (International)",
       "period": "Aug 2018",
       "details": "Professional English communication."
-    },
-    {
-      "institution": "Bandaranayake College, Gampaha",
-      "degree": "G.C.E. Advanced Level (Biology Stream)",
-      "period": "2023",
-      "details": "Advanced Level studies in the Biology stream."
     },
     {
       "institution": "Bandaranayake College, Gampaha",
@@ -330,7 +388,7 @@
     },
     {
       "name": "Rasika Ranaweera (PhD)",
-      "position": "Head, Department of Software Engineering and Computing Security",
+      "position": "Head, Department of Software Engineering and Computer Security",
       "department": "Faculty of Computing",
       "organization": "NSBM Green University, Mahenwaththa, Pitipana, Homagama, Sri Lanka",
       "phone": "Direct: +94 (11) 544 5000 | Mobile: +94 (76) 668 4965 | General: +94 (11) 544 6026",
@@ -372,6 +430,15 @@
     "Google ML Kit",
     "ESP32",
     "Data Structures & Algorithms",
-    "Object-Oriented Programming (OOP)"
+    "Object-Oriented Programming (OOP)",
+    "C++",
+    "HTML/CSS",
+    "SQLite3",
+    "Zod",
+    "PyTorch",
+    "OpenCV",
+    "scikit-learn",
+    "NumPy",
+    "pandas"
   ]
 }

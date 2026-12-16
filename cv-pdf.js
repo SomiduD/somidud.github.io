@@ -85,7 +85,7 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
     const tpl = model.meta.template;
     const isLatex = tpl === 'overleaf-jake';
     const isEdit = tpl === 'editorial';
-    const fam = isLatex ? 'times' : 'helvetica';
+    const fam = (isLatex || opts.fontStyle !== 'sans') ? 'times' : 'helvetica';
     const accent = isLatex ? [15, 23, 42] : hexToRgb(model.meta.accent);
     const linkRgb = isLatex ? [15, 65, 140] : accent;
     const muted = [85, 95, 108];
@@ -137,6 +137,7 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
         return w;
     };
 
+    const useIcons = opts.showIcons === true;
     // Draw clean inline row of contact/project links with crisp monochrome vector logos & exact wrapping
     const drawLinkRow = (items, sz, centered = false, sep = '   |   ') => {
         setF(sz, false, false, muted);
@@ -149,7 +150,7 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
         items.forEach(it => {
             const txt = cvCleanAscii(it.label);
             const tw = pdf.getTextWidth(txt);
-            const iw = it.type ? (iconSz + iconGap) : 0;
+            const iw = (useIcons && it.type) ? (iconSz + iconGap) : 0;
             const w = iw + tw;
             const need = lines[lines.length - 1].length ? sw + w : w;
             if (lines[lines.length - 1].length && curW + need > W) {
@@ -167,7 +168,7 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
             const base = y + h * 0.78;
             const iconCy = base - iconSz * 0.36;
             line.forEach((it, idx) => {
-                if (it.type) {
+                if (useIcons && it.type) {
                     drawMonoIcon(pdf, it.type, x, iconCy, iconSz, isLatex ? dark : accent);
                     x += it.iw;
                 }
@@ -298,6 +299,24 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
         drawPara(model.summary, 9.8, { gapAfter: 1.2 });
     }
 
+    // ==================== EDUCATION (Top of Page 1, inline contiguous dates — never detaches in ATS/OCR) ====================
+    if (model.education.length) {
+        drawHeading('Education');
+        model.education.forEach(e => {
+            const sz = 10.0;
+            const h = lh(sz);
+            ensure(h * 2.2);
+            const degTxt = cvCleanAscii(e.degree);
+            const subLine = cvCleanAscii([e.institution, e.period].filter(Boolean).join('  |  '));
+            setF(sz, true, false, dark);
+            pdf.splitTextToSize(degTxt, W).forEach(l => { ensure(h); pdf.text(l, M, y + h * 0.78); y += h; });
+            setF(9.3, false, true, muted);
+            const ih = lh(9.3);
+            pdf.splitTextToSize(subLine, W).forEach(l => { ensure(ih); pdf.text(l, M, y + ih * 0.78); y += ih; });
+            y += 1.4 * sc;
+        });
+    }
+
     // ==================== SKILLS ====================
     if (model.skills.length) {
         drawHeading('Technical Skills');
@@ -328,29 +347,19 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
         });
     }
 
-    // ==================== WORK EXPERIENCE ====================
+    // ==================== WORK EXPERIENCE (Inline contiguous org | dates — never detaches in ATS/OCR) ====================
     if (model.experience.length) {
         drawHeading('Work Experience');
         model.experience.forEach(e => {
             const sz = 10.2;
             const h = lh(sz);
-            ensure(h * 3.2);
-            const roleTxt = cvCleanAscii(e.role);
-            const orgTxt = cvCleanAscii(e.organization);
-            const perTxt = cvCleanAscii(e.period);
+            ensure(h * 3.4);
             setF(sz, true, false, dark);
-            const perW = perTxt ? pdf.getTextWidth(perTxt) + 5 : 0;
-            const headLines = pdf.splitTextToSize(`${roleTxt}  -  ${orgTxt}`, W - perW);
-            headLines.forEach((l, idx) => {
-                ensure(h);
-                pdf.text(l, M, y + h * 0.78);
-                if (idx === 0 && perTxt) {
-                    setF(9.3, false, true, muted);
-                    pdf.text(perTxt, M + W, y + h * 0.78, { align: 'right' });
-                    setF(sz, true, false, dark);
-                }
-                y += h;
-            });
+            pdf.splitTextToSize(cvCleanAscii(e.role), W).forEach(l => { ensure(h); pdf.text(l, M, y + h * 0.78); y += h; });
+            const orgDate = cvCleanAscii([e.organization, e.period].filter(Boolean).join('  |  '));
+            setF(9.3, false, true, isEdit ? accent : muted);
+            const oh = lh(9.3);
+            pdf.splitTextToSize(orgDate, W).forEach(l => { ensure(oh); pdf.text(l, M, y + oh * 0.78); y += oh; });
             y += 0.5 * sc;
             e.bullets.forEach(b => drawBullet(b, 9.7));
             y += 1.4 * sc;
@@ -365,14 +374,11 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
             const h = lh(sz);
             ensure(h * 3.8);
             const nameTxt = cvCleanAscii(pr.name);
+            const perTxt = cvCleanAscii(pr.period);
             const techTxt = cvCleanAscii(pr.technologies.join(', '));
             setF(sz, true, false, dark);
-            pdf.text(nameTxt, M, y + h * 0.78);
-            if (isEdit && pr.category) {
-                setF(8.8, false, true, accent);
-                pdf.text(cvCleanAscii(pr.category), M + W, y + h * 0.78, { align: 'right' });
-            }
-            y += h;
+            const fullTitle = perTxt ? `${nameTxt}  |  ${perTxt}` : nameTxt;
+            pdf.splitTextToSize(fullTitle, W).forEach(l => { ensure(h); pdf.text(l, M, y + h * 0.78); y += h; });
             if (techTxt) {
                 setF(9.2, false, true, isEdit ? accent : muted);
                 const th = lh(9.2);
@@ -396,36 +402,6 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
         });
     }
 
-    // ==================== EDUCATION ====================
-    if (model.education.length) {
-        drawHeading('Education');
-        model.education.forEach(e => {
-            const sz = 10.0;
-            const h = lh(sz);
-            ensure(h * 2.2);
-            const degTxt = cvCleanAscii(e.degree);
-            const instTxt = cvCleanAscii(e.institution);
-            const perTxt = cvCleanAscii(e.period);
-            setF(sz, true, false, dark);
-            const perW = perTxt ? pdf.getTextWidth(perTxt) + 5 : 0;
-            const lines = pdf.splitTextToSize(degTxt, W - perW);
-            lines.forEach((l, idx) => {
-                ensure(h);
-                pdf.text(l, M, y + h * 0.78);
-                if (idx === 0 && perTxt) {
-                    setF(9.2, false, true, muted);
-                    pdf.text(perTxt, M + W, y + h * 0.78, { align: 'right' });
-                    setF(sz, true, false, dark);
-                }
-                y += h;
-            });
-            setF(9.4, false, false, muted);
-            const ih = lh(9.4);
-            pdf.splitTextToSize(instTxt, W).forEach(l => { ensure(ih); pdf.text(l, M, y + ih * 0.78); y += ih; });
-            y += 1.4 * sc;
-        });
-    }
-
     // ==================== LEADERSHIP & ACTIVITIES ====================
     if (model.activities.length) {
         drawHeading('Leadership and Activities');
@@ -434,19 +410,13 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
             const h = lh(sz);
             ensure(h * 2.6);
             setF(sz, true, false, dark);
-            const head = cvCleanAscii([a.role, a.organization].filter(Boolean).join('  -  '));
-            const per = cvCleanAscii(a.period);
-            const pw = per ? pdf.getTextWidth(per) + 5 : 0;
-            pdf.splitTextToSize(head, W - pw).forEach((l, idx) => {
-                ensure(h);
-                pdf.text(l, M, y + h * 0.78);
-                if (idx === 0 && per) {
-                    setF(9.2, false, true, muted);
-                    pdf.text(per, M + W, y + h * 0.78, { align: 'right' });
-                    setF(sz, true, false, dark);
-                }
-                y += h;
-            });
+            pdf.splitTextToSize(cvCleanAscii(a.role), W).forEach(l => { ensure(h); pdf.text(l, M, y + h * 0.78); y += h; });
+            const orgPer = cvCleanAscii([a.organization, a.period].filter(Boolean).join('  |  '));
+            if (orgPer) {
+                setF(9.2, false, true, muted);
+                const oh = lh(9.2);
+                pdf.splitTextToSize(orgPer, W).forEach(l => { ensure(oh); pdf.text(l, M, y + oh * 0.78); y += oh; });
+            }
             a.bullets.forEach(b => drawBullet(b, 9.6));
             y += 1.2 * sc;
         });
@@ -554,7 +524,7 @@ function renderNordicSplitPDF(jsPDFCtor, model, opts) {
 
     const lh = sz => sz * PT * 1.3 * sc;
     const setF = (sz, b = false, i = false, rgb = bodyRgb) => {
-        pdf.setFont('helvetica', b ? (i ? 'bolditalic' : 'bold') : (i ? 'italic' : 'normal'));
+        pdf.setFont(opts.fontStyle === 'sans' ? 'helvetica' : 'times', b ? (i ? 'bolditalic' : 'bold') : (i ? 'italic' : 'normal'));
         pdf.setFontSize(sz * sc);
         pdf.setTextColor(...rgb);
     };
@@ -567,6 +537,7 @@ function renderNordicSplitPDF(jsPDFCtor, model, opts) {
         return w;
     };
 
+    const useIcons = opts.showIcons === true;
     // Column cursor helper
     const makeCol = (x0, w) => {
         const c = { pg: 1, y: TOP };
@@ -613,12 +584,12 @@ function renderNordicSplitPDF(jsPDFCtor, model, opts) {
             setF(sz, false, false, accent);
             const h = lh(sz);
             const iconSz = sz * PT * sc * 0.92;
-            const ind = iconType ? (iconSz + 1.5 * sc) : 0;
+            const ind = (useIcons && iconType) ? (iconSz + 1.5 * sc) : 0;
             const lines = pdf.splitTextToSize(cvCleanAscii(label), w - ind);
             lines.forEach((l, idx) => {
                 c.ensure(h);
                 const base = c.y + h * 0.78;
-                if (idx === 0 && iconType) drawMonoIcon(pdf, iconType, x0, base - iconSz * 0.36, iconSz, accent);
+                if (idx === 0 && useIcons && iconType) drawMonoIcon(pdf, iconType, x0, base - iconSz * 0.36, iconSz, accent);
                 drawLink(c.pg, l, x0 + ind, base, url, sz);
                 c.y += h;
             });
@@ -658,6 +629,7 @@ function renderNordicSplitPDF(jsPDFCtor, model, opts) {
         model.projects.forEach(pr => {
             L.ensure(18 * sc);
             L.para(pr.name, 9.9, { b: true, rgb: dark, gap: 0.2 });
+            if (pr.period) L.para(pr.period, 8.6, { i: true, rgb: muted, gap: 0.2 });
             if (pr.technologies.length) L.para('Tech: ' + pr.technologies.join(', '), 8.8, { i: true, rgb: accent, gap: 0.6 });
             pr.bullets.forEach(b => L.bullet(b, 9.2));
             pr.links.forEach(l => L.linkLine(cvShortLinkLabel(l), l.url, 8.4, l.label === 'GitHub' ? 'github' : (l.label === 'Video Demo' ? 'video' : 'link')));
@@ -701,10 +673,10 @@ function renderNordicSplitPDF(jsPDFCtor, model, opts) {
             R.linkLine(c.label, c.url, 8.5, c.type);
             R.y += 0.4 * sc;
         } else {
-            const h = lh(8.5), iconSz = 8.5 * PT * sc * 0.92, ind = iconSz + 1.5 * sc;
+            const h = lh(8.5), iconSz = 8.5 * PT * sc * 0.92, ind = useIcons ? (iconSz + 1.5 * sc) : 0;
             R.ensure(h);
             const base = R.y + h * 0.78;
-            drawMonoIcon(pdf, c.type, R_X, base - iconSz * 0.36, iconSz, accent);
+            if (useIcons) drawMonoIcon(pdf, c.type, R_X, base - iconSz * 0.36, iconSz, accent);
             setF(8.5, false, false, dark);
             pdf.text(cvCleanAscii(c.label), R_X + ind, base);
             R.y += h + 0.9 * sc;
@@ -786,10 +758,11 @@ function cvGeneratePDFDoc(jsPDFCtor, model, opts = {}) {
 // ============================================================
 // COVER LETTER VECTOR PDF (Matches CV Accent & Typography, 1 Page)
 // ============================================================
-function cvGenerateCoverLetterPDF(jsPDFCtor, model) {
+function cvGenerateCoverLetterPDF(jsPDFCtor, model, opts = {}) {
     const tpl = model.meta.template;
     const isLatex = tpl === 'overleaf-jake';
-    const fam = isLatex ? 'times' : 'helvetica';
+    const fam = (isLatex || opts.fontStyle !== 'sans') ? 'times' : 'helvetica';
+    const useIcons = opts.showIcons === true;
     const accent = isLatex ? [15, 23, 42] : hexToRgb(model.meta.accent);
     const dark = [18, 24, 34];
     const body = [38, 44, 54];
@@ -831,11 +804,14 @@ function cvGenerateCoverLetterPDF(jsPDFCtor, model) {
     p.contactLinks.forEach((c, idx) => {
         const txt = cvCleanAscii(c.label);
         const tw = pdf.getTextWidth(txt);
-        const w = iconSz + iconGap + tw;
+        const iw = useIcons ? (iconSz + iconGap) : 0;
+        const w = iw + tw;
         if (x > M && x + w > M + W) { x = M; y += ch; }
         const base = y + ch * 0.72;
-        drawMonoIcon(pdf, c.type, x, base - iconSz * 0.36, iconSz, isLatex ? dark : accent);
-        x += iconSz + iconGap;
+        if (useIcons) {
+            drawMonoIcon(pdf, c.type, x, base - iconSz * 0.36, iconSz, isLatex ? dark : accent);
+            x += iw;
+        }
         if (c.url) {
             setF(9.0, false, false, accent);
             pdf.textWithLink(txt, x, base, { url: c.url });

@@ -24,7 +24,7 @@ const SKILL_ICON_RULES = [
     ['node', '🟢'], ['express', '🚂'], ['socket', '🔌'], ['jwt', '🔑'], ['mcp', '🧩'], ['model context', '🧩'],
     ['mongo', '🍃'], ['firebase', '🔥'], ['sql server', '🗄️'], ['sqlite', '🪶'], ['schema', '📐'], ['mysql', '🐬'],
     ['docker', '🐳'], ['github actions', '🤖'], ['git', '🐙'], ['playwright', '🎭'], ['devtools', '🧪'], ['cdp', '🧪'],
-    ['ai sdk', '✨'], ['gemini', '💎'], ['machine learning', '🧠'], ['esp32', '📡'], ['iot', '📶'], ['arduino', '🤖'], ['raspberry', '🍓'],
+    ['ai sdk', '✨'], ['gemini', '💎'], ['pytorch', '🔥'], ['torchvision', '👁️'], ['opencv', '📷'], ['scikit', '🧪'], ['numpy', '🔢'], ['pandas', '🐼'], ['matplotlib', '📈'], ['jupyter', '📓'], ['colab', '☁️'], ['machine learning', '🧠'], ['esp32', '📡'], ['iot', '📶'], ['arduino', '🤖'], ['raspberry', '🍓'],
     ['leadership', '🧭'], ['team', '🤝'], ['communication', '💬'], ['problem', '🧩'], ['time management', '⏱️'], ['adapt', '🔄'], ['creativ', '💡'], ['detail', '🔍'], ['english', '🔤'], ['sinhala', '🇱🇰'], ['tamil', '🇱🇰'],
     ['curation', '🗂️'], ['annotation', '🏷️'], ['validation', '✅'], ['ui/ux', '🎨'], ['design', '🎨'], ['figma', '🎨'], ['java', '☕'], ['r', '📉']
 ];
@@ -106,9 +106,26 @@ async function initMasterData() {
         if (MASTER_CV_DATA.personal.headline === 'Full-Stack Software Engineer | AI & IoT Developer') {
             MASTER_CV_DATA.personal.headline = 'Computer Science Undergraduate, University of Plymouth | Full-Stack, AI & IoT Developer'; migrated = true;
         }
+        if (MASTER_CV_DATA.personal.phone === '071-5480383') {
+            MASTER_CV_DATA.personal.phone = '+94 71 548 0383'; migrated = true;
+        }
         if (migrated) saveCVOverride();
     }
     ['softSkills', 'languages', 'activities', 'references', 'mainStack'].forEach(k => { if (MASTER_CV_DATA[k] === undefined && base[k] !== undefined) MASTER_CV_DATA[k] = base[k]; });
+    // Ensure newly added default projects (e.g. CIFAR-10 & FER2013) appear & stay synced even if browser has a cached override
+    if (Array.isArray(base.projects) && Array.isArray(MASTER_CV_DATA.projects)) {
+        let projChanged = false;
+        const haveIds = new Set(MASTER_CV_DATA.projects.map(p => p.id));
+        const missingProjs = base.projects.filter(p => (p.id === 8 || p.id === 9) && !haveIds.has(p.id));
+        if (missingProjs.length) {
+            MASTER_CV_DATA.projects.splice(Math.min(2, MASTER_CV_DATA.projects.length), 0, ...missingProjs);
+            projChanged = true;
+        }
+        MASTER_CV_DATA.projects.forEach(p => {
+            if ((p.id === 8 || p.id === 9) && p.period) { p.period = ''; projChanged = true; }
+        });
+        if (projChanged) saveCVOverride();
+    }
     refreshSiteFromCV();
 }
 

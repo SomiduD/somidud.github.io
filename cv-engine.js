@@ -82,6 +82,14 @@ const CV_TAXONOMY = {
     'selenium': ['selenium'],
     'ai / llm': ['ai', 'artificial intelligence', 'generative ai', 'genai', 'llm', 'llms', 'large language model', 'vercel ai sdk'],
     'google gemini': ['gemini', 'google gemini'],
+    'pytorch': ['pytorch', 'torch', 'torchvision'],
+    'opencv': ['opencv', 'cv2', 'computer vision'],
+    'scikit-learn': ['scikit-learn', 'sklearn', 'scikit learn'],
+    'numpy': ['numpy'],
+    'pandas': ['pandas'],
+    'matplotlib': ['matplotlib', 'seaborn'],
+    'jupyter': ['jupyter', 'google colab', 'colab'],
+    'cnn / deep learning': ['cnn', 'convolutional neural network', 'mlp', 'deep learning', 'neural networks', 'image classification', 'facial expression'],
     'machine learning': ['machine learning', 'ml', 'predictive analytics', 'predictive modeling', 'markov chains', 'google ml kit', 'ml kit'],
     'zod': ['zod'],
     'esp32': ['esp32'],
@@ -127,7 +135,7 @@ const CV_ALL_ALIASES = new Set(Object.values(CV_TAXONOMY).flat());
 const CV_HR_SAFE_MAP = {
     3: {
         name: 'Automated Web RPA & Predictive Analytics Engine',
-        category: 'Data Engineering | Automation | Analytics',
+        category: 'Data Engineering • Automation • Analytics',
         description: 'Engineered a browser automation and predictive analytics pipeline using Python, Playwright, and Chrome DevTools Protocol (CDP). Implemented a dual-engine scoring pipeline combining statistical frequency analysis with a 15-factor pattern engine (Markov chains and gap detection) backed by SQLite3 for real-time dataset evaluation and filtering.'
     }
 };
@@ -286,8 +294,10 @@ function cvCreateDefaultState(master) {
         stackMode: 'main', // 'main' | 'full'
         refMode: 'full', // 'full' | 'request' | 'off' — include both referees on all CVs by default
         hrSafe: true,
-        gradYear: '',
-        availability: 'Software Engineering Intern',
+        showIcons: false, // off by default so OCR/vision parsers never misread icons as ☐/■; toggleable in Studio
+        fontStyle: 'serif', // 'serif' (Times — eliminates AI->Al / IoT->loT OCR bugs) | 'sans' (Helvetica)
+        gradYear: '2027',
+        availability: 'Seeking Software Engineering Internship',
         role: '',
         company: '',
         hiringManager: 'Hiring Team',
@@ -406,7 +416,7 @@ function cvTailorState(master, state, roleInput, jdInput, companyInput) {
     else if (analysis && analysis.company && !state.company) state.company = analysis.company;
 
     if (state.role) {
-        state.availability = state.role;
+        state.availability = /^seeking\b/i.test(state.role) ? state.role : `Seeking ${state.role}`;
     }
 
     // 1. Rank & pick projects (3 for 1-page, 4-5 for 2-page intern CV)
@@ -606,6 +616,7 @@ function cvBuildModel(master, state) {
                 id: pr.id,
                 name: pr.name || '',
                 category: pr.category || '',
+                period: pr.period || '',
                 technologies: [...(pr.technologies || [])],
                 bullets: cvSentences(pr.description),
                 live: liveUrl,
@@ -716,6 +727,10 @@ function cvModelPlainText(model) {
     out.push([model.personal.headline, model.personal.availability].filter(Boolean).join(' | '));
     out.push(model.personal.contactLinks.map(c => c.label).join(' | '));
     if (model.summary) out.push('\nPROFESSIONAL SUMMARY\n' + model.summary);
+    if (model.education.length) {
+        out.push('\nEDUCATION');
+        model.education.forEach(e => out.push(`${e.degree} | ${e.institution} | ${e.period}`));
+    }
     if (model.skills.length) {
         out.push('\nTECHNICAL SKILLS');
         model.skills.forEach(s => out.push(`${s.category}: ${s.items.join(', ')}`));
@@ -730,14 +745,10 @@ function cvModelPlainText(model) {
     if (model.projects.length) {
         out.push('\nPROJECTS');
         model.projects.forEach(pr => {
-            out.push(`${pr.name} (${pr.technologies.join(', ')})`);
+            out.push(`${pr.name}${pr.period ? ' | ' + pr.period : ''} (${pr.technologies.join(', ')})`);
             pr.bullets.forEach(b => out.push('- ' + b));
             if (pr.links.length) out.push(pr.links.map(l => `${l.label}: ${l.url}`).join(' | '));
         });
-    }
-    if (model.education.length) {
-        out.push('\nEDUCATION');
-        model.education.forEach(e => out.push(`${e.degree} | ${e.institution} | ${e.period}`));
     }
     if (model.activities.length) {
         out.push('\nLEADERSHIP AND ACTIVITIES');
