@@ -123,7 +123,29 @@ async function initMasterData() {
         }
         MASTER_CV_DATA.projects.forEach(p => {
             if ((p.id === 8 || p.id === 9) && p.period) { p.period = ''; projChanged = true; }
+            if (p.description && p.description.includes('(PUSL3123 AI & Machine Learning) ')) {
+                p.description = p.description.replace('(PUSL3123 AI & Machine Learning) ', '');
+                projChanged = true;
+            }
         });
+        // Sync updated default summary, skills, mainStack, and referee typo if cached browser override is outdated
+        if (MASTER_CV_DATA.summary && (MASTER_CV_DATA.summary.startsWith('Adaptable and detail-oriented') || MASTER_CV_DATA.summary.includes('end-to-end software across full-stack'))) {
+            MASTER_CV_DATA.summary = base.summary; projChanged = true;
+        }
+        if (base.mainStack && Array.isArray(MASTER_CV_DATA.mainStack)) {
+            base.mainStack.forEach(sk => { if (!MASTER_CV_DATA.mainStack.includes(sk)) { MASTER_CV_DATA.mainStack.push(sk); projChanged = true; } });
+        }
+        if (base.skills && MASTER_CV_DATA.skills) {
+            Object.entries(base.skills).forEach(([cat, list]) => {
+                if (!MASTER_CV_DATA.skills[cat]) { MASTER_CV_DATA.skills[cat] = [...list]; projChanged = true; }
+                else list.forEach(sk => { if (!MASTER_CV_DATA.skills[cat].includes(sk)) { MASTER_CV_DATA.skills[cat].push(sk); projChanged = true; } });
+            });
+        }
+        if (Array.isArray(MASTER_CV_DATA.references)) {
+            MASTER_CV_DATA.references.forEach(r => {
+                if (r.position && r.position.includes('Computing Security')) { r.position = r.position.replace(/Computing Security/g, 'Computer Security'); projChanged = true; }
+            });
+        }
         if (projChanged) saveCVOverride();
     }
     refreshSiteFromCV();

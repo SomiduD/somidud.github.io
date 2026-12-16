@@ -285,8 +285,8 @@ function cvCreateDefaultState(master) {
     const d = master || {};
     const p = d.personal || {};
     const allEdu = d.education || [];
-    // Normal intern CV keeps relevant higher-ed + IT/English diplomas + A/L (drops Grade 5 scholarship by default)
-    const defaultEdu = new Set(allEdu.map((e, i) => /scholarship/i.test(e.degree || '') ? -1 : i).filter(i => i >= 0));
+    // Default SWE Intern CV keeps BSc CS + Diploma in IT + Adv. Cert in English (drops A/L, O/L, Grade 5, Immunology)
+    const defaultEdu = new Set(allEdu.map((e, i) => /bsc|computer science|diploma in it|english language/i.test(e.degree || '') ? i : -1).filter(i => i >= 0));
     return {
         template: 'executive-ats',
         accent: CV_ACCENTS[0].hex,
@@ -316,7 +316,7 @@ function cvCreateDefaultState(master) {
             projects: true,
             education: true,
             activities: true,
-            soft: true,
+            soft: false, // off by default — recruiters look for soft skills in project/experience bullets
             languages: true,
             references: true
         },
@@ -347,13 +347,7 @@ function cvComposeNaturalSummary(master, state, matchedTechNames, topProjects) {
         ? `${techList.slice(0, -1).join(', ')}, and ${techList[techList.length - 1]}`
         : 'full-stack web, mobile, AI, and embedded systems';
 
-    const buildHighlight = projs.length >= 2
-        ? `Proven builder behind ${projs[0].name} and ${projs[1].name}, translating system requirements into deployed, maintainable applications.`
-        : (projs.length === 1
-            ? `Proven builder behind ${projs[0].name}, combining reliable backend architecture with thoughtful user experience.`
-            : 'Translates complex requirements into clean, maintainable, user-focused software.');
-
-    return `Computer Science undergraduate at the University of Plymouth${gradBit} targeting the ${focus} role. Works hands-on across ${techPhrase}, grounded in data structures, algorithms, relational database architecture, and object-oriented engineering. ${buildHighlight}`;
+    return `Computer Science undergraduate at the University of Plymouth${gradBit} targeting the ${focus} role. Builds practical software with ${techPhrase}, backed by ${projs.length >= 2 ? `${projs[0].name} and ${projs[1].name}` : (projs[0] ? projs[0].name : 'deployed full-stack and AI projects')}.`;
 }
 
 // Natural, human-sounding Cover Letter builder — strictly grounded in MASTER_CV_DATA
@@ -454,12 +448,12 @@ function cvTailorState(master, state, roleInput, jdInput, companyInput) {
     sc.sort((a, b) => (b.m - a.m) || a.i - b.i);
     state.softOrder = sc.map(x => x.s);
 
-    // 4. Education: keep degree + IT/English certs for 2-page; BSc + IT Diploma for 1-page
+    // 4. Education: keep BSc CS + IT Diploma (+ English Cert for 2-page); drop school/non-IT entries by default
     const edus = master.education || [];
     if (state.pageTarget === 1) {
         state.edu = new Set(edus.map((e, i) => /bsc|computer science|diploma in it/i.test(e.degree || '') ? i : -1).filter(i => i >= 0));
     } else {
-        state.edu = new Set(edus.map((e, i) => /scholarship|ordinary level/i.test(e.degree || '') ? -1 : i).filter(i => i >= 0));
+        state.edu = new Set(edus.map((e, i) => /bsc|computer science|diploma in it|english language/i.test(e.degree || '') ? i : -1).filter(i => i >= 0));
     }
 
     // 5. Experience & Activities
@@ -735,19 +729,19 @@ function cvModelPlainText(model) {
         out.push('\nTECHNICAL SKILLS');
         model.skills.forEach(s => out.push(`${s.category}: ${s.items.join(', ')}`));
     }
-    if (model.experience.length) {
-        out.push('\nWORK EXPERIENCE');
-        model.experience.forEach(e => {
-            out.push(`${e.role} | ${e.organization} | ${e.period}`);
-            e.bullets.forEach(b => out.push('- ' + b));
-        });
-    }
     if (model.projects.length) {
         out.push('\nPROJECTS');
         model.projects.forEach(pr => {
             out.push(`${pr.name}${pr.period ? ' | ' + pr.period : ''} (${pr.technologies.join(', ')})`);
             pr.bullets.forEach(b => out.push('- ' + b));
             if (pr.links.length) out.push(pr.links.map(l => `${l.label}: ${l.url}`).join(' | '));
+        });
+    }
+    if (model.experience.length) {
+        out.push('\nWORK EXPERIENCE');
+        model.experience.forEach(e => {
+            out.push(`${e.role} | ${e.organization} | ${e.period}`);
+            e.bullets.forEach(b => out.push('- ' + b));
         });
     }
     if (model.activities.length) {

@@ -11,7 +11,7 @@ window.CV_DEFAULT = {
     "github": "github.com/somidud",
     "facebook": "facebook.com/share/1LGZ6LKfCR/"
   },
-  "summary": "Computer Science undergraduate at the University of Plymouth (NSBM Green University) building end-to-end software across full-stack web, applied AI, mobile, and IoT systems. Ships practical solutions—from a multilingual AI shopping agent powered by Google Gemini and MCP to real-time Socket.io/Docker platforms, Playwright/CDP predictive pipelines, and ESP32 autonomous hardware. Combines strong foundations in algorithms, relational database architecture, and object-oriented programming with user-centric UI/UX design.",
+  "summary": "Computer Science undergraduate at the University of Plymouth (NSBM Green University) building full-stack web, applied AI, and mobile software. Experienced with React, Next.js, TypeScript, Node.js, Python, PyTorch, and Docker across real-time platforms, multilingual LLM agents, and deep learning systems.",
   "skills": {
     "Programming Languages": [
       "Python",
@@ -157,7 +157,7 @@ window.CV_DEFAULT = {
       "name": "CIFAR-10 Image Classification — Neural Network Comparison Study",
       "category": "Deep Learning • PyTorch • Computer Vision",
       "period": "",
-      "description": "Led a 4-member team (PUSL3123 AI & Machine Learning) to implement and benchmark MLP and CNN architectures on CIFAR-10 (60,000 RGB images, 10 classes) with a leakage-free 45k/5k/10k split and shared training contract. Built a 3-layer MLP (3.68M params, 52.6% accuracy) and a lightweight CNN (60k params, 71.0% accuracy), delivering an 18 pp gain with 61x fewer parameters; applied dropout and data augmentation (rotation, translation) to reach 76.5% accuracy. Conducted width and depth scaling across 9 CNN variants with fixed-seed, three-seed mean/std reporting and automated result serialisation across Colab notebooks.",
+      "description": "Led a 4-member team to implement and benchmark MLP and CNN architectures on CIFAR-10 (60,000 RGB images, 10 classes) with a leakage-free 45k/5k/10k split and shared training contract. Built a 3-layer MLP (3.68M params, 52.6% accuracy) and a lightweight CNN (60k params, 71.0% accuracy), delivering an 18 pp gain with 61x fewer parameters; applied dropout and data augmentation (rotation, translation) to reach 76.5% accuracy. Conducted width and depth scaling across 9 CNN variants with fixed-seed, three-seed mean/std reporting and automated result serialisation across Colab notebooks.",
       "technologies": [
         "Python",
         "PyTorch",
@@ -182,7 +182,7 @@ window.CV_DEFAULT = {
       "name": "Real-Time Facial Expression Recognition (FER2013)",
       "category": "Computer Vision • PyTorch • OpenCV",
       "period": "",
-      "description": "Leading a 4-member team (PUSL3123 AI & Machine Learning) building a PyTorch CNN that classifies seven facial expressions from the FER2013 dataset. Responsible for the data pipeline, baseline CNN architecture, training engine, and team code integration. Designing controlled ablation experiments across data augmentation, batch normalisation, dropout, weight decay, and class weighting, and integrating the model into an OpenCV webcam app displaying live predictions with confidence scores.",
+      "description": "Leading a 4-member team building a PyTorch CNN that classifies seven facial expressions from the FER2013 dataset. Responsible for the data pipeline, baseline CNN architecture, training engine, and team code integration. Designing controlled ablation experiments across data augmentation, batch normalisation, dropout, weight decay, and class weighting, and integrating the model into an OpenCV webcam app displaying live predictions with confidence scores.",
       "technologies": [
         "Python",
         "PyTorch",
@@ -436,6 +436,7 @@ window.CV_DEFAULT = {
     "SQLite3",
     "Zod",
     "PyTorch",
+    "torchvision",
     "OpenCV",
     "scikit-learn",
     "NumPy",

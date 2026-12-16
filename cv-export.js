@@ -83,13 +83,6 @@ async function cvBuildDocxBlob(JSZipCtor, model, mode = 'cv') {
                 body += P(run(g.category + ': ', { b: true }) + run(g.items.join(', ')), { after: 30 });
             });
         }
-        if (model.experience.length) {
-            body += P(run('Work Experience'), { style: 'Heading1' });
-            model.experience.forEach(e => {
-                body += P(run(`${e.role} - ${e.organization}`, { b: true }) + (e.period ? '<w:r><w:tab/></w:r>' + run(e.period, { i: true, color: '555555' }) : ''), { tab: true, keep: true, before: 80, after: 20 });
-                e.bullets.forEach(b => { body += P(run(b), { bullet: true, after: 20 }); });
-            });
-        }
         if (model.projects.length) {
             body += P(run('Projects'), { style: 'Heading1' });
             model.projects.forEach(pr => {
@@ -97,6 +90,13 @@ async function cvBuildDocxBlob(JSZipCtor, model, mode = 'cv') {
                 if (pr.technologies.length) body += P(run('Tech Stack: ' + pr.technologies.join(', '), { i: true, sz: 19, color: '444444' }), { keep: true, after: 20 });
                 pr.bullets.forEach(b => { body += P(run(b), { bullet: true, after: 15 }); });
                 if (pr.links.length) body += P(inlineLinks(pr.links.map(l => ({ label: cvShortLinkLabel(l), url: l.url })), 18), { after: 40 });
+            });
+        }
+        if (model.experience.length) {
+            body += P(run('Work Experience'), { style: 'Heading1' });
+            model.experience.forEach(e => {
+                body += P(run(`${e.role} - ${e.organization}`, { b: true }) + (e.period ? '<w:r><w:tab/></w:r>' + run(e.period, { i: true, color: '555555' }) : ''), { tab: true, keep: true, before: 80, after: 20 });
+                e.bullets.forEach(b => { body += P(run(b), { bullet: true, after: 20 }); });
             });
         }
         if (model.activities.length) {
@@ -203,19 +203,6 @@ function cvBuildLatex(model) {
         model.skills.forEach(g => lines.push(`  \\item \\textbf{${cvTexEsc(g.category)}:} ${cvTexEsc(g.items.join(', '))}`));
         lines.push('\\end{itemize}', '');
     }
-    if (model.experience.length) {
-        lines.push('\\section{Work Experience}');
-        model.experience.forEach(e => {
-            lines.push(`\\textbf{${cvTexEsc(e.role)}} --- ${cvTexEsc(e.organization)} \\hfill \\textit{${cvTexEsc(e.period)}}`);
-            if (e.bullets.length) {
-                lines.push('\\begin{itemize}');
-                e.bullets.forEach(b => lines.push(`  \\item ${cvTexEsc(b)}`));
-                lines.push('\\end{itemize}');
-            }
-            lines.push('\\vspace{3pt}');
-        });
-        lines.push('');
-    }
     if (model.projects.length) {
         lines.push('\\section{Projects}');
         model.projects.forEach(pr => {
@@ -224,6 +211,19 @@ function cvBuildLatex(model) {
             if (pr.bullets.length) {
                 lines.push('\\begin{itemize}');
                 pr.bullets.forEach(b => lines.push(`  \\item ${cvTexEsc(b)}`));
+                lines.push('\\end{itemize}');
+            }
+            lines.push('\\vspace{3pt}');
+        });
+        lines.push('');
+    }
+    if (model.experience.length) {
+        lines.push('\\section{Work Experience}');
+        model.experience.forEach(e => {
+            lines.push(`\\textbf{${cvTexEsc(e.role)}} --- ${cvTexEsc(e.organization)} \\hfill \\textit{${cvTexEsc(e.period)}}`);
+            if (e.bullets.length) {
+                lines.push('\\begin{itemize}');
+                e.bullets.forEach(b => lines.push(`  \\item ${cvTexEsc(b)}`));
                 lines.push('\\end{itemize}');
             }
             lines.push('\\vspace{3pt}');
@@ -336,8 +336,8 @@ function cvBuildPreviewHTML(model, opts = {}) {
             <div style="font-size:24px;font-weight:800;color:#121822;line-height:1.2">${escH(p.fullName)}</div>
             <div style="font-size:12.5px;font-weight:700;color:${a};margin:4px 0 12px">${escH([p.headline, p.availability].filter(Boolean).join(' | '))}</div>
             ${model.summary ? H('Professional Summary') + `<p style="margin:0;line-height:1.5;color:#262c36">${escH(model.summary)}</p>` : ''}
-            ${model.experience.length ? H('Work Experience') + model.experience.map(e => `<div style="margin-bottom:12px"><div style="font-weight:700;color:#121822">${escH(e.role)}</div><div style="font-size:11.5px;color:${a};font-style:italic">${escH(e.organization)}${e.period ? ' | ' + escH(e.period) : ''}</div>${bullets(e.bullets)}</div>`).join('') : ''}
             ${model.projects.length ? H('Projects') + model.projects.map(pr => `<div style="margin-bottom:12px"><div style="font-weight:700;color:#121822">${escH(pr.name)}</div>${pr.period ? `<div style="font-size:10.8px;color:#64748b;font-style:italic">${escH(pr.period)}</div>` : ''}<div style="font-size:11px;color:${a};font-style:italic">Tech: ${escH(pr.technologies.join(', '))}</div>${bullets(pr.bullets)}${pr.links.length ? `<div style="font-size:11px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 12px">${pr.links.map(l => pBadge(l, a)).join('')}</div>` : ''}</div>`).join('') : ''}
+            ${model.experience.length ? H('Work Experience') + model.experience.map(e => `<div style="margin-bottom:12px"><div style="font-weight:700;color:#121822">${escH(e.role)}</div><div style="font-size:11.5px;color:${a};font-style:italic">${escH(e.organization)}${e.period ? ' | ' + escH(e.period) : ''}</div>${bullets(e.bullets)}</div>`).join('') : ''}
             ${model.activities.length ? H('Leadership and Activities') + model.activities.map(x => `<div style="margin-bottom:10px"><div style="font-weight:700;color:#121822">${escH(x.role)}</div><div style="font-size:11.5px;color:#555;font-style:italic">${escH([x.organization, x.period].filter(Boolean).join(' | '))}</div>${bullets(x.bullets)}</div>`).join('') : ''}`;
 
         const right = `
@@ -374,8 +374,8 @@ function cvBuildPreviewHTML(model, opts = {}) {
         ${model.summary ? H('Professional Summary') + `<p style="margin:0;color:#262c36">${escH(model.summary)}</p>` : ''}
         ${model.education.length ? H('Education') + model.education.map(e => `<div style="margin-bottom:9px"><div style="font-weight:700;color:#121822">${escH(e.degree)}</div><div style="color:#555;font-size:11.5px;font-style:italic">${escH([e.institution, e.period].filter(Boolean).join('  |  '))}</div></div>`).join('') : ''}
         ${model.skills.length ? H('Technical Skills') + model.skills.map(g => `<div style="margin-bottom:4px"><b style="color:#121822">${escH(g.category)}:</b> <span style="color:#262c36">${escH(g.items.join(', '))}</span></div>`).join('') : ''}
-        ${model.experience.length ? H('Work Experience') + model.experience.map(e => `<div style="margin-bottom:11px"><div style="font-weight:700;color:#121822">${escH(e.role)}</div><div style="font-style:italic;color:${isEdit ? a : '#555'};font-size:11.5px">${escH([e.organization, e.period].filter(Boolean).join('  |  '))}</div>${bullets(e.bullets)}</div>`).join('') : ''}
         ${model.projects.length ? H('Projects') + model.projects.map(pr => `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:12px"><b style="color:#121822">${escH(pr.name)}</b>${pr.period ? `<span style="font-style:italic;color:#555;white-space:nowrap;font-size:11.5px">${escH(pr.period)}</span>` : ''}</div><div style="font-size:11.3px;font-style:italic;color:${isEdit ? a : '#555'}">Tech Stack: ${escH(pr.technologies.join(', '))}</div>${bullets(pr.bullets)}${pr.links.length ? `<div style="font-size:11px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 12px">${pr.links.map(l => pBadge(l, isLatex ? '#111827' : a)).join('')}</div>` : ''}</div>`).join('') : ''}
+        ${model.experience.length ? H('Work Experience') + model.experience.map(e => `<div style="margin-bottom:11px"><div style="font-weight:700;color:#121822">${escH(e.role)}</div><div style="font-style:italic;color:${isEdit ? a : '#555'};font-size:11.5px">${escH([e.organization, e.period].filter(Boolean).join('  |  '))}</div>${bullets(e.bullets)}</div>`).join('') : ''}
         ${model.activities.length ? H('Leadership and Activities') + model.activities.map(x => `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:12px"><b style="color:#121822">${escH(x.role)} &mdash; ${escH(x.organization)}</b><span style="font-style:italic;color:#555;white-space:nowrap;font-size:11.5px">${escH(x.period)}</span></div>${bullets(x.bullets)}</div>`).join('') : ''}
         ${model.softSkills.length ? H('Soft Skills') + `<p style="margin:0;color:#262c36">${escH(model.softSkills.join('  |  '))}</p>` : ''}
         ${model.languages.length ? H('Languages') + `<p style="margin:0;color:#262c36">${escH(model.languages.map(l => `${l.name}${l.level ? ' (' + l.level + ')' : ''}`).join('  |  '))}</p>` : ''}

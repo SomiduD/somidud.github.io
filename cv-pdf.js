@@ -347,32 +347,29 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
         });
     }
 
-    // ==================== WORK EXPERIENCE (Inline contiguous org | dates — never detaches in ATS/OCR) ====================
-    if (model.experience.length) {
-        drawHeading('Work Experience');
-        model.experience.forEach(e => {
-            const sz = 10.2;
-            const h = lh(sz);
-            ensure(h * 3.4);
-            setF(sz, true, false, dark);
-            pdf.splitTextToSize(cvCleanAscii(e.role), W).forEach(l => { ensure(h); pdf.text(l, M, y + h * 0.78); y += h; });
-            const orgDate = cvCleanAscii([e.organization, e.period].filter(Boolean).join('  |  '));
-            setF(9.3, false, true, isEdit ? accent : muted);
-            const oh = lh(9.3);
-            pdf.splitTextToSize(orgDate, W).forEach(l => { ensure(oh); pdf.text(l, M, y + oh * 0.78); y += oh; });
-            y += 0.5 * sc;
-            e.bullets.forEach(b => drawBullet(b, 9.7));
-            y += 1.4 * sc;
-        });
-    }
-
-    // ==================== PROJECTS ====================
+    // ==================== PROJECTS (Above Work Experience — never splits a project across pages!) ====================
     if (model.projects.length) {
         drawHeading('Projects');
+        const measureProjH = pr => {
+            const sz = 10.2, h = lh(sz), th = lh(9.2), bh = lh(9.6), lkh = lh(8.8);
+            const fullTitle = pr.period ? `${cvCleanAscii(pr.name)} | ${cvCleanAscii(pr.period)}` : cvCleanAscii(pr.name);
+            setF(sz, true, false, dark);
+            let total = pdf.splitTextToSize(fullTitle, W).length * h;
+            const techTxt = cvCleanAscii(pr.technologies.join(', '));
+            if (techTxt) {
+                setF(9.2, false, true, isEdit ? accent : muted);
+                total += pdf.splitTextToSize('Tech Stack: ' + techTxt, W).length * th + 0.4 * sc;
+            }
+            setF(9.6, false, false, bodyRgb);
+            pr.bullets.forEach(b => { total += pdf.splitTextToSize(cvCleanAscii(b), W - 5.5).length * bh + 0.5 * sc; });
+            if (pr.links.length) total += lkh;
+            return total + 1.8 * sc;
+        };
         model.projects.forEach(pr => {
+            const blockH = measureProjH(pr);
+            if (blockH < BOT - TOP) ensure(blockH);
             const sz = 10.2;
             const h = lh(sz);
-            ensure(h * 3.8);
             const nameTxt = cvCleanAscii(pr.name);
             const perTxt = cvCleanAscii(pr.period);
             const techTxt = cvCleanAscii(pr.technologies.join(', '));
@@ -399,6 +396,30 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
                 drawLinkRow(linkItems, 8.8, false, '   |   ');
             }
             y += 1.8 * sc;
+        });
+    }
+
+    // ==================== WORK EXPERIENCE (Never splits a job entry across pages!) ====================
+    if (model.experience.length) {
+        drawHeading('Work Experience');
+        model.experience.forEach(e => {
+            const sz = 10.2, h = lh(sz), oh = lh(9.3), bh = lh(9.7);
+            setF(sz, true, false, dark);
+            let blockH = pdf.splitTextToSize(cvCleanAscii(e.role), W).length * h;
+            const orgDate = cvCleanAscii([e.organization, e.period].filter(Boolean).join('  |  '));
+            setF(9.3, false, true, isEdit ? accent : muted);
+            blockH += pdf.splitTextToSize(orgDate, W).length * oh + 0.5 * sc;
+            setF(9.7, false, false, bodyRgb);
+            e.bullets.forEach(b => { blockH += pdf.splitTextToSize(cvCleanAscii(b), W - 5.5).length * bh + 0.5 * sc; });
+            if (blockH < BOT - TOP) ensure(blockH);
+
+            setF(sz, true, false, dark);
+            pdf.splitTextToSize(cvCleanAscii(e.role), W).forEach(l => { ensure(h); pdf.text(l, M, y + h * 0.78); y += h; });
+            setF(9.3, false, true, isEdit ? accent : muted);
+            pdf.splitTextToSize(orgDate, W).forEach(l => { ensure(oh); pdf.text(l, M, y + oh * 0.78); y += oh; });
+            y += 0.5 * sc;
+            e.bullets.forEach(b => drawBullet(b, 9.7));
+            y += 1.4 * sc;
         });
     }
 
@@ -613,6 +634,20 @@ function renderNordicSplitPDF(jsPDFCtor, model, opts) {
 
     if (model.summary) { L.heading('Professional Summary'); L.para(model.summary, 9.4, { gap: 1.0 }); }
 
+    if (model.projects.length) {
+        L.heading('Projects');
+        model.projects.forEach(pr => {
+            const estH = 12 * sc + pr.bullets.reduce((s, b) => s + Math.ceil(b.length / 68) * lh(9.2) + 0.5 * sc, 0) + pr.links.length * lh(8.4);
+            if (estH < BOT - TOP) L.ensure(estH);
+            L.para(pr.name, 9.9, { b: true, rgb: dark, gap: 0.2 });
+            if (pr.period) L.para(pr.period, 8.6, { i: true, rgb: muted, gap: 0.2 });
+            if (pr.technologies.length) L.para('Tech: ' + pr.technologies.join(', '), 8.8, { i: true, rgb: accent, gap: 0.6 });
+            pr.bullets.forEach(b => L.bullet(b, 9.2));
+            pr.links.forEach(l => L.linkLine(cvShortLinkLabel(l), l.url, 8.4, l.label === 'GitHub' ? 'github' : (l.label === 'Video Demo' ? 'video' : 'link')));
+            L.y += 1.6 * sc;
+        });
+    }
+
     if (model.experience.length) {
         L.heading('Work Experience');
         model.experience.forEach(e => {
@@ -621,19 +656,6 @@ function renderNordicSplitPDF(jsPDFCtor, model, opts) {
             L.para(`${e.organization}${e.period ? '  |  ' + e.period : ''}`, 8.9, { i: true, rgb: accent, gap: 0.7 });
             e.bullets.forEach(b => L.bullet(b, 9.2));
             L.y += 1.4 * sc;
-        });
-    }
-
-    if (model.projects.length) {
-        L.heading('Projects');
-        model.projects.forEach(pr => {
-            L.ensure(18 * sc);
-            L.para(pr.name, 9.9, { b: true, rgb: dark, gap: 0.2 });
-            if (pr.period) L.para(pr.period, 8.6, { i: true, rgb: muted, gap: 0.2 });
-            if (pr.technologies.length) L.para('Tech: ' + pr.technologies.join(', '), 8.8, { i: true, rgb: accent, gap: 0.6 });
-            pr.bullets.forEach(b => L.bullet(b, 9.2));
-            pr.links.forEach(l => L.linkLine(cvShortLinkLabel(l), l.url, 8.4, l.label === 'GitHub' ? 'github' : (l.label === 'Video Demo' ? 'video' : 'link')));
-            L.y += 1.6 * sc;
         });
     }
 
