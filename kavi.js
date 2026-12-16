@@ -354,5 +354,5 @@ function initFunStuff() {
         if (nameClicks >= 5) { nameClicks = 0; confettiBlast(); showToast('🎉 You found a secret!', 'success'); }
     });
     // Footer secret
-    console.log('%c👋 Hey, fellow developer! %cLike what you see? Say hello: somidudilan2001@gmail.com', 'font-size:16px;font-weight:bold;color:#00f5ff', 'color:#7b2fff');
+    console.log('%c👋 Hey, fellow developer! %cLike what you see? Say hello: somidu.d.ranasinghe@gmail.com', 'font-size:16px;font-weight:bold;color:#00f5ff', 'color:#7b2fff');
 }

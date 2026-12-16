@@ -1,0 +1,831 @@
+'use strict';
+// ============================================================
+// CV VECTOR PDF RENDERER (jsPDF native — ZERO html2canvas!)
+//  • 100% real selectable text in EVERY template (ATS-readable)
+//  • 100% exact clickable links via pdf.textWithLink()
+//  • Crisp vector geometric markers & rules — ZERO misplaced icons
+//  • Renders 4 unique professional CV templates + matching Cover Letter PDF
+//  • Deterministic 2-page (or 1-page) layout fitting with zero clipping
+// ============================================================
+
+function hexToRgb(hex) {
+    const h = String(hex || '#1b365d').replace('#', '');
+    const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16) || 0x1b365d;
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function tintRgb(rgb, ratio = 0.94) {
+    return rgb.map(c => Math.round(c + (255 - c) * ratio));
+}
+
+// Measure & render engine for single-column templates (executive-ats, editorial, overleaf-jake)
+function renderSingleColPDF(jsPDFCtor, model, opts) {
+    const tpl = model.meta.template;
+    const isLatex = tpl === 'overleaf-jake';
+    const isEdit = tpl === 'editorial';
+    const fam = isLatex ? 'times' : 'helvetica';
+    const accent = isLatex ? [15, 23, 42] : hexToRgb(model.meta.accent);
+    const linkRgb = isLatex ? [15, 65, 140] : accent;
+    const muted = [85, 95, 108];
+    const dark = [18, 24, 34];
+    const bodyRgb = [38, 44, 54];
+
+    const sc = opts.scale || 1.0; // density scale for 1-page / 2-page fitting
+    const M = isLatex ? 14 * Math.min(1, sc + 0.08) : 16 * Math.min(1, sc + 0.06);
+    const W = 210 - 2 * M;
+    const TOP = isEdit ? 16 : M;
+    const BOT = 297 - 13;
+    const PT = 0.3528;
+
+    const pdf = new jsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    let y = TOP;
+    let pageNum = 1;
+    const linksDrawn = [];
+
+    const drawPageChrome = () => {
+        if (isEdit) {
+            pdf.setFillColor(...accent);
+            pdf.rect(0, 0, 210, 3.2, 'F');
+            pdf.setFillColor(...tintRgb(accent, 0.88));
+            pdf.rect(0, 3.2, 210, 0.8, 'F');
+        }
+    };
+    drawPageChrome();
+
+    const newPage = () => {
+        pdf.addPage('a4', 'portrait');
+        pageNum++;
+        drawPageChrome();
+        y = TOP;
+    };
+    const lh = sz => sz * PT * (isLatex ? 1.24 : 1.32) * sc;
+    const ensure = h => { if (y + h > BOT) newPage(); };
+    const setF = (sz, b = false, i = false, rgb = bodyRgb) => {
+        pdf.setFont(fam, b ? (i ? 'bolditalic' : 'bold') : (i ? 'italic' : 'normal'));
+        pdf.setFontSize(sz * sc);
+        pdf.setTextColor(...rgb);
+    };
+
+    const drawLink = (txt, x, baselineY, url, sz) => {
+        const clean = cvCleanAscii(txt);
+        const w = pdf.getTextWidth(clean);
+        const h = sz * PT * sc;
+        pdf.textWithLink(clean, x, baselineY, { url });
+        linksDrawn.push({ page: pageNum, text: clean, url, x, y: baselineY - h, w, h });
+        return w;
+    };
+
+    // Draw clean inline row of contact/project links with exact wrapping & zero overlap
+    const drawLinkRow = (items, sz, centered = false, sep = '  |  ') => {
+        setF(sz, false, false, muted);
+        const h = lh(sz);
+        const sw = pdf.getTextWidth(sep);
+        // Group items into lines first so centered mode works accurately
+        const lines = [[]];
+        let curW = 0;
+        items.forEach(it => {
+            const txt = cvCleanAscii(it.label);
+            const w = pdf.getTextWidth(txt);
+            const need = lines[lines.length - 1].length ? sw + w : w;
+            if (lines[lines.length - 1].length && curW + need > W) {
+                lines.push([{ ...it, txt, w }]);
+                curW = w;
+            } else {
+                lines[lines.length - 1].push({ ...it, txt, w });
+                curW += need;
+            }
+        });
+        lines.forEach(line => {
+            ensure(h);
+            const totalW = line.reduce((acc, it, idx) => acc + it.w + (idx ? sw : 0), 0);
+            let x = centered ? M + Math.max(0, (W - totalW) / 2) : M;
+            const base = y + h * 0.78;
+            line.forEach((it, idx) => {
+                if (it.url) {
+                    setF(sz, false, false, linkRgb);
+                    drawLink(it.txt, x, base, it.url, sz);
+                } else {
+                    setF(sz, false, false, muted);
+                    pdf.text(it.txt, x, base);
+                }
+                x += it.w;
+                if (idx < line.length - 1) {
+                    setF(sz, false, false, [160, 168, 180]);
+                    pdf.text(sep, x, base);
+                    x += sw;
+                }
+            });
+            y += h;
+        });
+    };
+
+    const drawPara = (text, sz = 10, { b = false, i = false, rgb = bodyRgb, indent = 0, gapAfter = 1.0 } = {}) => {
+        setF(sz, b, i, rgb);
+        const h = lh(sz);
+        const lines = pdf.splitTextToSize(cvCleanAscii(text), W - indent);
+        lines.forEach(l => {
+            ensure(h);
+            pdf.text(l, M + indent, y + h * 0.78);
+            y += h;
+        });
+        y += gapAfter * sc;
+    };
+
+    const drawHeading = title => {
+        const sz = isLatex ? 11 : 10.5;
+        const h = lh(sz);
+        ensure(18 * sc); // never orphan a heading at bottom of page
+        y += (isLatex ? 3.2 : 4.0) * sc;
+        if (isEdit) {
+            // Subtle accent pill bar to the left of the heading
+            pdf.setFillColor(...accent);
+            pdf.rect(M, y + 0.8 * sc, 2.2, h * 0.76, 'F');
+            setF(sz, true, false, accent);
+            pdf.text(cvCleanAscii(title).toUpperCase(), M + 4.2, y + h * 0.78);
+            y += h + 0.6 * sc;
+            pdf.setDrawColor(...tintRgb(accent, 0.75));
+            pdf.setLineWidth(0.3);
+            pdf.line(M, y, M + W, y);
+            y += 2.2 * sc;
+        } else {
+            setF(sz, true, false, isLatex ? dark : accent);
+            pdf.text(cvCleanAscii(title).toUpperCase(), M, y + h * 0.78);
+            y += h + 0.4 * sc;
+            pdf.setDrawColor(...(isLatex ? dark : accent));
+            pdf.setLineWidth(isLatex ? 0.35 : 0.4);
+            pdf.line(M, y, M + W, y);
+            y += 2.0 * sc;
+        }
+    };
+
+    const drawBullet = (text, sz = 9.8, indent = 5.5) => {
+        setF(sz, false, false, bodyRgb);
+        const h = lh(sz);
+        const lines = pdf.splitTextToSize(cvCleanAscii(text), W - indent);
+        lines.forEach((l, idx) => {
+            ensure(h);
+            if (idx === 0) {
+                // Crisp vector dot (looks human-typeset and ATS-invisible; never garbles!)
+                pdf.setFillColor(...(isEdit ? accent : dark));
+                pdf.circle(M + 2.2, y + h * 0.52, 0.55 * sc, 'F');
+            }
+            pdf.text(l, M + indent, y + h * 0.78);
+            y += h;
+        });
+        y += 0.5 * sc;
+    };
+
+    // ==================== HEADER ====================
+    const p = model.personal;
+    const nameStr = cvCleanAscii(p.fullName || p.name);
+    const subStr = cvCleanAscii([p.headline, p.availability].filter(Boolean).join('  |  '));
+    const hasPhoto = opts.photo && opts.showPhoto && isEdit;
+    const textW = hasPhoto ? W - 26 : W;
+
+    if (isLatex) {
+        setF(20, true, false, dark);
+        const nh = lh(20);
+        pdf.text(nameStr, 105, y + nh * 0.76, { align: 'center' });
+        y += nh + 0.5;
+        if (subStr) {
+            setF(10.5, false, true, muted);
+            const sh = lh(10.5);
+            pdf.text(subStr, 105, y + sh * 0.78, { align: 'center' });
+            y += sh + 0.8;
+        }
+        drawLinkRow(p.contactLinks, 9.2, true, '  |  ');
+        y += 1.0 * sc;
+    } else {
+        const startY = y;
+        setF(isEdit ? 21 : 19, true, false, dark);
+        const nh = lh(isEdit ? 21 : 19);
+        const nameLines = pdf.splitTextToSize(nameStr, textW);
+        nameLines.forEach(l => { pdf.text(l, M, y + nh * 0.76); y += nh; });
+        y += 0.6 * sc;
+        if (subStr) {
+            setF(10.5, true, false, accent);
+            const sh = lh(10.5);
+            pdf.splitTextToSize(subStr, textW).forEach(l => { pdf.text(l, M, y + sh * 0.78); y += sh; });
+            y += 1.4 * sc;
+        }
+        if (hasPhoto) {
+            try { pdf.addImage(opts.photo.circle, 'PNG', M + W - 22, startY, 22, 22); } catch (_) { }
+            if (y < startY + 23) y = startY + 23;
+        }
+        drawLinkRow(p.contactLinks, 9.0, false, '   |   ');
+        y += 1.2 * sc;
+        if (!isEdit) {
+            pdf.setDrawColor(210, 216, 226);
+            pdf.setLineWidth(0.3);
+            pdf.line(M, y, M + W, y);
+            y += 1.2 * sc;
+        }
+    }
+
+    // ==================== SUMMARY ====================
+    if (model.summary) {
+        drawHeading('Professional Summary');
+        drawPara(model.summary, 9.8, { gapAfter: 1.2 });
+    }
+
+    // ==================== SKILLS ====================
+    if (model.skills.length) {
+        drawHeading('Technical Skills');
+        const sz = 9.7;
+        const h = lh(sz);
+        model.skills.forEach(g => {
+            setF(sz, true, false, dark);
+            const label = cvCleanAscii(g.category) + ': ';
+            const lw = pdf.getTextWidth(label);
+            setF(sz, false, false, bodyRgb);
+            const val = cvCleanAscii(g.items.join(', '));
+            const firstW = Math.max(40, W - lw);
+            const lines = pdf.splitTextToSize(val, firstW);
+            ensure(h * Math.min(2, lines.length));
+            lines.forEach((l, idx) => {
+                ensure(h);
+                if (idx === 0) {
+                    setF(sz, true, false, dark);
+                    pdf.text(label, M, y + h * 0.78);
+                    setF(sz, false, false, bodyRgb);
+                    pdf.text(l, M + lw, y + h * 0.78);
+                } else {
+                    pdf.text(l, M + lw, y + h * 0.78);
+                }
+                y += h;
+            });
+            y += 0.7 * sc;
+        });
+    }
+
+    // ==================== WORK EXPERIENCE ====================
+    if (model.experience.length) {
+        drawHeading('Work Experience');
+        model.experience.forEach(e => {
+            const sz = 10.2;
+            const h = lh(sz);
+            ensure(h * 3.2);
+            const roleTxt = cvCleanAscii(e.role);
+            const orgTxt = cvCleanAscii(e.organization);
+            const perTxt = cvCleanAscii(e.period);
+            setF(sz, true, false, dark);
+            const perW = perTxt ? pdf.getTextWidth(perTxt) + 5 : 0;
+            const headLines = pdf.splitTextToSize(`${roleTxt}  -  ${orgTxt}`, W - perW);
+            headLines.forEach((l, idx) => {
+                ensure(h);
+                pdf.text(l, M, y + h * 0.78);
+                if (idx === 0 && perTxt) {
+                    setF(9.3, false, true, muted);
+                    pdf.text(perTxt, M + W, y + h * 0.78, { align: 'right' });
+                    setF(sz, true, false, dark);
+                }
+                y += h;
+            });
+            y += 0.5 * sc;
+            e.bullets.forEach(b => drawBullet(b, 9.7));
+            y += 1.4 * sc;
+        });
+    }
+
+    // ==================== PROJECTS ====================
+    if (model.projects.length) {
+        drawHeading('Projects');
+        model.projects.forEach(pr => {
+            const sz = 10.2;
+            const h = lh(sz);
+            ensure(h * 3.8);
+            const nameTxt = cvCleanAscii(pr.name);
+            const techTxt = cvCleanAscii(pr.technologies.join(', '));
+            setF(sz, true, false, dark);
+            pdf.text(nameTxt, M, y + h * 0.78);
+            if (isEdit && pr.category) {
+                setF(8.8, false, true, accent);
+                pdf.text(cvCleanAscii(pr.category), M + W, y + h * 0.78, { align: 'right' });
+            }
+            y += h;
+            if (techTxt) {
+                setF(9.2, false, true, isEdit ? accent : muted);
+                const th = lh(9.2);
+                pdf.splitTextToSize('Tech Stack: ' + techTxt, W).forEach(l => {
+                    ensure(th);
+                    pdf.text(l, M, y + th * 0.78);
+                    y += th;
+                });
+                y += 0.4 * sc;
+            }
+            pr.bullets.forEach(b => drawBullet(b, 9.6));
+            if (pr.links.length) {
+                const linkItems = pr.links.map(l => ({ label: cvShortLinkLabel(l), url: l.url }));
+                drawLinkRow(linkItems, 8.8, false, '   |   ');
+            }
+            y += 1.8 * sc;
+        });
+    }
+
+    // ==================== EDUCATION ====================
+    if (model.education.length) {
+        drawHeading('Education');
+        model.education.forEach(e => {
+            const sz = 10.0;
+            const h = lh(sz);
+            ensure(h * 2.2);
+            const degTxt = cvCleanAscii(e.degree);
+            const instTxt = cvCleanAscii(e.institution);
+            const perTxt = cvCleanAscii(e.period);
+            setF(sz, true, false, dark);
+            const perW = perTxt ? pdf.getTextWidth(perTxt) + 5 : 0;
+            const lines = pdf.splitTextToSize(degTxt, W - perW);
+            lines.forEach((l, idx) => {
+                ensure(h);
+                pdf.text(l, M, y + h * 0.78);
+                if (idx === 0 && perTxt) {
+                    setF(9.2, false, true, muted);
+                    pdf.text(perTxt, M + W, y + h * 0.78, { align: 'right' });
+                    setF(sz, true, false, dark);
+                }
+                y += h;
+            });
+            setF(9.4, false, false, muted);
+            const ih = lh(9.4);
+            pdf.splitTextToSize(instTxt, W).forEach(l => { ensure(ih); pdf.text(l, M, y + ih * 0.78); y += ih; });
+            y += 1.4 * sc;
+        });
+    }
+
+    // ==================== LEADERSHIP & ACTIVITIES ====================
+    if (model.activities.length) {
+        drawHeading('Leadership and Activities');
+        model.activities.forEach(a => {
+            const sz = 10.0;
+            const h = lh(sz);
+            ensure(h * 2.6);
+            setF(sz, true, false, dark);
+            const head = cvCleanAscii([a.role, a.organization].filter(Boolean).join('  -  '));
+            const per = cvCleanAscii(a.period);
+            const pw = per ? pdf.getTextWidth(per) + 5 : 0;
+            pdf.splitTextToSize(head, W - pw).forEach((l, idx) => {
+                ensure(h);
+                pdf.text(l, M, y + h * 0.78);
+                if (idx === 0 && per) {
+                    setF(9.2, false, true, muted);
+                    pdf.text(per, M + W, y + h * 0.78, { align: 'right' });
+                    setF(sz, true, false, dark);
+                }
+                y += h;
+            });
+            a.bullets.forEach(b => drawBullet(b, 9.6));
+            y += 1.2 * sc;
+        });
+    }
+
+    // ==================== SOFT SKILLS & LANGUAGES ====================
+    if (model.softSkills.length) {
+        drawHeading('Soft Skills');
+        drawPara(model.softSkills.join('  |  '), 9.6, { gapAfter: 1.0 });
+    }
+    if (model.languages.length) {
+        drawHeading('Languages');
+        drawPara(model.languages.map(l => `${l.name}${l.level ? ' (' + l.level + ')' : ''}`).join('   |   '), 9.6, { gapAfter: 1.0 });
+    }
+
+    // ==================== REFERENCES ====================
+    if (model.meta.refMode === 'request') {
+        drawHeading('References');
+        drawPara('References available upon request.', 9.6, { i: true, rgb: muted, gapAfter: 0.5 });
+    } else if (model.meta.refMode === 'full' && model.references.length) {
+        drawHeading('References');
+        // Render 2 referees side-by-side cleanly if 2 exist
+        const refs = model.references;
+        if (refs.length === 2) {
+            const colW = (W - 8) / 2;
+            const startY = y;
+            const drawRefCol = (r, x0) => {
+                let cy = startY;
+                const rh = lh(9.0);
+                setF(9.8, true, false, dark);
+                pdf.text(cvCleanAscii(r.name), x0, cy + rh * 0.78); cy += lh(9.8);
+                [r.position, r.department, r.organization, r.phone].filter(Boolean).forEach(line => {
+                    setF(8.8, false, false, bodyRgb);
+                    pdf.splitTextToSize(cvCleanAscii(line), colW).forEach(l => { pdf.text(l, x0, cy + rh * 0.78); cy += rh; });
+                });
+                if (r.email) {
+                    setF(8.8, false, false, linkRgb);
+                    drawLink('Email: ' + r.email, x0, cy + rh * 0.78, 'mailto:' + r.email, 8.8);
+                    cy += rh;
+                }
+                if (r.web) {
+                    setF(8.8, false, false, linkRgb);
+                    drawLink('Web: ' + r.web, x0, cy + rh * 0.78, cvNormUrl(r.web), 8.8);
+                    cy += rh;
+                }
+                return cy;
+            };
+            ensure(36 * sc);
+            const yL = drawRefCol(refs[0], M);
+            const yR = drawRefCol(refs[1], M + colW + 8);
+            y = Math.max(yL, yR) + 1;
+        } else {
+            refs.forEach(r => {
+                ensure(28 * sc);
+                drawPara(r.name, 9.8, { b: true, rgb: dark, gapAfter: 0.3 });
+                [r.position, r.department, r.organization, r.phone].filter(Boolean).forEach(line => drawPara(line, 9.0, { gapAfter: 0.2 }));
+                if (r.email) drawLinkRow([{ label: 'Email: ' + r.email, url: 'mailto:' + r.email }], 9.0);
+                if (r.web) drawLinkRow([{ label: 'Web: ' + r.web, url: cvNormUrl(r.web) }], 9.0);
+                y += 1.5 * sc;
+            });
+        }
+    }
+
+    return { pdf, pages: pageNum, finalY: y, links: linksDrawn };
+}
+
+// ============================================================
+// NORDIC SPLIT (Two-Column Vector PDF — Zero Overlap, Real Text, Real Links)
+// ============================================================
+function renderNordicSplitPDF(jsPDFCtor, model, opts) {
+    const accent = hexToRgb(model.meta.accent);
+    const sideBg = tintRgb(accent, 0.93);
+    const muted = [85, 95, 108];
+    const dark = [18, 24, 34];
+    const bodyRgb = [38, 44, 54];
+    const sc = opts.scale || 1.0;
+    const PT = 0.3528;
+
+    const L_X = 13, L_W = 117; // Left main column (mm)
+    const R_X = 136, R_W = 63; // Right tinted sidebar (mm)
+    const SIDE_BG_X = 132;
+    const TOP = 14, BOT = 297 - 12;
+
+    const pdf = new jsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    let maxPage = 1;
+    const linksDrawn = [];
+
+    const paintBg = pg => {
+        pdf.setPage(pg);
+        pdf.setFillColor(...sideBg);
+        pdf.rect(SIDE_BG_X, 0, 210 - SIDE_BG_X, 297, 'F');
+        pdf.setFillColor(...accent);
+        pdf.rect(0, 0, 210, 2.8, 'F');
+    };
+    paintBg(1);
+
+    const ensurePage = pg => {
+        while (maxPage < pg) {
+            pdf.addPage('a4', 'portrait');
+            maxPage++;
+            paintBg(maxPage);
+        }
+        pdf.setPage(pg);
+    };
+
+    const lh = sz => sz * PT * 1.3 * sc;
+    const setF = (sz, b = false, i = false, rgb = bodyRgb) => {
+        pdf.setFont('helvetica', b ? (i ? 'bolditalic' : 'bold') : (i ? 'italic' : 'normal'));
+        pdf.setFontSize(sz * sc);
+        pdf.setTextColor(...rgb);
+    };
+
+    const drawLink = (pg, txt, x, baseY, url, sz) => {
+        const clean = cvCleanAscii(txt);
+        const w = pdf.getTextWidth(clean);
+        pdf.textWithLink(clean, x, baseY, { url });
+        linksDrawn.push({ page: pg, text: clean, url, x, y: baseY - sz * PT * sc, w, h: sz * PT * sc });
+        return w;
+    };
+
+    // Column cursor helper
+    const makeCol = (x0, w) => {
+        const c = { pg: 1, y: TOP };
+        c.ensure = h => { if (c.y + h > BOT) { c.pg++; c.y = TOP; } ensurePage(c.pg); };
+        c.heading = title => {
+            const sz = 10;
+            const h = lh(sz);
+            c.ensure(16 * sc);
+            c.y += 3.4 * sc;
+            setF(sz, true, false, accent);
+            pdf.text(cvCleanAscii(title).toUpperCase(), x0, c.y + h * 0.78);
+            c.y += h + 0.5 * sc;
+            pdf.setDrawColor(...accent);
+            pdf.setLineWidth(0.35);
+            pdf.line(x0, c.y, x0 + w, c.y);
+            c.y += 2.0 * sc;
+        };
+        c.para = (txt, sz = 9.4, { b = false, i = false, rgb = bodyRgb, gap = 0.8 } = {}) => {
+            setF(sz, b, i, rgb);
+            const h = lh(sz);
+            pdf.splitTextToSize(cvCleanAscii(txt), w).forEach(l => {
+                c.ensure(h);
+                pdf.text(l, x0, c.y + h * 0.78);
+                c.y += h;
+            });
+            c.y += gap * sc;
+        };
+        c.bullet = (txt, sz = 9.3) => {
+            setF(sz, false, false, bodyRgb);
+            const h = lh(sz);
+            const ind = 4.5;
+            pdf.splitTextToSize(cvCleanAscii(txt), w - ind).forEach((l, idx) => {
+                c.ensure(h);
+                if (idx === 0) {
+                    pdf.setFillColor(...accent);
+                    pdf.circle(x0 + 1.6, c.y + h * 0.52, 0.5 * sc, 'F');
+                }
+                pdf.text(l, x0 + ind, c.y + h * 0.78);
+                c.y += h;
+            });
+            c.y += 0.4 * sc;
+        };
+        c.linkLine = (label, url, sz = 8.6) => {
+            setF(sz, false, false, accent);
+            const h = lh(sz);
+            const lines = pdf.splitTextToSize(cvCleanAscii(label), w);
+            lines.forEach(l => {
+                c.ensure(h);
+                drawLink(c.pg, l, x0, c.y + h * 0.78, url, sz);
+                c.y += h;
+            });
+            c.y += 0.5 * sc;
+        };
+        return c;
+    };
+
+    const L = makeCol(L_X, L_W);
+    const R = makeCol(R_X, R_W);
+
+    // ==================== LEFT COLUMN ====================
+    const p = model.personal;
+    ensurePage(1);
+    setF(18.5, true, false, dark);
+    const nh = lh(18.5);
+    pdf.splitTextToSize(cvCleanAscii(p.fullName || p.name), L_W).forEach(l => { pdf.text(l, L_X, L.y + nh * 0.76); L.y += nh; });
+    L.y += 0.8 * sc;
+    const sub = cvCleanAscii([p.headline, p.availability].filter(Boolean).join(' | '));
+    if (sub) L.para(sub, 9.8, { b: true, rgb: accent, gap: 1.5 });
+
+    if (model.summary) { L.heading('Professional Summary'); L.para(model.summary, 9.4, { gap: 1.0 }); }
+
+    if (model.experience.length) {
+        L.heading('Work Experience');
+        model.experience.forEach(e => {
+            L.ensure(15 * sc);
+            L.para(e.role, 9.9, { b: true, rgb: dark, gap: 0.2 });
+            L.para(`${e.organization}${e.period ? '  |  ' + e.period : ''}`, 8.9, { i: true, rgb: accent, gap: 0.7 });
+            e.bullets.forEach(b => L.bullet(b, 9.2));
+            L.y += 1.4 * sc;
+        });
+    }
+
+    if (model.projects.length) {
+        L.heading('Projects');
+        model.projects.forEach(pr => {
+            L.ensure(18 * sc);
+            L.para(pr.name, 9.9, { b: true, rgb: dark, gap: 0.2 });
+            if (pr.technologies.length) L.para('Tech: ' + pr.technologies.join(', '), 8.8, { i: true, rgb: accent, gap: 0.6 });
+            pr.bullets.forEach(b => L.bullet(b, 9.2));
+            pr.links.forEach(l => L.linkLine(cvShortLinkLabel(l), l.url, 8.4));
+            L.y += 1.6 * sc;
+        });
+    }
+
+    if (model.activities.length) {
+        L.heading('Leadership and Activities');
+        model.activities.forEach(a => {
+            L.ensure(14 * sc);
+            L.para(a.role, 9.7, { b: true, rgb: dark, gap: 0.2 });
+            L.para([a.organization, a.period].filter(Boolean).join(' | '), 8.8, { i: true, rgb: muted, gap: 0.5 });
+            a.bullets.forEach(b => L.bullet(b, 9.1));
+            L.y += 1.2 * sc;
+        });
+    }
+
+    // ==================== RIGHT SIDEBAR ====================
+    ensurePage(1);
+    if (opts.photo && opts.showPhoto) {
+        try {
+            pdf.addImage(opts.photo.circle, 'PNG', R_X + (R_W - 28) / 2, R.y, 28, 28);
+            R.y += 31;
+        } catch (_) { }
+    } else {
+        // Crisp vector monogram badge
+        const toks = (p.fullName || p.name || 'SR').split(/\s+/).filter(Boolean);
+        const init = ((toks[0] || '')[0] || '') + ((toks[toks.length - 1] || '')[0] || '');
+        const cx = R_X + R_W / 2, cy = R.y + 11;
+        pdf.setFillColor(...accent);
+        pdf.circle(cx, cy, 10.5, 'F');
+        setF(13, true, false, [255, 255, 255]);
+        pdf.text(init.toUpperCase(), cx, cy + 1.6, { align: 'center' });
+        R.y += 24;
+    }
+
+    R.heading('Contact');
+    p.contactLinks.forEach(c => {
+        R.para(c.type.toUpperCase(), 7.4, { b: true, rgb: muted, gap: 0.1 });
+        if (c.url) R.linkLine(c.label, c.url, 8.6);
+        else R.para(c.label, 8.6, { rgb: dark, gap: 0.8 });
+    });
+
+    if (model.education.length) {
+        R.heading('Education');
+        model.education.forEach(e => {
+            R.ensure(14 * sc);
+            R.para(e.degree, 9.2, { b: true, rgb: dark, gap: 0.2 });
+            R.para(e.institution, 8.6, { rgb: accent, gap: 0.2 });
+            if (e.period) R.para(e.period, 8.2, { i: true, rgb: muted, gap: 1.2 });
+        });
+    }
+
+    if (model.skills.length) {
+        R.heading('Technical Skills');
+        model.skills.forEach(g => {
+            R.ensure(10 * sc);
+            R.para(g.category, 8.9, { b: true, rgb: dark, gap: 0.2 });
+            R.para(g.items.join(', '), 8.4, { rgb: bodyRgb, gap: 1.2 });
+        });
+    }
+
+    if (model.softSkills.length) {
+        R.heading('Soft Skills');
+        R.para(model.softSkills.join(', '), 8.5, { rgb: bodyRgb, gap: 1.0 });
+    }
+
+    if (model.languages.length) {
+        R.heading('Languages');
+        model.languages.forEach(l => R.para(`${l.name}${l.level ? ' - ' + l.level : ''}`, 8.6, { rgb: bodyRgb, gap: 0.4 }));
+    }
+
+    if (model.meta.refMode === 'request') {
+        R.heading('References');
+        R.para('Available upon request.', 8.5, { i: true, rgb: muted, gap: 0.5 });
+    } else if (model.meta.refMode === 'full' && model.references.length) {
+        R.heading('References');
+        model.references.forEach(r => {
+            R.ensure(22 * sc);
+            R.para(r.name, 9.0, { b: true, rgb: dark, gap: 0.2 });
+            [r.position, r.organization, r.phone].filter(Boolean).forEach(line => R.para(line, 8.1, { rgb: bodyRgb, gap: 0.2 }));
+            if (r.email) R.linkLine(r.email, 'mailto:' + r.email, 8.1);
+            R.y += 1.0 * sc;
+        });
+    }
+
+    return { pdf, pages: maxPage, finalY: Math.max(L.y, R.y), links: linksDrawn };
+}
+
+// ============================================================
+// PUBLIC PDF ENTRYPOINT — Auto-fits to requested Page Target (1 or 2 pages)
+// ============================================================
+function cvGeneratePDFDoc(jsPDFCtor, model, opts = {}) {
+    const renderer = model.meta.template === 'nordic-split' ? renderNordicSplitPDF : renderSingleColPDF;
+    const target = model.meta.pageTarget; // 1 | 2 | 0 (auto)
+    let res = renderer(jsPDFCtor, model, { ...opts, scale: 1.0 });
+
+    if (target && res.pages > target) {
+        // Step down gently until content fits cleanly within the target page count (floor 0.78 for crisp readability)
+        for (const sc of [0.95, 0.90, 0.86, 0.82, 0.78]) {
+            res = renderer(jsPDFCtor, model, { ...opts, scale: sc });
+            if (res.pages <= target) break;
+        }
+    }
+
+    const p = model.personal;
+    res.pdf.setProperties({
+        title: `${cvCleanAscii(p.fullName || p.name)} - CV${model.meta.targetRole ? ' - ' + cvCleanAscii(model.meta.targetRole) : ''}`,
+        subject: cvCleanAscii(model.meta.targetRole || 'Curriculum Vitae'),
+        author: cvCleanAscii(p.fullName || p.name),
+        keywords: model.skills.flatMap(g => g.items).slice(0, 20).map(cvCleanAscii).join(', ')
+    });
+    return res;
+}
+
+// ============================================================
+// COVER LETTER VECTOR PDF (Matches CV Accent & Typography, 1 Page)
+// ============================================================
+function cvGenerateCoverLetterPDF(jsPDFCtor, model) {
+    const tpl = model.meta.template;
+    const isLatex = tpl === 'overleaf-jake';
+    const fam = isLatex ? 'times' : 'helvetica';
+    const accent = isLatex ? [15, 23, 42] : hexToRgb(model.meta.accent);
+    const dark = [18, 24, 34];
+    const body = [38, 44, 54];
+    const muted = [90, 100, 112];
+    const M = 20, W = 210 - 2 * M, PT = 0.3528;
+
+    const pdf = new jsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    let y = 18;
+    const linksDrawn = [];
+
+    if (!isLatex) {
+        pdf.setFillColor(...accent);
+        pdf.rect(0, 0, 210, 3.2, 'F');
+    }
+
+    const lh = sz => sz * PT * 1.45;
+    const setF = (sz, b = false, i = false, rgb = body) => {
+        pdf.setFont(fam, b ? (i ? 'bolditalic' : 'bold') : (i ? 'italic' : 'normal'));
+        pdf.setFontSize(sz);
+        pdf.setTextColor(...rgb);
+    };
+
+    // Header
+    const p = model.personal;
+    setF(19, true, false, dark);
+    pdf.text(cvCleanAscii(p.fullName || p.name), M, y + lh(19) * 0.7);
+    y += lh(19);
+    setF(10.5, true, false, accent);
+    pdf.text(cvCleanAscii(p.headline || ''), M, y + lh(10.5) * 0.7);
+    y += lh(10.5) + 1.5;
+
+    // Clickable contact line
+    const sep = '  |  ';
+    setF(9.2, false, false, muted);
+    const sw = pdf.getTextWidth(sep);
+    let x = M;
+    const ch = lh(9.2);
+    p.contactLinks.forEach((c, idx) => {
+        const txt = cvCleanAscii(c.label);
+        const w = pdf.getTextWidth(txt);
+        if (x > M && x + w > M + W) { x = M; y += ch; }
+        if (c.url) {
+            setF(9.2, false, false, accent);
+            pdf.textWithLink(txt, x, y + ch * 0.72, { url: c.url });
+            linksDrawn.push({ page: 1, text: txt, url: c.url, x, y, w, h: ch });
+        } else {
+            setF(9.2, false, false, muted);
+            pdf.text(txt, x, y + ch * 0.72);
+        }
+        x += w;
+        if (idx < p.contactLinks.length - 1) {
+            setF(9.2, false, false, [160, 168, 180]);
+            pdf.text(sep, x, y + ch * 0.72);
+            x += sw;
+        }
+    });
+    y += ch + 3;
+    pdf.setDrawColor(...accent);
+    pdf.setLineWidth(0.45);
+    pdf.line(M, y, M + W, y);
+    y += 9;
+
+    // Date & Recipient
+    const cl = model.coverLetter;
+    setF(10, false, false, muted);
+    pdf.text(cvCleanAscii(cl.date), M, y); y += 7;
+    setF(10.5, true, false, dark);
+    pdf.text(cvCleanAscii(cl.recipient), M, y); y += 5;
+    if (cl.company) {
+        setF(10, false, false, body);
+        pdf.text(cvCleanAscii(cl.company), M, y); y += 5;
+    }
+    y += 4;
+    if (cl.subject) {
+        setF(10.5, true, false, accent);
+        pdf.text(cvCleanAscii('Re: ' + cl.subject), M, y); y += 8;
+    }
+    setF(10.5, false, false, dark);
+    pdf.text(cvCleanAscii(cl.salutation), M, y); y += 7;
+
+    // Paragraphs with auto-linked URLs
+    const ph = lh(10.3);
+    cl.paragraphs.forEach(para => {
+        setF(10.3, false, false, body);
+        const clean = cvCleanAscii(para);
+        const lines = pdf.splitTextToSize(clean, W);
+        lines.forEach(l => {
+            // If line contains a URL, link it cleanly
+            const m = l.match(/(https?:\/\/[^\s),]+|(?:somidud\.github\.io|github\.com\/somidud))/);
+            if (m) {
+                const idx = l.indexOf(m[0]);
+                const pre = l.slice(0, idx), urlTxt = m[0], post = l.slice(idx + urlTxt.length);
+                let cx = M;
+                setF(10.3, false, false, body);
+                if (pre) { pdf.text(pre, cx, y); cx += pdf.getTextWidth(pre); }
+                const href = cvNormUrl(urlTxt);
+                setF(10.3, false, false, accent);
+                const uw = pdf.getTextWidth(urlTxt);
+                pdf.textWithLink(urlTxt, cx, y, { url: href });
+                linksDrawn.push({ page: 1, text: urlTxt, url: href, x: cx, y: y - ph * 0.7, w: uw, h: ph });
+                cx += uw;
+                setF(10.3, false, false, body);
+                if (post) pdf.text(post, cx, y);
+            } else {
+                pdf.text(l, M, y);
+            }
+            y += ph;
+        });
+        y += 3.8;
+    });
+
+    y += 4;
+    setF(10.3, false, false, dark);
+    pdf.text(cvCleanAscii(cl.closing), M, y); y += 8;
+    setF(11.5, true, false, dark);
+    pdf.text(cvCleanAscii(cl.signature), M, y);
+
+    pdf.setProperties({
+        title: `${cvCleanAscii(p.fullName || p.name)} - Cover Letter`,
+        author: cvCleanAscii(p.fullName || p.name)
+    });
+    return { pdf, pages: 1, links: linksDrawn };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { cvGeneratePDFDoc, cvGenerateCoverLetterPDF };
+}

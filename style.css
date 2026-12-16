@@ -1501,3 +1501,63 @@ img, video, svg, canvas { max-width: 100%; }
 .rc-tip { color: #d97706; background: rgba(217, 119, 6, 0.08); }
 .rc-outreach { margin-top: 0.55rem; font-size: 0.76rem; color: var(--text-secondary); }
 .rc-outreach summary { cursor: pointer; font-family: var(--font-mono); color: var(--accent); font-size: 0.74rem; }
+/* ====================================================
+   CV STUDIO v2 — Tabs, Score Pills, ATS Audit, Code Views
+==================================================== */
+.cvs-pill { font-family: var(--font-mono); font-size: .72rem; font-weight: 700; padding: .2rem .55rem; border-radius: 50px; border: 1px solid var(--border); }
+.cvs-pill-ok { color: #16a34a; border-color: rgba(22,163,74,.5); background: rgba(22,163,74,.12); }
+.cvs-pill-mid { color: #d97706; border-color: rgba(217,119,6,.5); background: rgba(217,119,6,.12); }
+.cvs-pill-warn { color: #ef4444; border-color: rgba(239,68,68,.5); background: rgba(239,68,68,.12); }
+.cvs-pill-muted { color: var(--text-secondary); background: var(--bg-card); }
+.cvs-tabs { display: flex; gap: .25rem; background: var(--bg-card); padding: .2rem; border-radius: 10px; border: 1px solid var(--border); flex-wrap: wrap; }
+.cvs-tabs button { border: none; background: transparent; color: var(--text-secondary); padding: .35rem .7rem; border-radius: 7px; font-size: .76rem; font-weight: 600; cursor: pointer; transition: var(--transition-fast); }
+.cvs-tabs button.on { background: var(--accent-glow); color: var(--accent); }
+.cvs-tpl-btn { padding: .48rem .5rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary); cursor: pointer; font-size: .78rem; font-weight: 600; transition: var(--transition-fast); }
+.cvs-tpl-btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+.cvs-sheet-wrap { width: 794px; margin: 0 auto; box-shadow: 0 10px 36px rgba(0,0,0,.4); background: #fff; }
+.cvs-panel-pad { max-width: 820px; margin: 0 auto; padding: .75rem; display: flex; flex-direction: column; gap: .9rem; }
+.cvs-audit-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.15rem; color: var(--text-primary); }
+.cvs-audit-card h4 { font-size: .82rem; font-family: var(--font-mono); color: var(--accent); margin-bottom: .5rem; }
+.cvs-checks { display: flex; flex-direction: column; gap: .45rem; margin-top: .8rem; }
+.cvs-chk { padding: .5rem .65rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); }
+.cvs-chk-pass { border-left: 3px solid #16a34a; }
+.cvs-chk-ok { border-left: 3px solid #0ea5e9; }
+.cvs-chk-warn { border-left: 3px solid #f59e0b; }
+.cvs-chk-top { display: flex; justify-content: space-between; font-size: .82rem; margin-bottom: .15rem; }
+.cvs-chk-top span { font-family: var(--font-mono); font-weight: 700; color: var(--accent); }
+.cvs-code { background: #0c101d; color: #e2e8f0; padding: .9rem; border-radius: 8px; font-family: var(--font-mono); font-size: .74rem; line-height: 1.5; overflow: auto; max-height: 58vh; white-space: pre-wrap; word-break: break-word; border: 1px solid var(--border); }
+.cvs-cl-editor { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .85rem 1rem; margin-bottom: .5rem; }
+@media (max-width: 768px) {
+    .cvs-tabs button { padding: .28rem .45rem; font-size: .7rem; }
+}
+/* ====================================================
+   JOB FIT METER, IMPROVEMENT PLAN & MOBILE STUDIO POLISH
+==================================================== */
+.cvs-sheet-outer { margin: 0 auto; overflow: hidden; }
+.cvs-jd-mini { margin-top: .55rem; padding: .5rem .65rem; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border-bright); }
+.cvs-fit-card { border-color: var(--border-bright); }
+.cvs-bar { height: 5px; background: rgba(148,163,184,.2); border-radius: 99px; overflow: hidden; margin: .25rem 0 .3rem; }
+.cvs-bar > div { height: 100%; border-radius: 99px; transition: width .3s ease; }
+.cvs-gain { font-family: var(--font-mono); font-size: .72rem; font-weight: 700; color: #16a34a; background: rgba(22,163,74,.12); padding: .1rem .45rem; border-radius: 99px; }
+.cvs-mob-bar { display: none; }
+@media (max-width: 860px) {
+    #cvs-overlay, #cve-overlay { padding: 0; }
+    #cvs-box, #cve-box { width: 100%; height: 100vh; height: 100dvh; border-radius: 0; border: none; }
+    .cvs-head { padding: .55rem .75rem; flex-wrap: wrap; gap: .4rem; }
+    .cvs-head-right { width: 100%; justify-content: space-between; }
+    .cvs-tabs { flex: 1; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
+    .cvs-tabs button { white-space: nowrap; flex-shrink: 0; padding: .35rem .55rem; font-size: .72rem; }
+    .cvs-mob-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; padding: .45rem .75rem; border-bottom: 1px solid var(--border); background: var(--bg-card); }
+    .cvs-mob-bar button { padding: .5rem .35rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-secondary); font-size: .78rem; font-weight: 700; cursor: pointer; }
+    .cvs-mob-bar button.on { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+    .cvs-body { display: block; flex: 1; min-height: 0; overflow: hidden; position: relative; }
+    #cvs-box.mob-controls .cvs-controls { display: flex; height: 100%; max-height: none; border-right: none; border-bottom: none; padding: .85rem; }
+    #cvs-box.mob-controls .cvs-preview { display: none; }
+    #cvs-box.mob-preview .cvs-controls { display: none; }
+    #cvs-box.mob-preview .cvs-preview { display: block; height: 100%; padding: .6rem .5rem; }
+    .cvs-foot { padding: .55rem .75rem; gap: .4rem; display: grid; grid-template-columns: 1fr 1fr; }
+    .cvs-foot .btn { min-height: 38px; justify-content: center; font-size: .78rem; padding: .4rem .5rem; }
+    .cvs-status { grid-column: 1 / -1; text-align: center; }
+    .cvs-panel-pad { padding: .35rem; }
+    .cvs-score-n { font-size: 1.65rem; min-width: 3.4rem; }
+}

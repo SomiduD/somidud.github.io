@@ -1,55 +1,23 @@
 'use strict';
 // ============================================================
-// CV STUDIO  — role-tailored CV generator (customize + download)
-// CV EDITOR  — admin-only editor for all CV data
+// CV STUDIO UI & ADMIN CV DATA EDITOR (Rebuilt cleanly from scratch)
+// Connects pure data engine (cv-engine.js) + native vector PDF (cv-pdf.js) +
+// DOCX / Overleaf LaTeX / Preview / JSON exporters (cv-export.js)
 // ============================================================
 
-const CVS_ACCENTS = ['#1e2a44', '#1f2937', '#0f4c5c', '#5b1e2b', '#1f4d3a', '#2f2a6b', '#0a7fe0'];
-let CVS_PHOTO = null;
-const CVS_ROLE_CHIPS = [
-    ['📱 Mobile Dev', 'Flutter Mobile Developer'], ['🌐 Full-Stack', 'Full-Stack Web Developer'], ['⚛️ Frontend', 'React / Next.js Frontend Developer'],
-    ['🛠️ Backend', 'Node.js Backend Developer'], ['🤖 AI Engineer', 'AI / Machine Learning Engineer'], ['📡 IoT', 'IoT & Embedded Systems Engineer'],
-    ['⚙️ DevOps / RPA', 'DevOps & Automation Engineer'], ['🏷️ Data Annotator', 'Data Annotation Specialist'], ['💼 Internship', 'Software Engineering Internship']
-];
-const CVS_KEYWORDS = [
-    [/mobile|flutter|android|ios|app dev/, ['flutter', 'dart', 'firebase', 'mobile', 'ml kit']],
-    [/front|react|next|ui|ux|web design/, ['react', 'next', 'tailwind', 'vite', 'javascript', 'typescript', 'html', 'ui/ux']],
-    [/full.?stack|web|software/, ['react', 'next', 'node', 'express', 'mongo', 'socket', 'docker', 'php', 'sql', 'typescript']],
-    [/back.?end|node|api|server/, ['node', 'express', 'jwt', 'mongo', 'sql', 'docker', 'socket', 'api', 'php', 'python']],
-    [/iot|embedded|hardware|robot|firmware/, ['esp32', 'iot', 'c++', 'sensor', 'robot', 'embedded']],
-    [/\bai\b|ml|machine|data sci|llm|gemini|intelligen/, ['gemini', 'ai', 'ml', 'machine', 'mcp', 'predictive', 'python', 'annotation']],
-    [/devops|cloud|ci\/cd|docker|automation|rpa|qa|test/, ['docker', 'github actions', 'ci/cd', 'playwright', 'cdp', 'automation', 'python', 'git']],
-    [/annotat|curation|data entry|labell?ing|validation/, ['annotation', 'curation', 'validation', 'data']],
-    [/python/, ['python', 'sqlite', 'playwright']],
-    [/php|sql|database|dba/, ['php', 'sql', 'database', 'trigger', 'mongo', 'sqlite']],
-    [/design|graphic/, ['design', 'ui/ux']],
-];
-
 let CVS = null;
+let CVS_MODEL = null;
+let CVS_PHOTO = null;
+let CVS_TAB = 'cv'; // 'cv' | 'cover' | 'ats' | 'latex' | 'json'
+let CVS_MOB_PANE = 'controls'; // 'controls' | 'preview' on mobile screens <= 860px
 
-function cvsDefaultState() {
-    const d = MASTER_CV_DATA, p = d.personal || {};
-    return {
-        role: '', keywords: [], template: 'sidebar', accent: CVS_ACCENTS[0], size: 'normal', photo: CVS_PHOTO,
-        sec: { photo: true, summary: true, skills: true, experience: true, projects: true, education: true, activities: true, soft: true, languages: true },
-        headline: p.headline || '', summary: d.summary || '',
-        projOrder: (d.projects || []).map(x => x.id),
-        proj: new Set((d.projects || []).map(x => x.id)),
-        cats: new Set(Object.keys(d.skills || {})), catOrder: Object.keys(d.skills || {}),
-        exp: new Set((d.experience || []).map((_, i) => i)),
-        edu: new Set((d.education || []).map((_, i) => i)),
-        acts: new Set((d.activities || []).map((_, i) => i)),
-    };
-}
-
-// Loads the profile photo once: a square crop (for print layouts) and a round crop with a white ring (for the sidebar layout)
 function cvsLoadPhoto() {
     return new Promise(resolve => {
         const src = (typeof getProfile === 'function' ? getProfile().images[0] : 'SomiduD.jpeg');
         const img = new Image();
         img.onload = () => {
             try {
-                const S = 420, s = Math.min(img.width, img.height);
+                const S = 380, s = Math.min(img.width, img.height);
                 const sx = (img.width - s) / 2, sy = img.height > img.width ? (img.height - s) * 0.12 : (img.height - s) / 2;
                 const c1 = document.createElement('canvas'); c1.width = c1.height = S;
                 c1.getContext('2d').drawImage(img, sx, sy, s, s, 0, 0, S, S);
@@ -57,400 +25,515 @@ function cvsLoadPhoto() {
                 const x = c2.getContext('2d');
                 x.beginPath(); x.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); x.closePath(); x.save(); x.clip();
                 x.drawImage(c1, 0, 0); x.restore();
-                x.beginPath(); x.arc(S / 2, S / 2, S / 2 - 7, 0, Math.PI * 2); x.lineWidth = 14; x.strokeStyle = '#ffffff'; x.stroke();
+                x.beginPath(); x.arc(S / 2, S / 2, S / 2 - 6, 0, Math.PI * 2); x.lineWidth = 12; x.strokeStyle = '#ffffff'; x.stroke();
                 resolve({ square: c1.toDataURL('image/jpeg', 0.92), circle: c2.toDataURL('image/png') });
-            } catch (e) { resolve({ square: src, circle: src }); }
+            } catch (_) { resolve(null); }
         };
         img.onerror = () => resolve(null);
         img.src = src;
     });
 }
 
-// ---------- tailoring ----------
-function cvsScore(text, kws) { const t = String(text).toLowerCase(); return kws.reduce((n, k) => n + (t.includes(k) ? 1 : 0), 0); }
-
-function cvsTailor(role) {
-    const d = MASTER_CV_DATA, r = role.toLowerCase();
-    let kws = [];
-    CVS_KEYWORDS.forEach(([re, list]) => { if (re.test(r)) kws.push(...list); });
-    r.split(/[^a-z0-9+#.]+/).filter(w => w.length > 2 && !['and', 'the', 'developer', 'engineer', 'junior', 'senior', 'intern', 'internship', 'software'].includes(w)).forEach(w => kws.push(w));
-    kws = [...new Set(kws)];
-    CVS.role = role; CVS.keywords = kws;
-    const projects = d.projects || [];
-    const scored = projects.map((p, i) => ({ id: p.id, s: cvsScore([p.name, p.category, p.description, (p.technologies || []).join(' ')].join(' '), kws), i }));
-    scored.sort((a, b) => b.s - a.s || a.i - b.i);
-    CVS.projOrder = scored.map(x => x.id);
-    const take = kws.length ? Math.max(3, Math.min(5, scored.filter(x => x.s > 0).length)) : projects.length;
-    CVS.proj = new Set(CVS.projOrder.slice(0, take));
-    const cats = Object.entries(d.skills || {}).map(([c, l], i) => ({ c, s: cvsScore(c + ' ' + l.join(' '), kws), i }));
-    cats.sort((a, b) => b.s - a.s || a.i - b.i);
-    CVS.catOrder = cats.map(x => x.c);
-    const base = d.summary || '';
-    const cr = typeof atsCleanRole === 'function' ? atsCleanRole(role) : role;
-    CVS.summary = (cr ? `Targeting a ${cr} role. ` : '') + base;
-}
-
-// ---------- document builder ----------
-function cvsProjLinks(pr, fs, color) {
-    const generic = 'https://github.com/somidud';
-    const list = [pr.github && pr.github !== generic && ['GitHub', pr.github], pr.live && pr.live !== '#' && ['Live demo', pr.live], pr.youtubeUrl && ['Video', pr.youtubeUrl]].filter(Boolean);
-    if (!list.length) return '';
-    return `<div style="font-size:${fs - 1}px;margin-top:1px">${list.map(([l, u]) => `<a href="${esc(u)}" style="color:${color};text-decoration:underline">${l}</a>`).join(' &nbsp;|&nbsp; ')}</div>`;
-}
-
-function cvsNameParts(p) {
-    const full = (p.fullName || p.name || '').trim();
-    const toks = full.split(/\s+/).filter(Boolean);
-    const named = toks.filter(t => !/^[A-Z]\.?$/.test(t) && !/\.$/.test(t));
-    if (named.length < 2) return { first: full, last: '' };
-    return { first: named.slice(0, -1).join(' '), last: named[named.length - 1] };
-}
-
-function cvsBuildHTML() {
-    const d = MASTER_CV_DATA, p = d.personal || {}, a = CVS.accent, tpl = CVS.template, compact = CVS.size === 'compact';
-    const fs = compact ? 11 : 12, fam = "'Inter','Segoe UI',Arial,sans-serif", gap = compact ? 12 : 18;
-    const U = s => /^(https?:|mailto:|tel:)/i.test(s) ? s : 'https://' + s;
-    const A = (label, href, color, extra = '') => `<a href="${esc(href)}" style="color:${color};text-decoration:none;${extra}">${esc(label)}</a>`;
-    const photo = CVS.sec.photo && CVS.photo ? CVS.photo : null;
-    const side = tpl === 'sidebar';
-    const links = [
-        p.phone && ['Phone', p.phone, 'tel:' + p.phone.replace(/[^+\d]/g, '')], p.email && ['Email', p.email, 'mailto:' + p.email],
-        p.location && ['Location', p.location, ''], p.portfolio && ['Portfolio', p.portfolio, U(p.portfolio)],
-        p.linkedin && ['LinkedIn', p.linkedin, U(p.linkedin)], p.github && ['GitHub', p.github, U(p.github)]
-    ].filter(Boolean);
-
-    // heading style per template
-    const H = t => tpl === 'bars'
-        ? `<h2 style="background:${a};color:#fff;font-size:${fs}px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:4px 10px;margin:${gap}px 0 8px">${t}</h2>`
-        : `<h2 style="font-size:${fs}px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${a};border-bottom:1px solid #d5d9e0;padding-bottom:4px;margin:${gap}px 0 8px">${t}</h2>`;
-    const row = (left, right, extra = '') => `<table style="width:100%;border-collapse:collapse;margin-bottom:${compact ? 6 : 9}px;page-break-inside:avoid"><tr><td style="vertical-align:top;color:#111827">${left}</td><td style="text-align:right;white-space:nowrap;vertical-align:top;color:#4b5563;font-size:${fs - 1}px;padding-left:10px">${right || ''}</td></tr>${extra ? `<tr><td colspan="2" style="color:#374151;padding-top:2px">${extra}</td></tr>` : ''}</table>`;
-    const cols = items => {
-        const half = Math.ceil(items.length / 2), cell = l => `<td style="vertical-align:top;width:50%">${l.map(x => `<div style="margin-bottom:2px">&#8226; ${x}</div>`).join('')}</td>`;
-        return `<table style="width:100%;border-collapse:collapse;page-break-inside:avoid"><tr>${cell(items.slice(0, half))}${cell(items.slice(half))}</tr></table>`;
-    };
-
-    const soft = (d.softSkills || []).map(esc), langs = d.languages || [];
-    const blocks = {};
-    blocks.summary = CVS.sec.summary && CVS.summary.trim() ? [H(side ? 'Profile' : 'Professional Summary'), `<p style="margin:0;color:#374151">${esc(CVS.summary)}</p>`] : [];
-    blocks.skills = CVS.sec.skills ? (() => {
-        const rows = CVS.catOrder.filter(c => CVS.cats.has(c) && d.skills[c] && cvsSkillsFor(c).length).map(c => {
-            const list = [...cvsSkillsFor(c)].sort((x, y) => cvsScore(y, CVS.keywords) - cvsScore(x, CVS.keywords));
-            return `<div style="margin-bottom:3px;color:#374151"><b style="color:#111827">${esc(c)}:</b> ${list.map(esc).join(', ')}</div>`;
-        });
-        return rows.length ? [H('Technical Skills'), ...rows] : [];
-    })() : [];
-    blocks.experience = CVS.sec.experience ? (() => {
-        const it = (d.experience || []).filter((_, i) => CVS.exp.has(i));
-        return it.length ? [H('Work Experience'), ...it.map(e => row(`<b>${esc(e.role)}</b><br><span style="color:${side ? a : '#374151'}">${esc(e.organization)}</span>`, esc(e.period), esc(e.details)))] : [];
-    })() : [];
-    blocks.projects = CVS.sec.projects ? (() => {
-        const byId = Object.fromEntries((d.projects || []).map(x => [x.id, x]));
-        const it = CVS.projOrder.filter(id => CVS.proj.has(id) && byId[id]).map(id => typeof cvsProjectView === 'function' ? cvsProjectView(byId[id]) : byId[id]);
-        return it.length ? [H('Key Projects'), ...it.map(pr => `<div style="margin-bottom:${compact ? 7 : 10}px;page-break-inside:avoid"><div style="color:#111827"><b>${esc(pr.name)}</b> <span style="color:#6b7280;font-size:${fs - 1}px">| ${esc(pr.category)}</span></div><div style="color:#374151">${esc(pr.description)}</div><div style="color:${a};font-size:${fs - 1}px;margin-top:1px"><b>Tech:</b> ${(pr.technologies || []).map(esc).join(', ')}</div>${cvsProjLinks(pr, fs, a)}</div>`)] : [];
-    })() : [];
-    blocks.education = CVS.sec.education ? (() => {
-        const it = (d.education || []).filter((_, i) => CVS.edu.has(i));
-        return it.length ? [H('Education'), ...it.map(e => row(`<b>${esc(e.degree)}</b><br><span style="color:#374151">${esc(e.institution)}</span>`, esc(typeof cvsEduPeriod === 'function' ? cvsEduPeriod(e) : e.period)))] : [];
-    })() : [];
-    blocks.activities = CVS.sec.activities ? (() => {
-        const it = (d.activities || []).filter((_, i) => CVS.acts.has(i));
-        return it.length ? [H('Leadership &amp; Activities'), ...it.map(e => row(`<b>${esc(e.role)}</b><br><span style="color:${side ? a : '#374151'}">${esc(e.organization)}</span>`, esc(e.period), esc(e.details)))] : [];
-    })() : [];
-    blocks.soft = !side && CVS.sec.soft && soft.length ? [H('Soft Skills'), cols(soft)] : [];
-    blocks.languages = !side && CVS.sec.languages && langs.length ? [H('Languages'), cols(langs.map(l => `<b>${esc(l.name)}</b>${l.level ? ' &#8212; ' + esc(l.level) : ''}`))] : [];
-
-    const _rm = typeof cvsRefMode === 'function' ? cvsRefMode() : (CVS.sec.references ? 'full' : 'off');
-    blocks.references = _rm === 'request' ? [H('References'), `<p style="margin:0;color:#374151">References available upon request.</p>`] : (_rm === 'full' && (d.references || []).length ? [H('References'), ...d.references.map(r => `<div style="margin-bottom:8px;page-break-inside:avoid;color:#374151"><b style="color:#111827">${esc(r.name)}</b><br>${[r.position, r.department, r.organization].filter(Boolean).map(esc).join('<br>')}${r.phone ? '<br>' + esc(r.phone) : ''}${r.email ? '<br>Email: <a href="mailto:' + esc(r.email) + '" style="color:inherit;text-decoration:none">' + esc(r.email) + '</a>' : ''}${r.web ? '<br>Web: ' + esc(r.web) : ''}</div>`)] : []);
-
-    // ---------- headers ----------
-    const nm = cvsNameParts(p);
-    const contactLine = links.map(([lab, val, href]) => href ? A(val, href, '#374151') : esc(val)).join(' &nbsp;|&nbsp; ');
-    let header = '';
-    if (side) {
-        header = `<div style="margin-bottom:4px"><div style="font-size:${compact ? 30 : 34}px;font-weight:300;letter-spacing:.01em;color:#1f2937;line-height:1.1">${esc(nm.first)}</div><div style="font-size:${compact ? 30 : 34}px;font-weight:800;color:${a};line-height:1.15">${esc(nm.last)}</div><div style="font-size:${fs}px;letter-spacing:.1em;text-transform:uppercase;color:#4b5563;margin-top:8px">${esc([CVS.headline, CVS.availability].filter(Boolean).join(' | '))}</div></div>`;
-    } else {
-        const img = photo ? `<img src="${photo.square}" width="${tpl === 'bars' ? 104 : 96}" height="${tpl === 'bars' ? 104 : 96}" alt="" style="display:block;width:${tpl === 'bars' ? 104 : 96}px;height:${tpl === 'bars' ? 104 : 96}px;${tpl === 'minimal' ? 'border-radius:50%;' : ''}object-fit:cover">` : '';
-        header = `<table style="width:100%;border-collapse:collapse;${tpl === 'minimal' ? `border-bottom:2px solid ${a};` : ''}margin-bottom:2px"><tr><td style="vertical-align:middle;padding-bottom:${tpl === 'minimal' ? 12 : 4}px">
-            <div style="font-size:${compact ? 25 : 29}px;font-weight:800;color:#111827;letter-spacing:-.01em;line-height:1.15">${esc(p.fullName || p.name)}</div>
-            <div style="font-size:${fs + 1}px;letter-spacing:.1em;text-transform:uppercase;color:${tpl === 'minimal' ? a : '#374151'};margin-top:5px">${esc([CVS.headline, CVS.availability].filter(Boolean).join(' | '))}</div>
-            <div style="font-size:${fs - 1}px;margin-top:8px;line-height:1.7">${contactLine}</div></td>
-            ${img ? `<td style="width:${(tpl === 'bars' ? 104 : 96) + 16}px;text-align:right;vertical-align:middle">${img}</td>` : ''}</tr></table>`;
-    }
-
-    // ---------- sidebar ----------
-    let sideHTML = '';
-    if (side) {
-        const SH = t => `<div style="font-size:${fs}px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:4px;margin:20px 0 9px;color:#fff">${t}</div>`;
-        const bandStyle = `position:absolute;left:0;top:0;bottom:0;width:250px;background:${a}`;
-        sideHTML = `<div data-side="1" data-band="${bandStyle}" style="${bandStyle};color:#fff;padding:38px 24px;box-sizing:border-box;font-size:${fs}px;line-height:1.5">
-            ${photo ? `<div style="text-align:center;margin-bottom:6px"><img src="${photo.circle}" width="150" height="150" alt="" style="width:150px;height:150px"></div>` : ''}
-            ${SH('Contact')}
-            ${links.map(([lab, val, href]) => `<div style="margin-bottom:7px"><div style="font-size:${fs - 3}px;letter-spacing:.12em;text-transform:uppercase;color:#c3c9d6">${lab}</div>${href ? A(val, href, '#ffffff', 'word-break:break-all') : `<span style="color:#fff">${esc(val)}</span>`}</div>`).join('')}
-            ${CVS.sec.languages && langs.length ? SH('Languages') + langs.map(l => `<div style="margin-bottom:6px;color:#fff"><b>${esc(l.name)}</b>${l.level ? `<div style="color:#c3c9d6;font-size:${fs - 1}px">${esc(l.level)}</div>` : ''}</div>`).join('') : ''}
-            ${CVS.sec.soft && soft.length ? SH('Soft Skills') + soft.map(s => `<div style="margin-bottom:3px;color:#fff">&#8226; ${s}</div>`).join('') : ''}
-        </div>`;
-    }
-
-    const body = [...(side ? [header] : [header]), ...blocks.summary, ...blocks.skills, ...blocks.experience, ...blocks.projects, ...blocks.education, ...blocks.activities, ...blocks.soft, ...blocks.languages, ...blocks.references];
-    const pad = side ? `${compact ? 36 : 44}px 40px 36px 290px` : `${compact ? 28 : 36}px 44px`;
-    return `<div class="cv-doc" style="width:794px;box-sizing:border-box;${side ? 'position:relative;' : ''}padding:${pad};background:#fff;color:#1f2937;font-family:${fam};font-size:${fs}px;line-height:1.5;text-align:left">${sideHTML}${body.join('')}</div>`;
-}
-
-// ---------- modal construction ----------
 function cvsEnsureDom() {
     if (document.getElementById('cvs-overlay')) return;
     const wrap = document.createElement('div');
     wrap.innerHTML = `
-    <div id="cvs-overlay"><div id="cvs-box" role="dialog" aria-label="CV Studio">
-        <div class="cvs-head"><span class="modal-title">✨ CV Studio</span>
-            <div class="cvs-head-right"><span class="cvs-hint">Tip: click inside the preview to edit text directly</span><button class="modal-close" onclick="closeCvModal()" aria-label="Close">✕</button></div></div>
+    <div id="cvs-overlay"><div id="cvs-box" class="mob-controls" role="dialog" aria-label="CV Studio">
+        <div class="cvs-head">
+            <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
+                <span class="modal-title">CV Studio</span>
+                <span id="cvs-score-pill" class="cvs-pill" style="cursor:pointer" onclick="cvsOpenAuditTab()">ATS --/100</span>
+                <span id="cvs-match-pill" class="cvs-pill" style="display:none;cursor:pointer" onclick="cvsOpenAuditTab()">Match --%</span>
+                <span id="cvs-page-pill" class="cvs-pill cvs-pill-muted">-- pages</span>
+            </div>
+            <div class="cvs-head-right">
+                <div class="cvs-tabs" id="cvs-tabs">
+                    <button type="button" data-tab="cv" class="on" onclick="cvsSwitchTab('cv')">CV Preview</button>
+                    <button type="button" data-tab="cover" onclick="cvsSwitchTab('cover')">Cover Letter</button>
+                    <button type="button" data-tab="ats" onclick="cvsSwitchTab('ats')">ATS &amp; Job Fit</button>
+                    <button type="button" data-tab="latex" onclick="cvsSwitchTab('latex')">Overleaf</button>
+                    <button type="button" data-tab="json" onclick="cvsSwitchTab('json')">JSON</button>
+                </div>
+                <button class="modal-close" onclick="closeCvModal()" aria-label="Close">✕</button>
+            </div>
+        </div>
+        <div class="cvs-mob-bar" id="cvs-mob-bar">
+            <button type="button" data-pane="controls" class="on" onclick="cvsMobPane('controls')">⚙️ Customize</button>
+            <button type="button" data-pane="preview" onclick="cvsMobPane('preview')">📄 Preview</button>
+            <button type="button" data-pane="ats" onclick="cvsOpenAuditTab()">🎯 ATS &amp; Score</button>
+        </div>
         <div class="cvs-body">
             <div class="cvs-controls" id="cvs-controls"></div>
-            <div class="cvs-preview"><div id="cvs-paper-wrap"><div id="cvs-paper" contenteditable="true" spellcheck="false"></div></div></div>
+            <div class="cvs-preview" id="cvs-preview"></div>
         </div>
         <div class="cvs-foot">
-            <button class="btn btn-primary btn-sm" id="cvs-dl-pdf" onclick="cvsDownloadPDF()">⬇ Download PDF</button>
-            <button class="btn btn-outline btn-sm" onclick="cvsDownloadDoc()">📝 Word</button>
-            <button class="btn btn-ghost btn-sm" onclick="cvsPrint()">🖨 Print</button>
+            <button class="btn btn-primary btn-sm" id="cvs-dl-pdf" onclick="cvsDownloadPDF()">⬇ CV PDF</button>
+            <button class="btn btn-outline btn-sm" id="cvs-dl-cl" onclick="cvsDownloadCoverPDF()">✉ Cover Letter PDF</button>
+            <button class="btn btn-outline btn-sm" onclick="cvsDownloadDocx()">📝 Word (.docx)</button>
+            <button class="btn btn-outline btn-sm" onclick="cvsOpenOverleaf()">🍃 Overleaf</button>
+            <button class="btn btn-ghost btn-sm" onclick="cvsDownloadTex()">.tex</button>
+            <button class="btn btn-ghost btn-sm" onclick="cvsDownloadJson()">.json</button>
             <span id="cvs-status" class="cvs-status"></span>
         </div>
     </div></div>
     <div id="cve-overlay"><div id="cve-box" role="dialog" aria-label="CV Data Editor">
-        <div class="cvs-head"><span class="modal-title">🛠️ CV Data Editor <span class="admin-tag">ADMIN</span></span>
+        <div class="cvs-head"><span class="modal-title">CV Data Editor <span class="admin-tag">ADMIN</span></span>
             <button class="modal-close" onclick="closeCvEditor()" aria-label="Close">✕</button></div>
         <div class="cve-body" id="cve-body"></div>
         <div class="cvs-foot">
-            <button class="btn btn-primary btn-sm" onclick="cveSave()">💾 Save & Apply</button>
+            <button class="btn btn-primary btn-sm" onclick="cveSave()">💾 Save &amp; Apply</button>
             <button class="btn btn-outline btn-sm" onclick="cveExport()">⬆ Export JSON</button>
             <label class="btn btn-outline btn-sm" style="cursor:pointer">⬇ Import JSON<input type="file" accept="application/json" hidden onchange="cveImport(this)"></label>
             <button class="btn btn-ghost btn-sm" onclick="cveReset()">↺ Reset to defaults</button>
-            <span class="cvs-status">Saved in this browser · export to keep a backup</span>
+            <span class="cvs-status">Saved in this browser · publish in Admin to sync all devices</span>
         </div>
     </div></div>`;
     while (wrap.firstChild) document.body.appendChild(wrap.firstChild);
     document.getElementById('cvs-overlay').addEventListener('click', e => { if (e.target.id === 'cvs-overlay') closeCvModal(); });
-    document.getElementById('cvs-paper').addEventListener('focusout', () => setTimeout(() => { if (!document.getElementById('cvs-paper').contains(document.activeElement)) cvsRenderFromHTML(cvsCurrentHTML()); }, 50));
     document.getElementById('cve-overlay').addEventListener('click', e => { if (e.target.id === 'cve-overlay') closeCvEditor(); });
-    window.addEventListener('resize', cvsFit);
+    window.addEventListener('resize', cvsFitPreview);
     window.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return;
-        if (document.getElementById('cve-overlay').classList.contains('open')) closeCvEditor();
-        else if (document.getElementById('cvs-overlay').classList.contains('open')) closeCvModal();
+        if (document.getElementById('cve-overlay')?.classList.contains('open')) closeCvEditor();
+        else if (document.getElementById('cvs-overlay')?.classList.contains('open')) closeCvModal();
     });
 }
 
 function openCvModal() {
     cvsEnsureDom();
-    CVS = cvsDefaultState();
-    if (!CVS_PHOTO) cvsLoadPhoto().then(ph => { CVS_PHOTO = ph; if (CVS) { CVS.photo = ph; cvsRenderPreview(); } });
-    const pre = document.getElementById('cvs-overlay');
-    pre.classList.add('open'); document.body.classList.add('modal-open');
-    cvsRenderControls(); cvsRenderPreview();
-    document.getElementById('cvs-status').textContent = '';
+    CVS = cvCreateDefaultState(MASTER_CV_DATA);
+    CVS_TAB = 'cv';
+    if (!CVS_PHOTO) cvsLoadPhoto().then(ph => { CVS_PHOTO = ph; if (CVS) cvsRefresh(); });
+    document.getElementById('cvs-overlay').classList.add('open');
+    document.body.classList.add('modal-open');
+    cvsRenderControls();
+    cvsRefresh();
+    cvsStatus('Vector PDF ready — 100% real text & clickable links');
 }
+
 function closeCvModal() {
     document.getElementById('cvs-overlay')?.classList.remove('open');
     if (!document.getElementById('cve-overlay')?.classList.contains('open')) document.body.classList.remove('modal-open');
 }
 
-function cvsFit() {
-    const wrap = document.getElementById('cvs-paper-wrap'); const holder = wrap?.parentElement;
-    if (!wrap || !holder) return;
-    wrap.style.zoom = Math.min(1, (holder.clientWidth - 24) / 794);
-}
-function cvsRenderFromHTML(html) {
-    const paper = document.getElementById('cvs-paper'); if (!paper) return;
-    const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px';
-    document.body.appendChild(host);
-    const pages = cvsPaginate(html, host);
-    host.remove();
-    paper.innerHTML = '';
-    pages.forEach(pg => paper.appendChild(pg));
-    cvsFit();
-}
-function cvsRenderPreview() { cvsRenderFromHTML(cvsBuildHTML()); }
+function cvsStatus(msg) { const s = document.getElementById('cvs-status'); if (s) s.textContent = msg; }
 
-function cvsSet(key, val, rerenderControls) { CVS[key] = val; if (rerenderControls) cvsRenderControls(); cvsRenderPreview(); }
-function cvsToggle(setName, val, on) { on ? CVS[setName].add(val) : CVS[setName].delete(val); cvsRenderPreview(); }
-function cvsSec(k, on) { CVS.sec[k] = on; if (k === 'references') CVS.refMode = on ? (CVS.refMode === 'off' ? 'request' : CVS.refMode) : 'off'; cvsRenderPreview(); }
-function cvsApplyRole(role) {
-    role = (role ?? document.getElementById('cvs-role')?.value ?? '').trim();
-    if (!role) { showToast('⚠️ Enter or pick a target role first', 'warning'); return; }
-    cvsTailor(role); cvsRenderControls(); cvsRenderPreview();
-    showToast(`🎯 CV tailored for “${esc(role)}”`, 'success');
+function cvsSwitchTab(tab) {
+    CVS_TAB = tab;
+    document.querySelectorAll('#cvs-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    if (window.innerWidth <= 860) cvsMobPane('preview', tab === 'ats' ? 'ats' : 'preview');
+    cvsRenderWorkspace();
 }
-function cvsResetAll() { CVS = cvsDefaultState(); cvsRenderControls(); cvsRenderPreview(); }
+
+function cvsOpenAuditTab() {
+    CVS_TAB = 'ats';
+    document.querySelectorAll('#cvs-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'ats'));
+    if (window.innerWidth <= 860) cvsMobPane('preview', 'ats');
+    cvsRenderWorkspace();
+}
+
+function cvsMobPane(pane, activeBtn) {
+    CVS_MOB_PANE = pane;
+    const box = document.getElementById('cvs-box');
+    if (box) {
+        box.classList.toggle('mob-controls', pane === 'controls');
+        box.classList.toggle('mob-preview', pane === 'preview');
+    }
+    const key = activeBtn || pane;
+    document.querySelectorAll('#cvs-mob-bar button').forEach(b => b.classList.toggle('on', b.dataset.pane === key));
+    if (pane === 'preview') setTimeout(cvsFitPreview, 30);
+}
+
+function cvsFitPreview() {
+    const outer = document.getElementById('cvs-sheet-outer');
+    const sheet = document.getElementById('cvs-sheet-wrap');
+    const holder = document.getElementById('cvs-preview');
+    if (!sheet || !holder || !outer) return;
+    const avail = Math.max(260, holder.clientWidth - 20);
+    const scale = Math.min(1, avail / 794);
+    sheet.style.transform = scale < 1 ? `scale(${scale})` : 'none';
+    sheet.style.transformOrigin = 'top left';
+    outer.style.width = Math.round(794 * scale) + 'px';
+    outer.style.height = Math.round(sheet.scrollHeight * scale) + 'px';
+}
+
+function cvsRefresh() {
+    if (!CVS) return;
+    CVS_MODEL = cvBuildModel(MASTER_CV_DATA, CVS);
+    // Measure true vector PDF page count if jsPDF is loaded
+    let measuredPages = CVS.pageTarget || 2;
+    if (window.jspdf?.jsPDF) {
+        try {
+            const probe = cvGeneratePDFDoc(window.jspdf.jsPDF, CVS_MODEL, { photo: CVS_PHOTO, showPhoto: CVS.sec.photo });
+            measuredPages = probe.pages;
+            CVS_MODEL.atsAudit = cvComputeATSAudit(CVS_MODEL, CVS, measuredPages);
+            CVS_MODEL.jobMatch = cvComputeJobMatch(MASTER_CV_DATA, CVS_MODEL, CVS);
+        } catch (_) { }
+    }
+    const pill = document.getElementById('cvs-score-pill');
+    if (pill) {
+        const sc = CVS_MODEL.atsAudit.total;
+        pill.textContent = `ATS ${sc}/100`;
+        pill.className = 'cvs-pill ' + (sc >= 85 ? 'cvs-pill-ok' : sc >= 70 ? 'cvs-pill-mid' : 'cvs-pill-warn');
+    }
+    const mp = document.getElementById('cvs-match-pill');
+    const jm = CVS_MODEL.jobMatch;
+    if (mp) {
+        if (jm && jm.hasJD) {
+            mp.style.display = 'inline-flex';
+            mp.textContent = `Job Fit ${jm.possibility}%`;
+            mp.className = 'cvs-pill ' + (jm.possibility >= 75 ? 'cvs-pill-ok' : jm.possibility >= 55 ? 'cvs-pill-mid' : 'cvs-pill-warn');
+        } else {
+            mp.style.display = 'none';
+        }
+    }
+    const mini = document.getElementById('cvs-jd-mini');
+    if (mini) {
+        if (jm && jm.hasJD) {
+            mini.style.display = 'block';
+            mini.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem">
+                <div><b style="color:${jm.tierColor};font-size:1.05rem">${jm.possibility}%</b> <span style="font-size:.76rem;font-weight:600">${esc(jm.tier)}</span></div>
+                <button type="button" class="btn btn-outline btn-sm" style="padding:.25rem .55rem;font-size:.72rem" onclick="cvsOpenAuditTab()">How to Improve →</button>
+            </div>`;
+        } else {
+            mini.style.display = 'none';
+        }
+    }
+    const pgPill = document.getElementById('cvs-page-pill');
+    if (pgPill) {
+        pgPill.textContent = `${measuredPages} page${measuredPages === 1 ? '' : 's'}`;
+        pgPill.className = 'cvs-pill ' + (measuredPages <= 2 ? 'cvs-pill-muted' : 'cvs-pill-warn');
+    }
+    cvsRenderWorkspace();
+}
+
+function cvsRenderWorkspace() {
+    const host = document.getElementById('cvs-preview');
+    if (!host || !CVS_MODEL) return;
+    if (CVS_TAB === 'cv') {
+        host.innerHTML = `<div id="cvs-sheet-outer" class="cvs-sheet-outer"><div id="cvs-sheet-wrap" class="cvs-sheet-wrap">${cvBuildPreviewHTML(CVS_MODEL, { view: 'cv', photo: CVS_PHOTO, showPhoto: CVS.sec.photo })}</div></div>`;
+        cvsFitPreview();
+    } else if (CVS_TAB === 'cover') {
+        const clText = CVS_MODEL.coverLetter.paragraphs.join('\n\n');
+        host.innerHTML = `<div class="cvs-panel-pad">
+            <div class="cvs-cl-editor">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;gap:.5rem;flex-wrap:wrap">
+                    <b>Edit Cover Letter Body</b>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="CVS.customCoverLetter=false;CVS.coverLetterText='';cvsRefresh()">↺ Regenerate from CV &amp; JD</button>
+                </div>
+                <textarea class="cvs-input" rows="7" oninput="CVS.customCoverLetter=true;CVS.coverLetterText=this.value;cvsRefresh()">${esc(clText)}</textarea>
+            </div>
+            <div id="cvs-sheet-outer" class="cvs-sheet-outer"><div id="cvs-sheet-wrap" class="cvs-sheet-wrap">${cvBuildPreviewHTML(CVS_MODEL, { view: 'cover' })}</div></div>
+        </div>`;
+        cvsFitPreview();
+    } else if (CVS_TAB === 'ats') {
+        const au = CVS_MODEL.atsAudit;
+        const g = CVS_MODEL.hallucinationGuard;
+        const jm = CVS_MODEL.jobMatch;
+        const jobFitCard = jm && jm.hasJD ? `
+            <div class="cvs-audit-card cvs-fit-card">
+                <div class="cvs-score">
+                    <div class="cvs-score-n" style="color:${jm.tierColor}">${jm.possibility}%</div>
+                    <div>
+                        <b>Job Shortlist Possibility — <span style="color:${jm.tierColor}">${esc(jm.tier)}</span></b>
+                        <div class="cvs-note">${esc(jm.seniorityNote)}</div>
+                    </div>
+                </div>
+                <div class="cvs-checks">${jm.breakdown.map(b => `<div class="cvs-chk">
+                    <div class="cvs-chk-top"><b>${esc(b.label)}</b><span>${b.score}/${b.max}</span></div>
+                    <div class="cvs-bar"><div style="width:${Math.round((b.score / b.max) * 100)}%;background:${jm.tierColor}"></div></div>
+                    <div class="cvs-note">${esc(b.detail)}</div>
+                </div>`).join('')}</div>
+                <h4 style="margin-top:1rem">What to Improve to Get Higher Marks</h4>
+                ${jm.improvements.length ? `<div class="cvs-checks">${jm.improvements.map(im => `<div class="cvs-chk cvs-chk-${im.priority === 'high' ? 'warn' : 'ok'}">
+                    <div class="cvs-chk-top"><b>${esc(im.title)}</b><span class="cvs-gain">${esc(im.gain)}</span></div>
+                    <div class="cvs-note">${esc(im.detail)}</div>
+                    ${im.action ? `<button type="button" class="btn btn-outline btn-sm" style="margin-top:.4rem" onclick="cvsApplyImprovement('${im.action.type}',${JSON.stringify(im.action.id ?? '')})">${esc(im.action.label)}</button>` : ''}
+                </div>`).join('')}</div>` : '<p class="cvs-note">No major gaps detected — your CV is strongly aligned with this job description!</p>'}
+            </div>` : `<div class="cvs-audit-card"><h4>Job Shortlist Possibility Score</h4><p class="cvs-note">Paste a Job Description in step 1 and press <b>Tailor CV &amp; Cover Letter</b> to calculate your exact job possibility percentage and personalized improvement plan.</p></div>`;
+
+        const kwSection = au.kwPct !== null ? `
+            <div class="cvs-audit-card">
+                <h4>Job Description Keyword Coverage (${au.kwPct}%)</h4>
+                <div class="cvs-note" style="margin:.35rem 0 .2rem"><b>Matched (${au.matched.length})</b></div>
+                <div class="cvs-kws">${au.matched.map(k => `<span class="cvs-kw ok">${esc(k)}</span>`).join('') || '<span class="cvs-note">None</span>'}</div>
+                <div class="cvs-note" style="margin:.6rem 0 .2rem"><b>Not in your CV (${au.missing.length})</b> — only add in Admin if true for you</div>
+                <div class="cvs-kws">${au.missing.map(k => `<span class="cvs-kw miss">${esc(k)}</span>`).join('') || '<span class="cvs-note">All matched!</span>'}</div>
+            </div>` : '';
+        host.innerHTML = `<div class="cvs-panel-pad">
+            ${jobFitCard}
+            <div class="cvs-audit-card">
+                <div class="cvs-score"><div class="cvs-score-n" style="color:${au.total >= 85 ? '#16a34a' : au.total >= 70 ? '#d97706' : '#dc2626'}">${au.total}/100</div>
+                <div><b>Deterministic ATS Score</b><div class="cvs-note">Template: ${esc(CV_TEMPLATES.find(t => t.id === CVS.template)?.name || CVS.template)} · ${au.pages} page${au.pages === 1 ? '' : 's'} · Anti-Hallucination: ${g.passed ? 'PASSED' : 'CHECK WARNINGS'}</div></div></div>
+                <div class="cvs-checks">${au.checks.map(c => `<div class="cvs-chk cvs-chk-${c.status}">
+                    <div class="cvs-chk-top"><b>${esc(c.label)}</b><span>${c.score}/${c.max}</span></div>
+                    <div class="cvs-note">${esc(c.detail)}</div>
+                </div>`).join('')}</div>
+            </div>
+            ${kwSection}
+            <div class="cvs-audit-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;gap:.5rem;flex-wrap:wrap">
+                    <h4>Exact Plain Text Seen by ATS Software</h4>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="cvsCopyText(cvModelPlainText(CVS_MODEL),'ATS plain text copied')">Copy Text</button>
+                </div>
+                <pre class="cvs-code">${esc(cvModelPlainText(CVS_MODEL))}</pre>
+            </div>
+        </div>`;
+    } else if (CVS_TAB === 'latex') {
+        const tex = cvBuildLatex(CVS_MODEL);
+        host.innerHTML = `<div class="cvs-panel-pad">
+            <div class="cvs-audit-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.6rem">
+                    <div><b>Overleaf / LaTeX Source (.tex)</b><div class="cvs-note">Compiles out of the box with pdfLaTeX on Overleaf (standard packages only).</div></div>
+                    <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="cvsOpenOverleaf()">🍃 Open in Overleaf</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="cvsDownloadTex()">⬇ Download .tex</button>
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="cvsCopyText(cvBuildLatex(CVS_MODEL),'LaTeX copied')">Copy</button>
+                    </div>
+                </div>
+                <pre class="cvs-code">${esc(tex)}</pre>
+            </div>
+        </div>`;
+    } else if (CVS_TAB === 'json') {
+        const json = JSON.stringify(CVS_MODEL, null, 2);
+        host.innerHTML = `<div class="cvs-panel-pad">
+            <div class="cvs-audit-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.6rem">
+                    <div><b>Structured CV JSON (Data Separated from Visuals)</b><div class="cvs-note">Includes tailored CV fields, ATS audit, Anti-Hallucination check, and Cover Letter.</div></div>
+                    <div style="display:flex;gap:.4rem">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="cvsDownloadJson()">⬇ Download .json</button>
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="cvsCopyText(JSON.stringify(CVS_MODEL,null,2),'JSON copied')">Copy</button>
+                    </div>
+                </div>
+                <pre class="cvs-code">${esc(json)}</pre>
+            </div>
+        </div>`;
+    }
+}
+
+// ---------- Controls ----------
+function cvsSet(k, v, redrawControls = false) { CVS[k] = v; if (redrawControls) cvsRenderControls(); cvsRefresh(); }
+function cvsToggleSet(name, val, on) { on ? CVS[name].add(val) : CVS[name].delete(val); cvsRefresh(); }
+function cvsSec(k, on) { CVS.sec[k] = on; if (k === 'references') CVS.refMode = on ? (CVS.refMode === 'off' ? 'request' : CVS.refMode) : 'off'; cvsRefresh(); }
+function cvsRefMode(m) { CVS.refMode = m; CVS.sec.references = m !== 'off'; cvsRenderControls(); cvsRefresh(); }
+function cvsFocusEdu(csOnly) {
+    const edus = MASTER_CV_DATA.education || [];
+    CVS.edu = new Set(edus.map((e, i) => (!csOnly || /bsc|computer science|diploma in it/i.test(e.degree || '')) ? i : -1).filter(i => i >= 0));
+    cvsRenderControls(); cvsRefresh();
+}
+function cvsRunTailor(roleOverride) {
+    const role = (roleOverride ?? document.getElementById('cvs-role')?.value ?? CVS.role ?? '').trim();
+    const jd = (document.getElementById('cvs-jd')?.value ?? CVS.jdText ?? '').trim();
+    const company = (document.getElementById('cvs-company')?.value ?? CVS.company ?? '').trim();
+    if (!role && jd.length < 20) { showToast('Pick a role or paste a Job Description first', 'warning'); return; }
+    CVS.customSummary = false;
+    cvTailorState(MASTER_CV_DATA, CVS, role, jd, company);
+    cvsRenderControls();
+    cvsRefresh();
+    showToast(`Tailored CV & Cover Letter${CVS.role ? ' for ' + CVS.role : ''}`, 'success');
+}
+function cvsApplyImprovement(type, id) {
+    if (type === 'enableProject' && id !== '') {
+        CVS.proj.add(id);
+        cvsRenderControls(); cvsRefresh();
+        showToast('Project enabled — scores updated!', 'success');
+    } else if (type === 'unlockSkills') {
+        CVS.stackMode = 'full';
+        CVS.cats = new Set(Object.keys(MASTER_CV_DATA.skills || {}));
+        cvsRenderControls(); cvsRefresh();
+        showToast('Enabled Full Stack & all skill groups — scores updated!', 'success');
+    }
+}
+
+function cvsResetAll() {
+    CVS = cvCreateDefaultState(MASTER_CV_DATA);
+    cvsRenderControls();
+    cvsRefresh();
+    showToast('Reset to default 2-page intern CV', 'success');
+}
 
 function cvsRenderControls() {
-    const d = MASTER_CV_DATA, el = document.getElementById('cvs-controls'); if (!el) return;
+    const d = MASTER_CV_DATA, el = document.getElementById('cvs-controls');
+    if (!el || !CVS) return;
     const chk = (checked, onchange, label) => `<label class="cvs-check"><input type="checkbox" ${checked ? 'checked' : ''} onchange="${onchange}"> <span>${label}</span></label>`;
     const byId = Object.fromEntries((d.projects || []).map(x => [x.id, x]));
+
     el.innerHTML = `
-    <div class="cvs-block"><h4>Target role</h4>
-        <div class="cvs-chips">${CVS_ROLE_CHIPS.map(([l, r]) => `<button type="button" class="cv-chip ${CVS.role === r ? 'selected' : ''}" onclick="cvsApplyRole('${r.replace(/'/g, "\\'")}')">${l}</button>`).join('')}</div>
-        <div class="cvs-row"><input id="cvs-role" class="cvs-input" type="text" value="${esc(CVS.role)}" placeholder="…or type any role, e.g. Junior Software Engineer" onkeydown="if(event.key==='Enter'){event.preventDefault();cvsApplyRole();}">
-        <button class="btn btn-primary btn-sm" onclick="cvsApplyRole()">Tailor</button></div>
-        <p class="cvs-note">Tailoring re-orders skills and picks the most relevant projects. You can still toggle anything below.</p></div>
-    <div class="cvs-block"><h4>Layout</h4>
-        <div class="cvs-seg">${[['ats', 'ATS'], ['sidebar', 'Sidebar'], ['bars', 'Executive'], ['minimal', 'Minimal']].map(([t, l]) => `<button type="button" class="${CVS.template === t ? 'on' : ''}" onclick="cvsSet('template','${t}',true)">${l}</button>`).join('')}</div>
-        <div class="cvs-seg">${['normal', 'compact'].map(t => `<button type="button" class="${CVS.size === t ? 'on' : ''}" onclick="cvsSet('size','${t}',true)">${t[0].toUpperCase() + t.slice(1)} spacing</button>`).join('')}</div>
-        <div class="cvs-swatches">${CVS_ACCENTS.map(c => `<button type="button" class="cvs-swatch ${CVS.accent === c ? 'on' : ''}" style="background:${c}" aria-label="Colour ${c}" onclick="cvsSet('accent','${c}',true)"></button>`).join('')}<input type="color" value="${CVS.accent}" oninput="cvsSet('accent',this.value)" title="Custom colour"></div></div>
-    <div class="cvs-block"><h4>Sections</h4><div class="cvs-grid2">
-        ${[['photo', 'Photo'], ['summary', 'Summary'], ['skills', 'Skills'], ['experience', 'Experience'], ['projects', 'Projects'], ['education', 'Education'], ['activities', 'Activities'], ['soft', 'Soft skills'], ['languages', 'Languages'], ['references', 'References']].map(([k, l]) => chk(CVS.sec[k], `cvsSec('${k}',this.checked)`, l)).join('')}</div></div>
-    <div class="cvs-block"><h4>Headline &amp; summary</h4>
-        <input class="cvs-input" type="text" value="${esc(CVS.headline)}" oninput="cvsSet('headline',this.value)">
-        <textarea class="cvs-input" rows="5" oninput="cvsSet('summary',this.value)">${esc(CVS.summary)}</textarea></div>
-    <div class="cvs-block"><h4>Projects</h4>${CVS.projOrder.filter(id => byId[id]).map(id => chk(CVS.proj.has(id), `cvsToggle('proj',${JSON.stringify(id)},this.checked)`, esc(byId[id].name))).join('')}</div>
-    <div class="cvs-block"><h4>Skill groups</h4>${CVS.catOrder.map(c => chk(CVS.cats.has(c), `cvsToggle('cats',${esc(JSON.stringify(c))},this.checked)`, esc(c))).join('')}</div>
-    <div class="cvs-block"><h4>Experience</h4>${(d.experience || []).map((e, i) => chk(CVS.exp.has(i), `cvsToggle('exp',${i},this.checked)`, `${esc(e.role)} <small>(${esc(e.organization)})</small>`)).join('') || '<p class="cvs-note">None</p>'}</div>
-    <div class="cvs-block"><h4>Activities</h4>${(d.activities || []).map((e, i) => chk(CVS.acts.has(i), `cvsToggle('acts',${i},this.checked)`, `${esc(e.role)} <small>(${esc(e.organization)})</small>`)).join('') || '<p class="cvs-note">None</p>'}</div>
-    <div class="cvs-block"><h4>Education</h4>${(d.education || []).map((e, i) => chk(CVS.edu.has(i), `cvsToggle('edu',${i},this.checked)`, esc(e.degree))).join('')}</div>
+    <div class="cvs-block">
+        <h4>1. Target Role &amp; Job Description</h4>
+        <div class="cvs-chips">${CV_ROLE_CHIPS.map(([lbl, r]) => `<button type="button" class="cv-chip ${CVS.role === r ? 'selected' : ''}" onclick="cvsRunTailor('${r.replace(/'/g, "\\'")}')">${esc(lbl)}</button>`).join('')}</div>
+        <input id="cvs-role" class="cvs-input" type="text" value="${esc(CVS.role)}" placeholder="Target role (e.g. Full-Stack Intern)" oninput="CVS.role=this.value">
+        <div class="cvs-row">
+            <input id="cvs-company" class="cvs-input" type="text" value="${esc(CVS.company)}" placeholder="Company (for Cover Letter)" oninput="CVS.company=this.value;cvsRefresh()">
+            <input class="cvs-input" type="text" value="${esc(CVS.hiringManager)}" placeholder="Hiring Manager" oninput="CVS.hiringManager=this.value;cvsRefresh()">
+        </div>
+        <textarea id="cvs-jd" class="cvs-input" rows="5" placeholder="Paste the Job Description here to tailor keywords, projects, summary &amp; cover letter…" oninput="CVS.jdText=this.value">${esc(CVS.jdText)}</textarea>
+        <button type="button" class="btn btn-primary btn-sm" style="width:100%;justify-content:center" onclick="cvsRunTailor()">🎯 Tailor CV &amp; Cover Letter to JD</button>
+        <div id="cvs-jd-mini" class="cvs-jd-mini" style="display:none"></div>
+    </div>
+
+    <div class="cvs-block">
+        <h4>2. Format &amp; Page Target</h4>
+        <div class="cvs-grid2" style="gap:.35rem;margin-bottom:.5rem">
+            ${CV_TEMPLATES.map(t => `<button type="button" class="cvs-tpl-btn ${CVS.template === t.id ? 'on' : ''}" onclick="cvsSet('template','${t.id}',true)" title="${esc(t.desc)}">${esc(t.name)}</button>`).join('')}
+        </div>
+        <div class="cvs-seg">
+            ${[[2, '2 Pages (Intern)'], [1, '1 Page'], [0, 'Auto']].map(([n, l]) => `<button type="button" class="${CVS.pageTarget === n ? 'on' : ''}" onclick="cvsSet('pageTarget',${n},true)">${l}</button>`).join('')}
+        </div>
+        <div class="cvs-swatches">
+            ${CV_ACCENTS.map(c => `<button type="button" class="cvs-swatch ${CVS.accent === c.hex ? 'on' : ''}" style="background:${c.hex}" title="${esc(c.name)}" onclick="cvsSet('accent','${c.hex}',true)"></button>`).join('')}
+            <input type="color" value="${esc(CVS.accent)}" oninput="cvsSet('accent',this.value)" title="Custom colour">
+        </div>
+        <div class="cvs-row" style="margin-top:.55rem">
+            <input class="cvs-input" style="margin-bottom:0" type="text" value="${esc(CVS.gradYear)}" placeholder="Grad year (e.g. 2027)" oninput="CVS.gradYear=this.value.trim();cvsRefresh()">
+            <input class="cvs-input" style="margin-bottom:0" type="text" value="${esc(CVS.availability)}" placeholder="Status / Target" oninput="CVS.availability=this.value.trim();cvsRefresh()">
+        </div>
+    </div>
+
+    <div class="cvs-block">
+        <h4>3. Stack, References &amp; Options</h4>
+        <div class="cvs-seg">
+            <button type="button" class="${CVS.stackMode === 'main' ? 'on' : ''}" onclick="cvsSet('stackMode','main',true)">Main Stack (${(d.mainStack || []).length})</button>
+            <button type="button" class="${CVS.stackMode === 'full' ? 'on' : ''}" onclick="cvsSet('stackMode','full',true)">Full Stack</button>
+        </div>
+        <div class="cvs-note" style="margin-bottom:.25rem">References</div>
+        <div class="cvs-seg">
+            ${[['request', 'Upon request'], ['full', 'Full (2)'], ['off', 'Off']].map(([m, l]) => `<button type="button" class="${CVS.refMode === m ? 'on' : ''}" onclick="cvsRefMode('${m}')">${l}</button>`).join('')}
+        </div>
+        ${chk(CVS.hrSafe, 'CVS.hrSafe=this.checked;cvsRefresh()', 'HR-safe RPA / Analytics project framing')}
+        ${chk(CVS.sec.photo, "cvsSec('photo',this.checked)", 'Show profile photo (Editorial / Nordic Split)')}
+    </div>
+
+    <div class="cvs-block">
+        <h4>4. Sections</h4>
+        <div class="cvs-grid2">
+            ${[['summary', 'Summary'], ['skills', 'Skills'], ['experience', 'Experience'], ['projects', 'Projects'], ['education', 'Education'], ['activities', 'Activities'], ['soft', 'Soft skills'], ['languages', 'Languages']].map(([k, l]) => chk(CVS.sec[k], `cvsSec('${k}',this.checked)`, l)).join('')}
+        </div>
+    </div>
+
+    <div class="cvs-block">
+        <h4>5. Headline &amp; Summary</h4>
+        <input class="cvs-input" type="text" value="${esc(CVS.headline)}" oninput="CVS.headline=this.value;cvsRefresh()">
+        <textarea class="cvs-input" rows="5" oninput="CVS.customSummary=true;CVS.summary=this.value;cvsRefresh()">${esc(CVS.summary)}</textarea>
+    </div>
+
+    <div class="cvs-block">
+        <h4>6. Projects (tick to include)</h4>
+        ${CVS.projOrder.filter(id => byId[id]).map(id => chk(CVS.proj.has(id), `cvsToggleSet('proj',${JSON.stringify(id)},this.checked)`, esc(CVS.hrSafe && CV_HR_SAFE_MAP[id] ? CV_HR_SAFE_MAP[id].name : byId[id].name))).join('')}
+    </div>
+
+    <div class="cvs-block">
+        <h4>7. Skill Groups</h4>
+        ${CVS.catOrder.map(c => chk(CVS.cats.has(c), `cvsToggleSet('cats',${esc(JSON.stringify(c))},this.checked)`, esc(c))).join('')}
+    </div>
+
+    <div class="cvs-block">
+        <h4>8. Work Experience</h4>
+        ${(d.experience || []).map((e, i) => chk(CVS.exp.has(i), `cvsToggleSet('exp',${i},this.checked)`, `${esc(e.role)} <small>(${esc(e.organization)})</small>`)).join('')}
+    </div>
+
+    <div class="cvs-block">
+        <h4>9. Education</h4>
+        <div class="cvs-row" style="margin-bottom:.4rem">
+            <button type="button" class="btn btn-ghost btn-sm" style="flex:1;justify-content:center" onclick="cvsFocusEdu(true)">CS &amp; IT only</button>
+            <button type="button" class="btn btn-ghost btn-sm" style="flex:1;justify-content:center" onclick="cvsFocusEdu(false)">Select All</button>
+        </div>
+        ${(d.education || []).map((e, i) => chk(CVS.edu.has(i), `cvsToggleSet('edu',${i},this.checked)`, esc(e.degree))).join('')}
+    </div>
+
+    <div class="cvs-block">
+        <h4>10. Leadership &amp; Activities</h4>
+        ${(d.activities || []).map((e, i) => chk(CVS.acts.has(i), `cvsToggleSet('acts',${i},this.checked)`, `${esc(e.role)} <small>(${esc(e.organization)})</small>`)).join('')}
+    </div>
+
     <div class="cvs-block cvs-actions">
-        <button class="btn btn-ghost btn-sm" onclick="cvsResetAll()">Reset customisation</button>
-        ${adminAuthenticated ? `<button class="btn btn-outline btn-sm" onclick="openCvEditor()">Edit CV data (admin)</button>` : `<p class="cvs-note">Admin mode unlocks the CV data editor.</p>`}
+        <button type="button" class="btn btn-ghost btn-sm" onclick="cvsResetAll()">↺ Reset customisation</button>
+        ${adminAuthenticated ? `<button type="button" class="btn btn-outline btn-sm" onclick="openCvEditor()">🛠️ Edit CV Data (Admin)</button>` : `<p class="cvs-note">🔐 Log in to Admin mode to edit source CV data.</p>`}
     </div>`;
 }
 
-// ---------- export ----------
-// The preview is split into A4 pages; this puts the (possibly hand-edited) pages back into a single flowing document.
-function cvsCurrentHTML() {
-    const pages = [...document.querySelectorAll('#cvs-paper > .cv-doc')];
-    if (!pages.length) return cvsBuildHTML();
-    const root = pages[0].cloneNode(false);
-    root.style.height = ''; root.style.overflow = ''; root.style.marginBottom = '';
-    pages.forEach((pg, i) => [...pg.children].forEach(ch => {
-        if (ch.hasAttribute('data-band') && !ch.hasAttribute('data-side')) return;
-        if (ch.hasAttribute('data-side') && i > 0) return;
-        root.appendChild(ch.cloneNode(true));
-    }));
-    return root.outerHTML;
-}
-function cvsFileBase() {
+// ---------- Downloads & Exports ----------
+function cvsFileBase(suffix = '') {
     const p = MASTER_CV_DATA.personal || {};
-    return `CV_${(p.name || 'Somidu').replace(/\s+/g, '_')}${CVS?.role ? '_' + CVS.role.replace(/[^a-z0-9]+/gi, '_') : ''}`;
+    const name = (p.name || 'Somidu_Dilankara').replace(/\s+/g, '_');
+    const role = CVS?.role ? '_' + CVS.role.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') : '';
+    return `CV_${name}${role}${suffix}`;
 }
-function cvsStatus(msg) { const s = document.getElementById('cvs-status'); if (s) s.textContent = msg; }
-
-// Splits the CV into real A4 pages (no block is ever cut in half). The sidebar colour band repeats on every page.
-const CVS_PAGE_W = 794, CVS_PAGE_H = 1123;
-function cvsPaginate(html, host) {
-    const probe = document.createElement('div'); probe.innerHTML = html;
-    const doc = probe.firstElementChild;
-    const mount = document.createElement('div'); mount.style.cssText = 'position:absolute;left:0;top:0;width:' + CVS_PAGE_W + 'px;visibility:hidden';
-    mount.appendChild(doc.cloneNode(true)); host.appendChild(mount);
-    const measured = mount.firstElementChild;
-    const cs = getComputedStyle(measured);
-    const avail = CVS_PAGE_H - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4;
-    const sideEl = measured.querySelector(':scope > [data-side]');
-    const sideHTML = sideEl ? sideEl.outerHTML : '';
-    const bandStyle = sideEl ? sideEl.getAttribute('data-band') : '';
-    const kids = [...measured.children].filter(k => !k.hasAttribute('data-side')).map(k => {
-        const st = getComputedStyle(k);
-        return { html: k.outerHTML, h: k.offsetHeight + parseFloat(st.marginTop) + parseFloat(st.marginBottom), isHead: k.tagName === 'H2', mt: parseFloat(st.marginTop) };
-    });
-    mount.remove();
-    const pages = []; let cur = [], used = 0;
-    kids.forEach((k, i) => {
-        const next = kids[i + 1];
-        const need = k.h + (k.isHead && next ? Math.min(next.h, 60) : 0); // keep a heading with its first lines
-        if (cur.length && used + need > avail) { pages.push(cur); cur = []; used = 0; }
-        if (!cur.length && k.isHead) used -= k.mt;
-        cur.push(k); used += k.h;
-    });
-    if (cur.length) pages.push(cur);
-    if (!pages.length) pages.push([]);
-    const proto = doc.cloneNode(false);
-    return pages.map((list, pi) => {
-        const pg = proto.cloneNode(false);
-        pg.style.height = CVS_PAGE_H + 'px'; pg.style.overflow = 'hidden'; pg.style.width = CVS_PAGE_W + 'px'; pg.style.marginBottom = '18px';
-        const lead = pi === 0 ? sideHTML : (bandStyle ? `<div data-band="${bandStyle}" style="${bandStyle}"></div>` : '');
-        pg.innerHTML = lead + list.map((k, i) => i === 0 && k.isHead ? k.html.replace('<h2 style="', '<h2 style="margin-top:0;') : k.html).join('');
-        return pg;
-    });
+function cvsSaveBlob(blob, filename) {
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2500);
+}
+function cvsCopyText(text, okMsg) {
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => showToast(okMsg, 'success')).catch(() => prompt('Copy:', text));
+    else prompt('Copy:', text);
 }
 
-async function cvsDownloadPDF() {
-    if (typeof html2canvas === 'undefined' || !window.jspdf) { showToast('PDF engine could not load (offline?). Use Print and Save as PDF.', 'warning'); return; }
-    const btn = document.getElementById('cvs-dl-pdf'); const label = btn.innerHTML;
-    btn.disabled = true; btn.textContent = 'Creating PDF…';
-    const host = document.createElement('div');
-    host.style.cssText = 'position:fixed;top:0;left:-12000px;width:' + CVS_PAGE_W + 'px;background:#fff;z-index:-1';
-    document.body.appendChild(host);
-    try {
-        if (document.fonts?.ready) await document.fonts.ready;
-        const pages = cvsPaginate(cvsCurrentHTML(), host);
-        pages.forEach(p => { p.style.marginBottom = '0'; host.appendChild(p); });
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
-        for (let i = 0; i < pages.length; i++) {
-            let target = pages[i], capW = CVS_PAGE_W, capH = CVS_PAGE_H;
-            if (target.hasAttribute('data-onepage')) {
-                capW = parseInt(target.getAttribute('data-fitw'), 10) || CVS_PAGE_W;
-                capH = Math.round(capW * (CVS_PAGE_H / CVS_PAGE_W));
-                const inner = target.firstElementChild;
-                inner.style.transform = ''; inner.style.width = capW + 'px'; inner.style.minHeight = capH + 'px';
-                host.style.width = capW + 'px';
-                target.style.width = capW + 'px'; target.style.height = capH + 'px';
-                target = inner;
-            }
-            const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0, x: 0, y: 0, width: capW, height: capH, windowWidth: capW });
-            if (i) pdf.addPage('a4', 'portrait');
-            pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
-            // make links clickable in the PDF
-            const pr0 = target.getBoundingClientRect(), k = 210 / capW;
-            target.querySelectorAll('a[href]').forEach(a => { const r = a.getBoundingClientRect(); if (r.width) pdf.link((r.left - pr0.left) * k, (r.top - pr0.top) * k, r.width * k, r.height * k, { url: a.href }); });
-        }
-        pdf.save(cvsFileBase() + '.pdf');
-        showToast('CV downloaded (' + pages.length + (pages.length > 1 ? ' pages)' : ' page)'), 'success'); cvsStatus('PDF saved');
-    } catch (err) {
-        console.error(err); showToast('PDF failed — try Print instead', 'warning');
-    } finally { host.remove(); btn.disabled = false; btn.innerHTML = label; }
+function cvsDownloadPDF() {
+    if (!window.jspdf?.jsPDF) { showToast('PDF library still loading — please check internet and retry', 'warning'); return; }
+    CVS_MODEL = cvBuildModel(MASTER_CV_DATA, CVS);
+    const res = cvGeneratePDFDoc(window.jspdf.jsPDF, CVS_MODEL, { photo: CVS_PHOTO, showPhoto: CVS.sec.photo });
+    const filename = `${cvsFileBase()}_${CVS.template}.pdf`;
+    res.pdf.save(filename);
+    cvsStatus(`Saved ${filename} (${res.pages}p, ${res.links.length} clickable links)`);
+    showToast(`CV PDF downloaded (${res.pages} page${res.pages === 1 ? '' : 's'}, ${res.links.length} working links)`, 'success');
 }
 
-// Word: the sidebar layout becomes a real two-column table (Word ignores absolute positioning).
-function cvsWordBody() {
-    const tmp = document.createElement('div'); tmp.innerHTML = cvsCurrentHTML();
-    const root = tmp.firstElementChild;
-    const side = root.querySelector(':scope > [data-side]');
-    if (!side) return root.outerHTML;
-    const a = CVS.accent, fam = "Arial,'Segoe UI',sans-serif";
-    const inner = side.innerHTML; side.remove();
-    return `<table width="794" cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:794px;font-family:${fam}"><tr>
-        <td width="250" valign="top" bgcolor="${a}" style="width:250px;background:${a};color:#ffffff;padding:34px 22px;vertical-align:top;font-family:${fam};font-size:12px">${inner}</td>
-        <td valign="top" style="padding:40px 36px;vertical-align:top;font-family:${fam};font-size:12px;color:#1f2937">${root.innerHTML}</td></tr></table>`;
+function cvsDownloadCoverPDF() {
+    if (!window.jspdf?.jsPDF) { showToast('PDF library still loading — please check internet and retry', 'warning'); return; }
+    CVS_MODEL = cvBuildModel(MASTER_CV_DATA, CVS);
+    const res = cvGenerateCoverLetterPDF(window.jspdf.jsPDF, CVS_MODEL);
+    const name = (MASTER_CV_DATA.personal?.name || 'Somidu').replace(/\s+/g, '_');
+    const filename = `CoverLetter_${name}${CVS.company ? '_' + CVS.company.replace(/[^a-z0-9]+/gi, '_') : ''}.pdf`;
+    res.pdf.save(filename);
+    cvsStatus(`Saved ${filename}`);
+    showToast(`Cover Letter PDF downloaded (${res.links.length} clickable links)`, 'success');
 }
-// Packs HTML + images into a single-file web archive (.doc) so Word shows the photo and keeps links clickable.
-function cvsToMHT(html) {
-    const imgs = [];
-    html = html.replace(/src="(data:image\/(png|jpeg);base64,([A-Za-z0-9+/=]+))"/g, (m, full, type, b64) => {
-        let i = imgs.findIndex(x => x.b64 === b64);
-        if (i < 0) { imgs.push({ type, b64 }); i = imgs.length - 1; }
-        return `src="file:///cv-img-${i}.${type === 'jpeg' ? 'jpg' : 'png'}"`;
-    });
-    const B = '----=_NextPart_CV' + Date.now(), wrap = s => s.replace(/.{1,76}/g, '$&\r\n');
-    let out = `MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="${B}"; type="text/html"\r\n\r\n`;
-    out += `--${B}\r\nContent-Type: text/html; charset="utf-8"\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///cv.htm\r\n\r\n${wrap(b64utf8(html))}\r\n`;
-    imgs.forEach((im, i) => { out += `--${B}\r\nContent-Type: image/${im.type}\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///cv-img-${i}.${im.type === 'jpeg' ? 'jpg' : 'png'}\r\n\r\n${wrap(im.b64)}\r\n`; });
-    return out + `--${B}--`;
+
+async function cvsDownloadDocx() {
+    if (!window.JSZip) { showToast('Word (.docx) library still loading — please retry', 'warning'); return; }
+    CVS_MODEL = cvBuildModel(MASTER_CV_DATA, CVS);
+    const isCover = CVS_TAB === 'cover';
+    const blob = await cvBuildDocxBlob(window.JSZip, CVS_MODEL, isCover ? 'cover' : 'cv');
+    const filename = isCover ? `CoverLetter_${(MASTER_CV_DATA.personal?.name || 'Somidu').replace(/\s+/g, '_')}.docx` : `${cvsFileBase()}.docx`;
+    cvsSaveBlob(blob, filename);
+    cvsStatus(`Saved ${filename}`);
+    showToast(`${isCover ? 'Cover Letter' : 'CV'} Word (.docx) downloaded`, 'success');
 }
-function cvsDownloadDoc() {
-    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>CV</title><style>@page{size:A4;margin:0}body{margin:0}</style></head><body>${cvsWordBody()}</body></html>`;
-    const url = URL.createObjectURL(new Blob([cvsToMHT(html)], { type: 'application/msword' }));
-    const a = document.createElement('a'); a.href = url; a.download = cvsFileBase() + '.doc'; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    showToast('Word document downloaded', 'success');
+
+function cvsDownloadTex() {
+    CVS_MODEL = cvBuildModel(MASTER_CV_DATA, CVS);
+    const tex = cvBuildLatex(CVS_MODEL);
+    cvsSaveBlob(new Blob([tex], { type: 'application/x-tex;charset=utf-8' }), `${cvsFileBase()}_Overleaf.tex`);
+    showToast('Overleaf .tex file downloaded', 'success');
 }
-function cvsPrint() {
-    const w = window.open('', '_blank'); if (!w) { showToast('Pop-up blocked — allow pop-ups to print', 'warning'); return; }
-    const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px'; document.body.appendChild(host);
-    const pages = cvsPaginate(cvsCurrentHTML(), host); host.remove();
-    pages.forEach(p => p.style.marginBottom = '0');
-    w.document.write(`<html><head><title>${esc(cvsFileBase())}</title><style>@page{size:A4;margin:0}html,body{margin:0}.cv-doc{margin:0;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>${pages.map(p => p.outerHTML).join('')}</body></html>`);
-    w.document.close(); w.focus(); setTimeout(() => w.print(), 600);
+
+function cvsOpenOverleaf() {
+    CVS_MODEL = cvBuildModel(MASTER_CV_DATA, CVS);
+    const tex = cvBuildLatex(CVS_MODEL);
+    // Official Overleaf POST-to-new-project endpoint using encoded_snip
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = 'https://www.overleaf.com/docs';
+    form.target = '_blank';
+    const add = (k, v) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; form.appendChild(i); };
+    add('encoded_snip', encodeURIComponent(tex));
+    add('snip_name', `${cvsFileBase()}.tex`);
+    add('engine', 'pdflatex');
+    document.body.appendChild(form);
+    form.submit();
+    form.remove();
+    showToast('Opening your CV directly in Overleaf…', 'success');
+}
+
+function cvsDownloadJson() {
+    CVS_MODEL = cvBuildModel(MASTER_CV_DATA, CVS);
+    cvsSaveBlob(new Blob([JSON.stringify(CVS_MODEL, null, 2)], { type: 'application/json' }), `${cvsFileBase()}_structured.json`);
+    showToast('Structured CV JSON downloaded', 'success');
 }
 
 // ============================================================
-// CV DATA EDITOR (admin)
+// ADMIN CV DATA EDITOR (Preserved & synchronized with site + chatbot + CV)
 // ============================================================
 let CVE = null;
 
@@ -469,9 +552,10 @@ function openCvEditor() {
         references: (d.references || []).map(e => ({ name: '', position: '', department: '', organization: '', phone: '', email: '', web: '', ...e })),
         softSkills: (d.softSkills || []).join(', '),
         mainStack: (d.mainStack || []).join(', '),
-        languages: (d.languages || []).map(l => l.name + (l.level ? ' | ' + l.level : '')).join('\n'),
+        languages: (d.languages || []).map(l => l.name + (l.level ? ' | ' + l.level : '')).join('\n')
     };
-    document.getElementById('cve-overlay').classList.add('open'); document.body.classList.add('modal-open');
+    document.getElementById('cve-overlay').classList.add('open');
+    document.body.classList.add('modal-open');
     cveRender();
 }
 function closeCvEditor() {
@@ -484,7 +568,7 @@ const CVE_FIELDS = {
     projects: [['name', 'Name'], ['category', 'Category'], ['description', 'Description', true], ['tech', 'Technologies (comma separated)'], ['github', 'GitHub URL'], ['live', 'Live demo URL'], ['youtubeUrl', 'Video link (YouTube / Google Drive / TikTok / MP4)'], ['orient', 'Video orientation: auto, landscape, portrait or square']],
     education: [['degree', 'Degree / Qualification'], ['institution', 'Institution'], ['period', 'Period'], ['details', 'Details', true]],
     references: [['name', 'Name'], ['position', 'Position'], ['department', 'Department / Faculty'], ['organization', 'Organisation / Address'], ['phone', 'Phone(s)'], ['email', 'Email'], ['web', 'Website']],
-    activities: [['role', 'Role'], ['organization', 'Organisation'], ['period', 'Period (optional)'], ['details', 'Details', true]],
+    activities: [['role', 'Role'], ['organization', 'Organisation'], ['period', 'Period (optional)'], ['details', 'Details', true]]
 };
 const CVE_TITLES = { experience: e => e.role || 'New experience', projects: p => p.name || 'New project', education: e => e.degree || 'New qualification', activities: e => e.role || 'New activity', references: e => e.name || 'New reference' };
 
@@ -508,12 +592,12 @@ function cveRender() {
     <div class="cve-section"><h3>📝 Professional summary</h3>${cveInput('Summary', CVE.summary, 'CVE.summary=this.value', true)}</div>
     <div class="cve-section"><div class="cve-sec-head"><h3>⚡ Skills <small>(group name + comma separated skills)</small></h3><button class="btn btn-outline btn-sm" onclick="cveAddSkill()">+ Add group</button></div>
         ${CVE.skills.map((s, i) => `<div class="cve-skill-row"><input type="text" value="${esc(s.cat)}" placeholder="Group name" oninput="CVE.skills[${i}].cat=this.value"><input type="text" value="${esc(s.items)}" placeholder="Skill 1, Skill 2, …" oninput="CVE.skills[${i}].items=this.value"><button type="button" onclick="cveMove('skills',${i},-1)">↑</button><button type="button" onclick="cveMove('skills',${i},1)">↓</button><button type="button" onclick="cveDel('skills',${i})">🗑</button></div>`).join('')}</div>
-    <div class="cve-section"><h3>⭐ Main tech stack <small>(comma separated, names exactly as in Skills — used by the CV's "Main stack" option)</small></h3>${cveInput('Main stack', CVE.mainStack, 'CVE.mainStack=this.value', true)}</div>
+    <div class="cve-section"><h3>⭐ Main tech stack <small>(comma separated, matching names in Skills)</small></h3>${cveInput('Main stack', CVE.mainStack, 'CVE.mainStack=this.value', true)}</div>
     <div class="cve-section"><h3>🤝 Soft skills <small>(comma separated)</small></h3>${cveInput('Soft skills', CVE.softSkills, 'CVE.softSkills=this.value', true)}</div>
     <div class="cve-section"><h3>🗣️ Languages <small>(one per line: Language | Level)</small></h3>${cveInput('Languages', CVE.languages, 'CVE.languages=this.value', true)}</div>
     ${cveList('experience')}${cveList('activities')}${cveList('references')}${cveList('projects')}${cveList('education')}`;
 }
-function cveSetI(sec, i, f, v) { CVE[sec][i][f] = v; const s = document.querySelectorAll(`#cve-body details`); /* title refreshes on re-render */ }
+function cveSetI(sec, i, f, v) { CVE[sec][i][f] = v; }
 function cveAdd(sec) {
     const blank = { experience: { role: '', organization: '', period: '', details: '' }, projects: { id: Date.now(), name: '', category: '', description: '', tech: '', github: 'https://github.com/somidud', live: '#', youtubeUrl: '', orient: 'auto', userAdded: true }, education: { institution: '', degree: '', period: '', details: '' }, activities: { role: '', organization: '', period: '', details: '' }, references: { name: '', position: '', department: '', organization: '', phone: '', email: '', web: '' } }[sec];
     CVE[sec].push(blank); cveRender();
@@ -538,24 +622,18 @@ function cveCollect() {
         references: CVE.references.filter(e => e.name.trim()),
         softSkills: CVE.softSkills.split(',').map(x => x.trim()).filter(Boolean),
         mainStack: CVE.mainStack.split(',').map(x => x.trim()).filter(Boolean),
-        languages: CVE.languages.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [name, level] = l.split('|').map(x => x.trim()); return { name, level: level || '' }; }),
+        languages: CVE.languages.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [name, level] = l.split('|').map(x => x.trim()); return { name, level: level || '' }; })
     };
 }
 function cveSave() {
     const data = cveCollect();
     if (!data.personal.name.trim()) { showToast('⚠️ Display name is required', 'warning'); return; }
-    MASTER_CV_DATA = data; saveCVOverride(); refreshSiteFromCV();
-    // keep user-added projects persisted for the legacy store
-    saveUserProjects();
+    MASTER_CV_DATA = data; saveCVOverride(); refreshSiteFromCV(); saveUserProjects();
     closeCvEditor();
-    if (document.getElementById('cvs-overlay')?.classList.contains('open')) { CVS = cvsDefaultState(); cvsRenderControls(); cvsRenderPreview(); }
+    if (document.getElementById('cvs-overlay')?.classList.contains('open')) { CVS = cvCreateDefaultState(MASTER_CV_DATA); cvsRenderControls(); cvsRefresh(); }
     showToast('✅ Saved on this device — click ☁️ Publish to show it on all devices', 'success');
 }
-function cveExport() {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(cveCollect(), null, 2)], { type: 'application/json' }));
-    const a = document.createElement('a'); a.href = url; a.download = 'master_cv_data.json'; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-}
+function cveExport() { cvsSaveBlob(new Blob([JSON.stringify(cveCollect(), null, 2)], { type: 'application/json' }), 'master_cv_data.json'); }
 function cveImport(input) {
     const f = input.files?.[0]; if (!f) return;
     const r = new FileReader();
@@ -565,7 +643,7 @@ function cveImport(input) {
             if (!d.personal || !d.skills) throw new Error('Not a CV data file');
             MASTER_CV_DATA = d; saveCVOverride(); refreshSiteFromCV(); openCvEditor();
             showToast('⬇ Imported & applied', 'success');
-        } catch (e) { showToast('⚠️ Invalid JSON file', 'warning'); }
+        } catch (_) { showToast('⚠️ Invalid JSON file', 'warning'); }
         input.value = '';
     };
     r.readAsText(f);
@@ -575,6 +653,3 @@ function cveReset() {
     localStorage.removeItem(CV_STORE_KEY); localStorage.removeItem('userProjects'); localStorage.removeItem('pinnedProjects');
     location.reload();
 }
-
-// Admin toolbar button + "Edit CV" on the about section appear in admin mode via CSS (body.admin-mode)
-

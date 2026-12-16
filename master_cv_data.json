@@ -3,25 +3,28 @@
     "name": "Somidu Dilankara",
     "fullName": "R. D. Somidu Dilankara Ranasinghe",
     "headline": "Full-Stack Software Engineer | AI & IoT Developer",
-    "email": "somidudilan2001@gmail.com",
+    "email": "somidu.d.ranasinghe@gmail.com",
     "phone": "071-5480383",
     "location": "Yakkala, Sri Lanka",
     "portfolio": "somidud.github.io",
-    "linkedin": "linkedin.com/in/somidu-dilankara-aaa819242",
+    "linkedin": "linkedin.com/in/somidu-dilankara",
     "github": "github.com/somidud",
     "facebook": "facebook.com/share/1LGZ6LKfCR/"
   },
-  "summary": "Adaptable and detail-oriented Computer Science undergraduate with hands-on experience in full-stack web development, mobile application engineering, and IoT hardware integration. Proficient in Python, C#, Dart, and PHP, with a strong foundation in database architecture and object-oriented programming. Adept at bridging technical execution with user-centric design to deliver scalable and efficient software solutions.",
+  "summary": "Computer Science undergraduate (NSBM Green University / University of Plymouth, UK) building end-to-end software across full-stack web, applied AI, mobile, and IoT systems. Ships practical solutions—from a multilingual AI shopping agent powered by Google Gemini and MCP to real-time Socket.io/Docker platforms, Playwright/CDP predictive pipelines, and ESP32 autonomous hardware. Combines strong foundations in algorithms, relational database architecture, and object-oriented programming with user-centric UI/UX design.",
   "skills": {
     "Programming Languages": [
       "Python",
+      "TypeScript",
+      "JavaScript",
       "C#",
+      "Java",
       "Dart",
       "PHP",
-      "HTML/CSS",
       "C++",
-      "TypeScript",
-      "JavaScript"
+      "C",
+      "SQL",
+      "HTML/CSS"
     ],
     "Frontend & Frameworks": [
       "React 18",
@@ -33,31 +36,46 @@
     "Backend & APIs": [
       "Node.js",
       "Express.js",
+      "RESTful APIs",
       "Socket.io (WebSockets)",
       "JWT Authentication",
-      "Model Context Protocol (MCP)"
+      "Model Context Protocol (MCP)",
+      "Microservices"
     ],
     "Databases": [
       "MongoDB Atlas (Mongoose)",
-      "Firebase",
       "SQL Server (SSMS)",
+      "Firebase",
       "SQLite3",
       "Relational Schema Design"
     ],
-    "DevOps, Automation & Tooling": [
+    "DevOps, Testing & Tooling": [
       "Docker",
       "Docker Compose",
       "GitHub Actions (CI/CD)",
       "Git/GitHub",
+      "Jest / Vitest",
       "Playwright",
-      "Chrome DevTools Protocol (CDP)"
+      "Chrome DevTools Protocol (CDP)",
+      "Linux",
+      "Agile / Scrum"
     ],
     "AI & Hardware": [
-      "Vercel AI SDK",
       "Google Gemini",
+      "Vercel AI SDK",
       "Machine Learning / Predictive Analytics",
+      "Neural Networks",
+      "Google ML Kit",
       "ESP32",
       "IoT Sensors"
+    ],
+    "CS Foundations & Security": [
+      "Data Structures & Algorithms",
+      "Object-Oriented Programming (OOP)",
+      "Design Patterns",
+      "Computer Networks & Cyber Security",
+      "Operating Systems",
+      "Parallel Computing"
     ],
     "Data & Design": [
       "Data Curation",
@@ -215,7 +233,7 @@
       "institution": "NSBM Green University (Affiliated with Plymouth University, UK)",
       "degree": "BSc (Hons) Computer Science",
       "period": "2024 – Present",
-      "details": "Focusing on algorithms, object-oriented programming, software engineering principles and database architecture."
+      "details": "Coursework through Year 3 Semester 1: Software Engineering (1 & 2), Data Structures & Algorithms, Full-Stack Development, Artificial Intelligence, Information Management & Retrieval, Computer Systems, Parallel Computing, and Cyber Security & Networks."
     },
     {
       "institution": "University of Colombo",
@@ -322,29 +340,38 @@
   ],
   "mainStack": [
     "Python",
-    "C#",
-    "Dart",
-    "PHP",
     "TypeScript",
     "JavaScript",
+    "C#",
+    "Java",
+    "Dart",
+    "PHP",
+    "SQL",
     "React 18",
     "Next.js 14 (App Router)",
     "Tailwind CSS",
     "Flutter",
     "Node.js",
     "Express.js",
+    "RESTful APIs",
     "Socket.io (WebSockets)",
     "JWT Authentication",
     "Model Context Protocol (MCP)",
     "MongoDB Atlas (Mongoose)",
-    "Firebase",
     "SQL Server (SSMS)",
+    "Firebase",
     "Docker",
     "GitHub Actions (CI/CD)",
     "Git/GitHub",
+    "Jest / Vitest",
     "Playwright",
+    "Agile / Scrum",
     "Google Gemini",
     "Vercel AI SDK",
-    "ESP32"
+    "Machine Learning / Predictive Analytics",
+    "Google ML Kit",
+    "ESP32",
+    "Data Structures & Algorithms",
+    "Object-Oriented Programming (OOP)"
   ]
 }

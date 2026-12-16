@@ -94,6 +94,17 @@ async function initMasterData() {
         base = getDefaultCV();
     }
     MASTER_CV_DATA = loadCVOverride() || base;
+    // Migrate old email & old LinkedIn URL automatically if browser had a cached override
+    if (MASTER_CV_DATA.personal) {
+        let migrated = false;
+        if (MASTER_CV_DATA.personal.email === 'somidudilan2001@gmail.com') {
+            MASTER_CV_DATA.personal.email = 'somidu.d.ranasinghe@gmail.com'; migrated = true;
+        }
+        if (MASTER_CV_DATA.personal.linkedin && MASTER_CV_DATA.personal.linkedin.includes('aaa819242')) {
+            MASTER_CV_DATA.personal.linkedin = 'linkedin.com/in/somidu-dilankara'; migrated = true;
+        }
+        if (migrated) saveCVOverride();
+    }
     ['softSkills', 'languages', 'activities', 'references', 'mainStack'].forEach(k => { if (MASTER_CV_DATA[k] === undefined && base[k] !== undefined) MASTER_CV_DATA[k] = base[k]; });
     refreshSiteFromCV();
 }
@@ -795,7 +806,7 @@ const TERMINAL_COMMANDS = {
     },
     coffee: () => { ['    ( (', '     ) )', '  .______.', '  |      |]', '  \\      /', '   `----\'', ''].forEach(l => termPrint(l.replace(/ /g, '&nbsp;'), 'term-info-color')); termPrint('☕ Caffeine level restored to 100%.', 'term-success-color'); },
     whoami: () => termPrint('visitor — a very welcome one. 🌟 Try "sudo hire somidu".', 'term-success-color'),
-    sudo: (args) => termPrint(args && args.join(' ') === 'hire somidu' ? '✅ Permission granted! Email somidudilan2001@gmail.com to proceed. 🚀' : '🔒 Nice try. You are not in the sudoers file. This incident will be reported (to a rubber duck 🦆).', 'term-success-color'),
+    sudo: (args) => termPrint(args && args.join(' ') === 'hire somidu' ? '✅ Permission granted! Email somidu.d.ranasinghe@gmail.com to proceed. 🚀' : '🔒 Nice try. You are not in the sudoers file. This incident will be reported (to a rubber duck 🦆).', 'term-success-color'),
     party: () => { termPrint('🎉 PARTY MODE!', 'term-success-color'); confettiBlast(); },
     matrix: () => {
         document.body.classList.toggle('matrix-mode');
