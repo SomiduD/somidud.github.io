@@ -1382,6 +1382,67 @@ body.admin-mode .admin-cv-btn { display: inline-flex; }
 .card-media-video iframe, .card-media-video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; background: #000; }
 .card-media.card-media-empty { height: 200px; }
 .card-media-empty .video-placeholder { width: 100%; height: 100%; }
+
+/* Recruiter Quick-Scan Highlights & Project Filters & Visual Banners */
+.hero-highlights {
+    display: flex; flex-wrap: wrap; gap: 0.5rem; margin: -0.75rem 0 1.5rem;
+}
+.hero-highlight-pill {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 0.32rem 0.75rem; border-radius: 50px;
+    background: var(--bg-glass-light); border: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-secondary);
+}
+.project-filters {
+    display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.75rem;
+}
+.proj-filter-btn {
+    padding: 0.45rem 0.95rem; border-radius: 50px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    color: var(--text-secondary); font-family: var(--font-mono);
+    font-size: 0.78rem; font-weight: 500; transition: var(--transition-fast);
+}
+.proj-filter-btn:hover {
+    border-color: var(--border-bright); color: var(--text-primary);
+}
+.proj-filter-btn.active {
+    background: var(--accent-glow); border-color: var(--accent);
+    color: var(--accent); font-weight: 600;
+}
+.card-media.card-media-banner {
+    height: 185px; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse 85% 75% at 20% 20%, rgba(0,245,255,0.12), transparent 60%),
+                radial-gradient(ellipse 80% 70% at 85% 85%, rgba(123,47,255,0.16), transparent 60%),
+                var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem;
+}
+[data-theme="light"] .card-media.card-media-banner {
+    background: radial-gradient(ellipse 85% 75% at 20% 20%, rgba(0,153,204,0.10), transparent 60%),
+                radial-gradient(ellipse 80% 70% at 85% 85%, rgba(98,0,232,0.09), transparent 60%),
+                var(--bg-surface);
+}
+.banner-content {
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem;
+}
+.banner-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+    background: var(--bg-card); border: 1px solid var(--border-bright);
+    box-shadow: 0 6px 20px rgba(0,245,255,0.1);
+}
+.banner-cat {
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+    color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase;
+}
+.banner-chips {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; margin-top: 0.15rem;
+}
+.banner-chip {
+    font-family: var(--font-mono); font-size: 0.68rem; padding: 0.18rem 0.55rem;
+    border-radius: 50px; background: var(--bg-card); border: 1px solid var(--border);
+    color: var(--text-secondary);
+}
 .all-projects-cta { display: flex; justify-content: center; margin: 2.25rem 0 0; }
 .all-projects-grid { margin-top: 2rem; }
 .all-projects-grid[hidden] { display: none; }

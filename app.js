@@ -21,9 +21,9 @@ let snake = [], dir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 }, food = {}, score
 const SKILL_ICON_RULES = [
     ['python', '🐍'], ['c#', '🎼'], ['dart', '🎯'], ['php', '🐘'], ['html', '🌐'], ['c++', '⚙️'], ['typescript', '🔷'], ['javascript', '⚡'],
     ['react', '⚛️'], ['next', '▲'], ['vite', '⚡'], ['tailwind', '🌬️'], ['flutter', '🐦'],
-    ['node', '🟢'], ['express', '🚂'], ['socket', '🔌'], ['jwt', '🔑'], ['mcp', '🧩'], ['model context', '🧩'],
-    ['mongo', '🍃'], ['firebase', '🔥'], ['sql server', '🗄️'], ['sqlite', '🪶'], ['schema', '📐'], ['mysql', '🐬'],
-    ['docker', '🐳'], ['github actions', '🤖'], ['git', '🐙'], ['playwright', '🎭'], ['devtools', '🧪'], ['cdp', '🧪'],
+    ['node', '🟢'], ['express', '🚂'], ['spring', '🍃'], ['fastapi', '⚡'], ['pydantic', '🛡️'], ['openapi', '📜'], ['swagger', '📜'], ['socket', '🔌'], ['jwt', '🔑'], ['mcp', '🧩'], ['model context', '🧩'],
+    ['postgres', '🐘'], ['flyway', '🪶'], ['mongo', '🍃'], ['firebase', '🔥'], ['sql server', '🗄️'], ['sqlite', '🪶'], ['schema', '📐'], ['mysql', '🐬'],
+    ['docker', '🐳'], ['nginx', '🟩'], ['github actions', '🤖'], ['git', '🐙'], ['junit', '🧪'], ['testcontainers', '🐳'], ['pytest', '🧪'], ['playwright', '🎭'], ['devtools', '🧪'], ['cdp', '🧪'],
     ['ai sdk', '✨'], ['gemini', '💎'], ['pytorch', '🔥'], ['torchvision', '👁️'], ['opencv', '📷'], ['scikit', '🧪'], ['numpy', '🔢'], ['pandas', '🐼'], ['matplotlib', '📈'], ['jupyter', '📓'], ['colab', '☁️'], ['machine learning', '🧠'], ['esp32', '📡'], ['iot', '📶'], ['arduino', '🤖'], ['raspberry', '🍓'],
     ['leadership', '🧭'], ['team', '🤝'], ['communication', '💬'], ['problem', '🧩'], ['time management', '⏱️'], ['adapt', '🔄'], ['creativ', '💡'], ['detail', '🔍'], ['english', '🔤'], ['sinhala', '🇱🇰'], ['tamil', '🇱🇰'],
     ['curation', '🗂️'], ['annotation', '🏷️'], ['validation', '✅'], ['ui/ux', '🎨'], ['design', '🎨'], ['figma', '🎨'], ['java', '☕'], ['r', '📉']
@@ -103,8 +103,8 @@ async function initMasterData() {
         if (MASTER_CV_DATA.personal.linkedin && MASTER_CV_DATA.personal.linkedin.includes('aaa819242')) {
             MASTER_CV_DATA.personal.linkedin = 'linkedin.com/in/somidu-dilankara'; migrated = true;
         }
-        if (MASTER_CV_DATA.personal.headline === 'Full-Stack Software Engineer | AI & IoT Developer') {
-            MASTER_CV_DATA.personal.headline = 'Computer Science Undergraduate, University of Plymouth | Full-Stack, AI & IoT Developer'; migrated = true;
+        if (MASTER_CV_DATA.personal.headline === 'Full-Stack Software Engineer | AI & IoT Developer' || MASTER_CV_DATA.personal.headline === 'Computer Science Undergraduate, University of Plymouth | Full-Stack, AI & IoT Developer') {
+            MASTER_CV_DATA.personal.headline = base.personal?.headline || 'Computer Science Undergraduate, University of Plymouth | Full-Stack (Java/Spring Boot, Next.js, FastAPI) & AI Engineer'; migrated = true;
         }
         if (MASTER_CV_DATA.personal.phone === '071-5480383') {
             MASTER_CV_DATA.personal.phone = '+94 71 548 0383'; migrated = true;
@@ -116,9 +116,16 @@ async function initMasterData() {
     if (Array.isArray(base.projects) && Array.isArray(MASTER_CV_DATA.projects)) {
         let projChanged = false;
         const haveIds = new Set(MASTER_CV_DATA.projects.map(p => p.id));
+        const missingNew = base.projects.filter(p => (p.id === 10 || p.id === 11 || p.id === 12) && !haveIds.has(p.id));
+        if (missingNew.length) {
+            MASTER_CV_DATA.projects.unshift(...missingNew);
+            MASTER_CV_DATA.pinned = [10, 11, 12, 1, 2, 8];
+            localStorage.setItem('pinnedProjects', JSON.stringify(MASTER_CV_DATA.pinned));
+            projChanged = true;
+        }
         const missingProjs = base.projects.filter(p => (p.id === 8 || p.id === 9) && !haveIds.has(p.id));
         if (missingProjs.length) {
-            MASTER_CV_DATA.projects.splice(Math.min(2, MASTER_CV_DATA.projects.length), 0, ...missingProjs);
+            MASTER_CV_DATA.projects.splice(Math.min(5, MASTER_CV_DATA.projects.length), 0, ...missingProjs);
             projChanged = true;
         }
         MASTER_CV_DATA.projects.forEach(p => {
@@ -129,7 +136,7 @@ async function initMasterData() {
             }
         });
         // Sync updated default summary, skills, mainStack, and referee typo if cached browser override is outdated
-        if (MASTER_CV_DATA.summary && (MASTER_CV_DATA.summary.startsWith('Adaptable and detail-oriented') || MASTER_CV_DATA.summary.includes('end-to-end software across full-stack'))) {
+        if (MASTER_CV_DATA.summary && (MASTER_CV_DATA.summary.startsWith('Adaptable and detail-oriented') || MASTER_CV_DATA.summary.includes('end-to-end software across full-stack') || MASTER_CV_DATA.summary.includes('building full-stack web, applied AI, and mobile software'))) {
             MASTER_CV_DATA.summary = base.summary; projChanged = true;
         }
         if (base.mainStack && Array.isArray(MASTER_CV_DATA.mainStack)) {
@@ -223,24 +230,30 @@ function loadUserProjects() {
 // ============================================================
 // STARTUP & TYPEWRITER
 // ============================================================
-const STARTUP_WORDS = ['Hello 👋', 'ආයුබෝවන් 🙏', 'வணக்கம் 🤝', 'Hola', 'Bonjour', 'こんにちは', 'Hallo', 'नमस्ते', '你好', 'مرحبا'];
+const STARTUP_WORDS = ['Hello 👋', 'ආයුබෝවන් 🙏', 'வணக்கம் 🤝', 'Welcome ✦'];
 
 (function runStartup() {
     const overlay = document.getElementById('startup-overlay');
     const textEl = document.getElementById('startup-text');
     if (!overlay || !textEl) return;
+    if (sessionStorage.getItem('startupSeen') === '1') {
+        overlay.style.display = 'none';
+        document.body.classList.remove('loading');
+        return;
+    }
     let idx = 0;
     function next() {
         if (idx < STARTUP_WORDS.length) {
             textEl.style.animation = 'none'; textEl.offsetHeight;
             textEl.innerText = STARTUP_WORDS[idx++];
-            textEl.style.animation = 'popIn 0.25s ease-in-out';
-            setTimeout(next, 270);
+            textEl.style.animation = 'popIn 0.2s ease-in-out';
+            setTimeout(next, 180);
         } else {
+            sessionStorage.setItem('startupSeen', '1');
             overlay.style.transform = 'translateY(-100vh)';
             overlay.style.opacity = '0';
             document.body.classList.remove('loading');
-            setTimeout(() => overlay.style.display = 'none', 900);
+            setTimeout(() => overlay.style.display = 'none', 650);
         }
     }
     window.addEventListener('DOMContentLoaded', next);
@@ -249,7 +262,7 @@ const STARTUP_WORDS = ['Hello 👋', 'ආයුබෝවන් 🙏', 'வணக
 function initTypewriter() {
     const el = document.getElementById('typewriter-text');
     if (!el) return;
-    const titles = ['Full-Stack Software Engineer', 'AI & IoT Developer', 'Computer Science Undergraduate', 'Flutter & Mobile Developer', 'Next.js & React Developer', 'Automation & RPA Builder'];
+    const titles = ['Full-Stack Software Engineer', 'Java 21 & Spring Boot Developer', 'Next.js & React Developer', 'Python & FastAPI Engineer', 'Applied AI & Deep Learning Builder', 'Computer Science Undergraduate'];
     let idx = 0, charIdx = 0, deleting = false;
     function tick() {
         const current = titles[idx];
@@ -462,14 +475,35 @@ function parseVideo(raw, orient) {
     return { kind, src, orient: o };
 }
 
+function projectBannerIcon(p) {
+    const t = ((p.category || '') + ' ' + (p.title || '') + ' ' + (p.tags || []).join(' ')).toLowerCase();
+    if (t.includes('spring') || t.includes('foodservice')) return '🏢';
+    if (t.includes('ephemeris') || t.includes('astrology') || t.includes('nakath')) return '🌌';
+    if (t.includes('data structures') || t.includes('lanka-ds') || t.includes('dsa')) return '🌳';
+    if (t.includes('cifar') || t.includes('neural') || t.includes('deep learning')) return '🧠';
+    if (t.includes('facial') || t.includes('fer2013') || t.includes('opencv')) return '👁️';
+    if (t.includes('rpa') || t.includes('automation')) return '⚙️';
+    if (t.includes('flutter') || t.includes('mobile')) return '📱';
+    if (t.includes('iot') || t.includes('robot')) return '🤖';
+    if (t.includes('sql') || t.includes('database')) return '🗄️';
+    return '🚀';
+}
+
 function buildVideoMedia(p) {
     const v = parseVideo(p.youtubeUrl, p.orient);
     const ar = { landscape: ['16 / 9', 1.7778], portrait: ['9 / 16', 0.5625], square: ['1 / 1', 1] };
     if (!v || v.kind === 'link') {
-        const link = v ? `<a href="${esc(v.src)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="margin-top:.4rem">Watch video ↗</a>` : '';
-        return `<div class="card-media card-media-empty"><div class="video-placeholder">
-            <div class="yt-play-icon">▶</div>
-            <p style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-mono)">${v ? 'Link can\'t be embedded' : 'Preview unavailable'}</p>${link}</div></div>`;
+        const icon = projectBannerIcon(p);
+        const topTags = (p.tags || []).slice(0, 4).map(t => `<span class="banner-chip">${esc(t)}</span>`).join('');
+        const link = v ? `<a href="${esc(v.src)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" style="margin-top:.4rem">Watch video ↗</a>` : '';
+        return `<div class="card-media card-media-banner">
+            <div class="banner-content">
+                <div class="banner-icon">${icon}</div>
+                <div class="banner-cat">${esc(p.category || 'Engineering Project')}</div>
+                <div class="banner-chips">${topTags}</div>
+                ${link}
+            </div>
+        </div>`;
     }
     const [css, n] = ar[v.orient];
     const inner = v.kind === 'video'
@@ -480,7 +514,7 @@ function buildVideoMedia(p) {
 
 function buildProjectCard(p, ctx = '') {
     const isPinned = pinnedProjects.includes(p.id);
-    const tags = p.tags.map(t => `<span class="tag">${t}</span>`).join('');
+    const tags = p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('');
     const media = buildVideoMedia(p);
     const editBtn = adminAuthenticated
         ? `<button class="proj-edit-btn" onclick="openEditProject(${p.id})" title="Edit project">✏️</button>` : '';
@@ -488,17 +522,23 @@ function buildProjectCard(p, ctx = '') {
         ? `<button class="proj-delete-btn" onclick="deleteProject(${p.id})" title="Delete">🗑</button>` : '';
     const pinBtn = adminAuthenticated
         ? `<button id="${ctx}card-pin-${p.id}" class="pin-btn ${isPinned ? 'pinned' : ''}" onclick="togglePin(${p.id})">${isPinned ? '⭐ Pinned' : '☆ Pin'}</button>` : '';
+    const hasLive = p.live && p.live !== '#';
+    const liveBtn = hasLive
+        ? `<a href="${esc(p.live)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Live Demo ↗</a>` : '';
+    const hasGithub = p.github && p.github !== '#';
+    const githubBtn = hasGithub
+        ? `<a href="${esc(p.github)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">GitHub ↗</a>` : '';
     return `
         <div class="project-card" id="${ctx}pcard-${p.id}">
             ${media}
             <div class="card-body">
-                <span class="card-category">${p.category}</span>
-                <h3>${p.title}${p.userAdded ? '<span class="custom-badge">Custom</span>' : ''}</h3>
-                <p>${p.description}</p>
+                <span class="card-category">${esc(p.category)}</span>
+                <h3>${esc(p.title)}${p.userAdded ? '<span class="custom-badge">Custom</span>' : ''}</h3>
+                <p>${esc(p.description)}</p>
                 <div class="card-tags">${tags}</div>
                 <div class="card-actions">
-                    <a href="${p.github}" target="_blank" class="btn btn-ghost btn-sm">GitHub</a>
-                    <a href="${p.live}" target="_blank" class="btn btn-outline btn-sm">Live Demo</a>
+                    ${githubBtn}
+                    ${liveBtn}
                     ${pinBtn}
                     <div style="display:flex;gap:0.3rem;margin-left:auto">${editBtn}${deleteBtn}</div>
                 </div>
@@ -528,13 +568,39 @@ function buildModalCard(p) {
         </div>`;
 }
 
+let activeProjectFilter = 'all';
+
+function matchesProjectFilter(p, filter) {
+    if (filter === 'all') return true;
+    const hay = ((p.category || '') + ' ' + (p.title || '') + ' ' + (p.tags || []).join(' ')).toLowerCase();
+    if (filter === 'java') return /\b(java|spring|postgres|fastapi|node|sql|dsa|data structures|backend|flyway)\b/.test(hay);
+    if (filter === 'fullstack') return /\b(full-stack|next\.js|react|spring boot|fastapi|node\.js|php|web app)\b/.test(hay);
+    if (filter === 'ai') return /\b(ai|pytorch|deep learning|computer vision|opencv|gemini|mcp|predictive|ml kit|ephemeris)\b/.test(hay);
+    if (filter === 'mobile') return /\b(flutter|mobile|iot|esp32|robotics|embedded)\b/.test(hay);
+    return true;
+}
+
+function filterProjects(filter) {
+    activeProjectFilter = filter || 'all';
+    document.querySelectorAll('.proj-filter-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === activeProjectFilter);
+    });
+    renderPinnedGrid();
+}
+
 function renderPinnedGrid() {
     const grid = document.getElementById('pinned-projects-grid');
     if (!grid) return;
-    const pinned = ALL_PROJECTS.filter(p => pinnedProjects.includes(p.id)).slice(0, MAX_PINNED);
-    grid.innerHTML = pinned.map(p => buildProjectCard(p)).join('');
+    const list = activeProjectFilter === 'all'
+        ? ALL_PROJECTS.filter(p => pinnedProjects.includes(p.id)).slice(0, MAX_PINNED)
+        : ALL_PROJECTS.filter(p => matchesProjectFilter(p, activeProjectFilter));
+    grid.innerHTML = list.map(p => buildProjectCard(p)).join('');
     const sub = document.getElementById('pinned-subtitle');
-    if (sub) sub.textContent = `${pinned.length} pinned from my project library`;
+    if (sub) {
+        sub.textContent = activeProjectFilter === 'all'
+            ? `${list.length} featured from ${ALL_PROJECTS.length} projects`
+            : `Showing ${list.length} matching project${list.length === 1 ? '' : 's'}`;
+    }
     renderAllProjects();
 }
 

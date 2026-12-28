@@ -3,15 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Somidu Dilankara – Full-Stack Software Engineer | AI & IoT Developer and Computer Science undergraduate from Yakkala, Sri Lanka.">
-    <meta name="keywords" content="Somidu Dilankara, portfolio, flutter developer, computer science, Sri Lanka, full stack, AI, IoT, Next.js, React, Node.js, Docker, Python">
-    <title>Somidu Dilankara | Portfolio</title>
+    <meta name="description" content="Somidu Dilankara – Full-Stack Software Engineer (Java 21 / Spring Boot, React / Next.js, Python / FastAPI, PostgreSQL, Docker) & Applied AI Developer. Computer Science undergraduate at University of Plymouth (NSBM), Sri Lanka.">
+    <meta name="keywords" content="Somidu Dilankara, portfolio, software engineer, Java, Spring Boot, PostgreSQL, React, Next.js, TypeScript, Python, FastAPI, PyTorch, Docker, CI/CD, Flutter, computer science, Sri Lanka">
+    <meta property="og:title" content="Somidu Dilankara | Full-Stack & Applied AI Software Engineer">
+    <meta property="og:description" content="BSc (Hons) Computer Science undergraduate building concurrency-safe Java/Spring Boot backends, Next.js/FastAPI platforms, custom DSA libraries, and applied AI systems.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://somidud.github.io/">
+    <title>Somidu Dilankara | Software Engineer Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261216h">
+    <link rel="stylesheet" href="style.css?v=20261228a">
 </head>
 <body class="loading" data-audio-state="paused">
 
@@ -89,8 +93,13 @@
                 <span id="typewriter-text"></span><span class="typewriter-cursor"></span>
             </div>
             <p class="hero-bio">
-                Full-Stack Software Engineer building scalable web platforms, AI-powered assistants, cross-platform mobile apps and IoT prototypes — from real-time Socket.io systems and MCP-driven agents to ESP32 robots. Detail-oriented, user-centric and always shipping. Based in Yakkala, Sri Lanka.
+                Full-Stack Software Engineer building production-grade <strong>Java 21 / Spring Boot</strong> backends, <strong>React / Next.js</strong> &amp; <strong>Python / FastAPI</strong> web platforms, applied AI systems, and custom data structures — engineered with PostgreSQL concurrency safety, automated testing (JUnit 5, Testcontainers, pytest), Docker, and CI/CD. Based in Yakkala, Sri Lanka.
             </p>
+            <div class="hero-highlights" aria-label="Key qualifications">
+                <span class="hero-highlight-pill">🎓 BSc (Hons) CS · Plymouth</span>
+                <span class="hero-highlight-pill">☕ Java 21 · Spring Boot · PostgreSQL</span>
+                <span class="hero-highlight-pill">⚡ Next.js · FastAPI · Docker CI/CD</span>
+            </div>
             <div class="hero-actions">
                 <a href="https://www.linkedin.com/in/somidu-dilankara" target="_blank" class="btn btn-primary hero-social-btn">
                     <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
@@ -227,6 +236,13 @@
         <div class="admin-info-bar">
             <span class="admin-info-bar-dot"></span>
             Admin Console Active — You can pin, unpin, add and delete deployments.
+        </div>
+        <div class="project-filters" id="project-filters" role="tablist" aria-label="Filter projects by domain">
+            <button type="button" class="proj-filter-btn active" data-filter="all" onclick="filterProjects('all')">⭐ Featured</button>
+            <button type="button" class="proj-filter-btn" data-filter="java" onclick="filterProjects('java')">☕ Java &amp; Backend</button>
+            <button type="button" class="proj-filter-btn" data-filter="fullstack" onclick="filterProjects('fullstack')">🌐 Full-Stack Web</button>
+            <button type="button" class="proj-filter-btn" data-filter="ai" onclick="filterProjects('ai')">🧠 AI &amp; ML</button>
+            <button type="button" class="proj-filter-btn" data-filter="mobile" onclick="filterProjects('mobile')">📱 Mobile &amp; IoT</button>
         </div>
         <div class="projects-grid" id="pinned-projects-grid"></div>
         <div class="all-projects-cta">
@@ -552,13 +568,13 @@
 <!-- TOAST CONTAINER -->
 <div id="toast-container"></div>
 
-<script src="cv-data.js?v=20261216h"></script>
-<script src="app.js?v=20261216h"></script>
-<script src="kavi.js?v=20261216h"></script>
-<script src="cv-engine.js?v=20261216h"></script>
-<script src="cv-pdf.js?v=20261216h"></script>
-<script src="cv-export.js?v=20261216h"></script>
-<script src="cv-studio.js?v=20261216h"></script>
-<script src="publish.js?v=20261216h"></script>
+<script src="cv-data.js?v=20261228a"></script>
+<script src="app.js?v=20261228a"></script>
+<script src="kavi.js?v=20261228a"></script>
+<script src="cv-engine.js?v=20261228a"></script>
+<script src="cv-pdf.js?v=20261228a"></script>
+<script src="cv-export.js?v=20261228a"></script>
+<script src="cv-studio.js?v=20261228a"></script>
+<script src="publish.js?v=20261228a"></script>
 </body>
 </html>

@@ -374,6 +374,93 @@
         .tool-tab .tab-label { display: none; }
         .page-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
     }
+
+    /* ====================================================
+       TOOL 6: VIDEO & PHOTO CONVERTER / COMPRESSOR
+    ==================================================== */
+    .media-mode-switch {
+        display: inline-flex; gap: 0.4rem; padding: 0.35rem;
+        background: var(--bg-surface); border: 1px solid var(--border);
+        border-radius: 50px; margin-bottom: 1.25rem;
+    }
+    .media-mode-btn {
+        display: inline-flex; align-items: center; gap: 0.45rem;
+        padding: 0.5rem 1.15rem; border-radius: 50px;
+        font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);
+        transition: var(--transition);
+    }
+    .media-mode-btn:hover { color: var(--text-primary); }
+    .media-mode-btn.active {
+        background: var(--accent-gradient); color: #fff;
+        box-shadow: 0 4px 16px rgba(0,245,255,0.2);
+    }
+    .media-subpanel { display: none; }
+    .media-subpanel.active { display: block; animation: fadeInPanel 0.25s ease; }
+    .form-group input[type="range"] {
+        -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+        background: var(--bg-surface); border-radius: 3px; outline: none;
+        border: 1px solid var(--border); margin-top: 0.45rem;
+    }
+    .form-group input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+        border-radius: 50%; background: var(--accent); cursor: pointer;
+        box-shadow: 0 0 10px rgba(0,245,255,0.4);
+    }
+    .form-group input[type="range"]::-moz-range-thumb {
+        width: 18px; height: 18px; border-radius: 50%; border: none;
+        background: var(--accent); cursor: pointer;
+    }
+    .media-file-thumb {
+        width: 44px; height: 44px; border-radius: 8px; object-fit: cover;
+        background: var(--bg-card); border: 1px solid var(--border);
+        flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+        font-size: 1.25rem;
+    }
+    .media-results-grid {
+        display: flex; flex-direction: column; gap: 0.75rem;
+        margin-top: 1rem; text-align: left;
+    }
+    .media-result-card {
+        display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap;
+        padding: 0.85rem 1rem; background: var(--bg-card);
+        border: 1px solid var(--border); border-radius: var(--radius);
+    }
+    .media-result-thumb {
+        width: 56px; height: 56px; border-radius: 8px; object-fit: cover;
+        background: var(--bg-surface); border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .media-result-info { flex: 1; min-width: 180px; }
+    .media-result-name {
+        font-size: 0.88rem; font-weight: 700; color: var(--text-primary);
+        word-break: break-all;
+    }
+    .media-result-stats {
+        display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+        font-size: 0.76rem; font-family: var(--font-mono); color: var(--text-secondary);
+        margin-top: 0.25rem;
+    }
+    .size-badge {
+        display: inline-block; padding: 0.12rem 0.5rem; border-radius: 50px;
+        font-size: 0.72rem; font-weight: 700; font-family: var(--font-mono);
+    }
+    .size-badge.saved {
+        background: rgba(0,255,136,0.12); color: var(--accent-green);
+        border: 1px solid rgba(0,255,136,0.25);
+    }
+    .size-badge.larger {
+        background: rgba(255,45,120,0.1); color: var(--accent-pink);
+        border: 1px solid rgba(255,45,120,0.25);
+    }
+    .media-video-preview {
+        width: 100%; max-height: 320px; border-radius: var(--radius);
+        background: #000; margin: 0.75rem 0 1rem; border: 1px solid var(--border);
+    }
+    .media-inline-check {
+        display: flex; align-items: center; gap: 0.5rem;
+        font-size: 0.82rem; color: var(--text-secondary); font-family: var(--font-mono);
+        margin-top: 0.4rem; cursor: pointer;
+    }
+    .media-inline-check input { accent-color: var(--accent); width: 15px; height: 15px; }
     </style>
 </head>
 <body>
@@ -433,6 +520,9 @@
         </button>
         <button class="tool-tab" role="tab" onclick="switchTab('add-image')" id="tab-add-image">
             <span class="tab-icon">➕</span><span class="tab-label">Add Image</span>
+        </button>
+        <button class="tool-tab" role="tab" onclick="switchTab('media-tool')" id="tab-media-tool">
+            <span class="tab-icon">🎬</span><span class="tab-label">Video &amp; Photo</span>
         </button>
     </div>
 </div>
@@ -716,6 +806,205 @@
             <h3>✅ Image Added!</h3>
             <p id="result-label-add-image">Your updated PDF is ready.</p>
             <button class="btn btn-primary" id="dl-add-image">⬇️ Download PDF</button>
+        </div>
+    </section>
+
+    <!-- ── TOOL 6: Video & Photo Converter & Compressor ── -->
+    <section class="tool-panel" id="panel-media-tool" role="tabpanel">
+        <div class="panel-header">
+            <h2>🎬 Video &amp; Photo Converter &amp; Compressor</h2>
+            <p>// Convert and compress any photo or video format — 100% locally in your browser</p>
+        </div>
+        <div class="info-card">
+            <span class="info-card-icon">💡</span>
+            <div>Supports virtually <strong>any photo</strong> (JPG, PNG, WebP, AVIF, HEIC/HEIF, GIF, BMP, SVG, ICO, TIFF, TGA…) and <strong>any video</strong> (MP4, WebM, MOV, MKV, AVI, FLV, WMV, M4V, 3GP, OGV, TS, MPEG, GIF…). Photos process instantly; videos use an in-browser FFmpeg engine loaded on demand.</div>
+        </div>
+
+        <div class="media-mode-switch" role="tablist" aria-label="Media type">
+            <button class="media-mode-btn active" id="mode-btn-photo" onclick="switchMediaMode('photo')" type="button">📷 Photo Converter &amp; Compressor</button>
+            <button class="media-mode-btn" id="mode-btn-video" onclick="switchMediaMode('video')" type="button">🎬 Video Converter &amp; Compressor</button>
+        </div>
+
+        <!-- ── PHOTO SUB-PANEL ── -->
+        <div class="media-subpanel active" id="subpanel-photo">
+            <div class="drop-zone" id="dz-media-photo" onclick="document.getElementById('input-media-photo').click()">
+                <input type="file" id="input-media-photo" accept="image/*,.heic,.heif,.tiff,.tif,.bmp,.ico,.svg,.avif,.webp,.tga,.psd,video/*" multiple>
+                <span class="drop-zone-icon">📷</span>
+                <h3>Drop any photo(s) here or click to browse</h3>
+                <p>JPG, PNG, WebP, AVIF, HEIC, GIF, BMP, SVG, ICO, TIFF &amp; more · Batch supported</p>
+            </div>
+
+            <div class="file-list" id="list-media-photo"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Output Format</label>
+                    <select id="photo-out-format" onchange="updatePhotoControls()">
+                        <option value="keep">Keep Original Format (Compress)</option>
+                        <option value="jpeg" selected>JPG / JPEG (Universal, Small)</option>
+                        <option value="webp">WebP (Best Web Compression)</option>
+                        <option value="png">PNG (Lossless / Transparency)</option>
+                        <option value="avif">AVIF (Next-Gen Ultra Small)</option>
+                        <option value="gif">GIF</option>
+                        <option value="bmp">BMP</option>
+                        <option value="ico">ICO (Favicon)</option>
+                        <option value="tiff">TIFF</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Compression Preset</label>
+                    <select id="photo-preset" onchange="applyPhotoPreset()">
+                        <option value="custom">Custom Quality</option>
+                        <option value="95">Max Quality (95%)</option>
+                        <option value="80" selected>Balanced (80%)</option>
+                        <option value="60">High Compression (60%)</option>
+                        <option value="35">Extreme Small (35%)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Quality: <span id="photo-quality-val" style="color:var(--accent)">80%</span></label>
+                    <input type="range" id="photo-quality" min="10" max="100" value="80" oninput="onPhotoQualitySlide()">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Resize</label>
+                    <select id="photo-resize-mode" onchange="togglePhotoResizeInputs()">
+                        <option value="none" selected>Keep Original Dimensions</option>
+                        <option value="max1920">Max 1920px (Full HD)</option>
+                        <option value="max1280">Max 1280px (HD)</option>
+                        <option value="max800">Max 800px (Web)</option>
+                        <option value="scale50">Scale 50%</option>
+                        <option value="custom">Custom Width / Height</option>
+                    </select>
+                </div>
+                <div class="form-group" id="photo-custom-w-group" style="display:none;">
+                    <label>Width (px, optional)</label>
+                    <input type="number" id="photo-custom-w" placeholder="Auto" min="1" max="16000">
+                </div>
+                <div class="form-group" id="photo-custom-h-group" style="display:none;">
+                    <label>Height (px, optional)</label>
+                    <input type="number" id="photo-custom-h" placeholder="Auto" min="1" max="16000">
+                </div>
+                <div class="form-group">
+                    <label>Target Max Size (KB, optional)</label>
+                    <input type="number" id="photo-target-kb" placeholder="e.g. 200 (leave blank for quality)" min="5" max="50000">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" id="btn-media-photo" onclick="processPhotos()">
+                    ⚡ Convert &amp; Compress Photo(s)
+                </button>
+                <button class="btn btn-ghost" onclick="clearMediaTool('photo')">Clear</button>
+            </div>
+
+            <div class="progress-bar" id="prog-media-photo"><div class="progress-fill" id="fill-media-photo"></div></div>
+            <div class="status-log" id="log-media-photo"></div>
+            <div class="result-zone" id="result-media-photo">
+                <h3>✅ Photo(s) Ready!</h3>
+                <p id="result-label-media-photo">Conversion complete.</p>
+                <div id="dl-media-photo-all" style="margin-bottom:0.75rem;"></div>
+                <div class="media-results-grid" id="results-grid-photo"></div>
+            </div>
+        </div>
+
+        <!-- ── VIDEO SUB-PANEL ── -->
+        <div class="media-subpanel" id="subpanel-video">
+            <div class="drop-zone" id="dz-media-video" onclick="document.getElementById('input-media-video').click()">
+                <input type="file" id="input-media-video" accept="video/*,.mkv,.avi,.mov,.flv,.wmv,.m4v,.3gp,.ts,.mts,.ogv,.mpeg,.mpg,.webm,.mp4,.gif,image/*">
+                <span class="drop-zone-icon">🎬</span>
+                <h3>Drop any video here or click to browse</h3>
+                <p>MP4, WebM, MOV, MKV, AVI, FLV, WMV, 3GP, M4V, OGV, TS, MPEG, GIF &amp; more</p>
+            </div>
+
+            <div class="file-list" id="list-media-video"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Output Format</label>
+                    <select id="video-out-format" onchange="updateVideoControls()">
+                        <option value="mp4" selected>MP4 (H.264 / AAC — Universal)</option>
+                        <option value="webm">WebM (VP8 / Opus — Web)</option>
+                        <option value="mov">MOV (QuickTime)</option>
+                        <option value="mkv">MKV (Matroska)</option>
+                        <option value="avi">AVI</option>
+                        <option value="gif">GIF (Animated)</option>
+                        <option value="mp3">MP3 (Extract Audio)</option>
+                        <option value="wav">WAV (Extract Audio)</option>
+                    </select>
+                </div>
+                <div class="form-group" id="video-crf-group">
+                    <label>Compression Level</label>
+                    <select id="video-compression" onchange="toggleVideoTargetSize()">
+                        <option value="20">High Quality (Light Compression)</option>
+                        <option value="26" selected>Balanced (Recommended)</option>
+                        <option value="32">Small Size (Strong Compression)</option>
+                        <option value="38">Max Compression (Tiny File)</option>
+                        <option value="target">Target File Size (MB)</option>
+                    </select>
+                </div>
+                <div class="form-group" id="video-target-mb-group" style="display:none;">
+                    <label>Target Size (MB)</label>
+                    <input type="number" id="video-target-mb" value="5" min="0.5" max="2000" step="0.5">
+                </div>
+            </div>
+
+            <div class="form-row" id="video-extra-row">
+                <div class="form-group">
+                    <label>Resolution</label>
+                    <select id="video-resolution">
+                        <option value="original" selected>Keep Original</option>
+                        <option value="1080">1080p (Full HD)</option>
+                        <option value="720">720p (HD)</option>
+                        <option value="480">480p (SD)</option>
+                        <option value="360">360p (Small)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Frame Rate (FPS)</label>
+                    <select id="video-fps">
+                        <option value="original" selected>Keep Original</option>
+                        <option value="60">60 fps</option>
+                        <option value="30">30 fps</option>
+                        <option value="24">24 fps</option>
+                        <option value="15">15 fps</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Audio</label>
+                    <select id="video-audio">
+                        <option value="128k" selected>Keep Audio (128 kbps)</option>
+                        <option value="64k">Compressed Audio (64 kbps)</option>
+                        <option value="mute">Remove Audio (Mute)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Encoding Speed</label>
+                    <select id="video-speed">
+                        <option value="ultrafast" selected>Ultrafast (Fastest in browser)</option>
+                        <option value="veryfast">Veryfast (Balanced)</option>
+                        <option value="medium">Medium (Smaller file, slower)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" id="btn-media-video" onclick="processVideo()">
+                    ⚡ Convert &amp; Compress Video
+                </button>
+                <button class="btn btn-ghost" onclick="clearMediaTool('video')">Clear</button>
+            </div>
+
+            <div class="progress-bar" id="prog-media-video"><div class="progress-fill" id="fill-media-video"></div></div>
+            <div class="status-log" id="log-media-video"></div>
+            <div class="result-zone" id="result-media-video">
+                <h3>✅ Video Ready!</h3>
+                <p id="result-label-media-video">Your video is ready to download.</p>
+                <div id="media-video-preview-wrap"></div>
+                <button class="btn btn-primary" id="dl-media-video">⬇️ Download</button>
+            </div>
         </div>
     </section>
 
@@ -1238,6 +1527,810 @@ if (addImgGrid) {
     }
     updateAddImgGrid();
     window.addEventListener('resize', updateAddImgGrid);
+}
+
+// ═══════════════════════════════════════════════════════════
+// TOOL 6 — Video & Photo Converter & Compressor
+// ═══════════════════════════════════════════════════════════
+let mediaPhotoFiles = [];
+let mediaVideoFile = null;
+let ffmpegInstance = null;
+let ffmpegLoadingPromise = null;
+let heic2anyLoaded = false;
+
+const VIDEO_EXTS = new Set(['mp4','webm','mov','mkv','avi','flv','wmv','m4v','3gp','ts','mts','ogv','mpeg','mpg','vob','asf','rmvb','f4v']);
+const IMAGE_EXTS = new Set(['jpg','jpeg','png','webp','avif','gif','bmp','ico','svg','heic','heif','tiff','tif','tga','psd','ppm','pgm','pbm','jp2','jxl']);
+
+function getFileExt(name) {
+    const m = String(name || '').toLowerCase().match(/\.([a-z0-9]+)$/);
+    return m ? m[1] : '';
+}
+
+function isVideoFile(f) {
+    if (f.type && f.type.startsWith('video/')) return true;
+    return VIDEO_EXTS.has(getFileExt(f.name));
+}
+
+function isImageFile(f) {
+    if (f.type && f.type.startsWith('image/')) return true;
+    return IMAGE_EXTS.has(getFileExt(f.name));
+}
+
+function stripExt(name) {
+    return String(name || 'file').replace(/\.[^/.]+$/, '');
+}
+
+function switchMediaMode(mode) {
+    document.getElementById('mode-btn-photo').classList.toggle('active', mode === 'photo');
+    document.getElementById('mode-btn-video').classList.toggle('active', mode === 'video');
+    document.getElementById('subpanel-photo').classList.toggle('active', mode === 'photo');
+    document.getElementById('subpanel-video').classList.toggle('active', mode === 'video');
+}
+
+function clearMediaTool(mode) {
+    if (mode === 'photo') {
+        mediaPhotoFiles = [];
+        document.getElementById('list-media-photo').innerHTML = '';
+        document.getElementById('input-media-photo').value = '';
+        document.getElementById('prog-media-photo').classList.remove('active');
+        const log = document.getElementById('log-media-photo');
+        log.textContent = ''; log.classList.remove('show');
+        document.getElementById('result-media-photo').classList.remove('show');
+        document.getElementById('results-grid-photo').innerHTML = '';
+        document.getElementById('dl-media-photo-all').innerHTML = '';
+    } else {
+        mediaVideoFile = null;
+        document.getElementById('list-media-video').innerHTML = '';
+        document.getElementById('input-media-video').value = '';
+        document.getElementById('prog-media-video').classList.remove('active');
+        const log = document.getElementById('log-media-video');
+        log.textContent = ''; log.classList.remove('show');
+        document.getElementById('result-media-video').classList.remove('show');
+        document.getElementById('media-video-preview-wrap').innerHTML = '';
+    }
+}
+
+// ── Photo UI Controls ─────────────────────────────────
+function applyPhotoPreset() {
+    const v = document.getElementById('photo-preset').value;
+    if (v !== 'custom') {
+        document.getElementById('photo-quality').value = v;
+        document.getElementById('photo-quality-val').textContent = v + '%';
+    }
+}
+function onPhotoQualitySlide() {
+    const v = document.getElementById('photo-quality').value;
+    document.getElementById('photo-quality-val').textContent = v + '%';
+    document.getElementById('photo-preset').value = ['95','80','60','35'].includes(v) ? v : 'custom';
+}
+function togglePhotoResizeInputs() {
+    const isCustom = document.getElementById('photo-resize-mode').value === 'custom';
+    document.getElementById('photo-custom-w-group').style.display = isCustom ? 'flex' : 'none';
+    document.getElementById('photo-custom-h-group').style.display = isCustom ? 'flex' : 'none';
+}
+function updatePhotoControls() {
+    const fmt = document.getElementById('photo-out-format').value;
+    const isLossless = fmt === 'bmp' || fmt === 'ico' || fmt === 'tiff';
+    document.getElementById('photo-quality').disabled = isLossless;
+}
+
+// ── Video UI Controls ─────────────────────────────────
+function toggleVideoTargetSize() {
+    const isTarget = document.getElementById('video-compression').value === 'target';
+    document.getElementById('video-target-mb-group').style.display = isTarget ? 'flex' : 'none';
+}
+function updateVideoControls() {
+    const fmt = document.getElementById('video-out-format').value;
+    const isAudioOnly = fmt === 'mp3' || fmt === 'wav';
+    const isGif = fmt === 'gif';
+    document.getElementById('video-crf-group').style.display = (isAudioOnly || isGif) ? 'none' : 'flex';
+    document.getElementById('video-target-mb-group').style.display = (!isAudioOnly && !isGif && document.getElementById('video-compression').value === 'target') ? 'flex' : 'none';
+    document.getElementById('video-extra-row').style.display = isAudioOnly ? 'none' : 'flex';
+}
+
+// ── Drop Zones (with smart auto-routing) ──────────────
+function addPhotoFiles(files) {
+    const list = document.getElementById('list-media-photo');
+    files.forEach(f => {
+        mediaPhotoFiles.push(f);
+        const item = document.createElement('div');
+        item.className = 'file-item';
+        const thumbWrap = document.createElement('div');
+        thumbWrap.className = 'media-file-thumb';
+        thumbWrap.textContent = '🖼️';
+        if (f.type && f.type.startsWith('image/') && !/heic|heif|tiff/i.test(f.type)) {
+            const img = document.createElement('img');
+            img.className = 'media-file-thumb';
+            img.src = URL.createObjectURL(f);
+            img.onerror = () => img.replaceWith(thumbWrap);
+            item.appendChild(img);
+        } else {
+            item.appendChild(thumbWrap);
+        }
+        const info = document.createElement('div');
+        info.className = 'file-info';
+        info.innerHTML = `<div class="file-name">${f.name}</div><div class="file-meta">${fmtSize(f.size)} · ${(getFileExt(f.name) || f.type || 'image').toUpperCase()}</div>`;
+        const rem = document.createElement('button');
+        rem.className = 'file-remove';
+        rem.title = 'Remove';
+        rem.textContent = '✕';
+        rem.addEventListener('click', () => {
+            item.remove();
+            mediaPhotoFiles = mediaPhotoFiles.filter(x => x !== f);
+        });
+        item.appendChild(info);
+        item.appendChild(rem);
+        list.appendChild(item);
+    });
+}
+
+function setVideoFile(f) {
+    mediaVideoFile = f;
+    const list = document.getElementById('list-media-video');
+    list.innerHTML = '';
+    const item = document.createElement('div');
+    item.className = 'file-item';
+    item.innerHTML = `
+        <span class="file-icon">🎬</span>
+        <div class="file-info">
+            <div class="file-name">${f.name}</div>
+            <div class="file-meta">${fmtSize(f.size)} · ${(getFileExt(f.name) || f.type || 'video').toUpperCase()}</div>
+        </div>
+        <button class="file-remove" title="Remove">✕</button>`;
+    item.querySelector('.file-remove').addEventListener('click', () => {
+        item.remove();
+        mediaVideoFile = null;
+    });
+    list.appendChild(item);
+}
+
+setupDropZone('dz-media-photo', 'input-media-photo', files => {
+    if (!files.length) return;
+    const vids = files.filter(f => isVideoFile(f) && getFileExt(f.name) !== 'gif');
+    const imgs = files.filter(f => !vids.includes(f));
+    if (imgs.length) addPhotoFiles(imgs);
+    if (vids.length && !imgs.length) {
+        switchMediaMode('video');
+        setVideoFile(vids[0]);
+    }
+});
+
+setupDropZone('dz-media-video', 'input-media-video', files => {
+    if (!files.length) return;
+    const f = files[0];
+    if (isImageFile(f) && !isVideoFile(f) && getFileExt(f.name) !== 'gif') {
+        switchMediaMode('photo');
+        addPhotoFiles(files);
+        return;
+    }
+    setVideoFile(f);
+});
+
+// ── Dynamic Script & Blob URL Helpers ─────────────────
+function loadExternalScript(url) {
+    return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = url;
+        s.crossOrigin = 'anonymous';
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('Failed to load ' + url));
+        document.head.appendChild(s);
+    });
+}
+
+async function fetchAsBlobURL(url, mimeType, onProgress) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
+    if (!onProgress || !res.body) {
+        const buf = await res.arrayBuffer();
+        return URL.createObjectURL(new Blob([buf], { type: mimeType }));
+    }
+    const total = parseInt(res.headers.get('content-length') || '0', 10);
+    const reader = res.body.getReader();
+    const chunks = [];
+    let received = 0;
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.length;
+        if (total > 0) onProgress(Math.min(100, Math.round((received / total) * 100)));
+    }
+    return URL.createObjectURL(new Blob(chunks, { type: mimeType }));
+}
+
+async function ensureHeic2Any() {
+    if (heic2anyLoaded && typeof window.heic2any === 'function') return;
+    const urls = [
+        'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js',
+        'https://unpkg.com/heic2any@0.0.4/dist/heic2any.min.js'
+    ];
+    for (const u of urls) {
+        try { await loadExternalScript(u); heic2anyLoaded = true; return; } catch (_) {}
+    }
+    throw new Error('Could not load HEIC decoder');
+}
+
+// ── Lazy-loaded Single-Threaded FFmpeg.wasm (no SharedArrayBuffer needed) ──
+async function ensureFFmpeg(toolId) {
+    if (ffmpegInstance && ffmpegInstance.loaded) return ffmpegInstance;
+    if (ffmpegLoadingPromise) return ffmpegLoadingPromise;
+
+    ffmpegLoadingPromise = (async () => {
+        const cdns = [
+            {
+                name: 'jsDelivr',
+                ffmpegJs: 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js',
+                workerJs: 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js',
+                coreJs: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js',
+                coreWasm: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.wasm'
+            },
+            {
+                name: 'unpkg',
+                ffmpegJs: 'https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js',
+                workerJs: 'https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js',
+                coreJs: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js',
+                coreWasm: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.wasm'
+            }
+        ];
+
+        let lastErr = null;
+        for (const cdn of cdns) {
+            try {
+                setProgress(toolId, 4, `⬇️ Loading media engine (${cdn.name}) — first time only (~30 MB, cached by browser)...`);
+                if (!window.FFmpegWASM && !window.FFmpeg) {
+                    await loadExternalScript(cdn.ffmpegJs);
+                }
+                const FFmpegCtor = (window.FFmpegWASM && window.FFmpegWASM.FFmpeg) || window.FFmpeg;
+                if (!FFmpegCtor) throw new Error('FFmpeg constructor not found');
+                const ff = new FFmpegCtor();
+                const classWorkerURL = await fetchAsBlobURL(cdn.workerJs, 'text/javascript');
+                const coreURL = await fetchAsBlobURL(cdn.coreJs, 'text/javascript');
+                const wasmURL = await fetchAsBlobURL(cdn.coreWasm, 'application/wasm', pct => {
+                    setProgress(toolId, 5 + Math.round(pct * 0.2), `⬇️ Downloading FFmpeg WASM engine: ${pct}%...`);
+                });
+                setProgress(toolId, 26, '⚙️ Initializing FFmpeg engine...');
+                await ff.load({ coreURL, wasmURL, classWorkerURL });
+                ffmpegInstance = ff;
+                return ff;
+            } catch (err) {
+                lastErr = err;
+                console.warn(`FFmpeg load via ${cdn.name} failed:`, err);
+            }
+        }
+        ffmpegLoadingPromise = null;
+        throw lastErr || new Error('Unable to load FFmpeg engine');
+    })();
+
+    return ffmpegLoadingPromise;
+}
+
+// ── Pure-JS BMP & ICO Encoders (Instant, Zero Dependencies) ──
+function canvasToBmpBlob(canvas) {
+    const w = canvas.width, h = canvas.height;
+    const data = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+    const rowSize = Math.floor((24 * w + 31) / 32) * 4;
+    const pixelArraySize = rowSize * h;
+    const fileSize = 54 + pixelArraySize;
+    const buf = new ArrayBuffer(fileSize);
+    const dv = new DataView(buf);
+    dv.setUint8(0, 0x42); dv.setUint8(1, 0x4D);
+    dv.setUint32(2, fileSize, true);
+    dv.setUint32(10, 54, true);
+    dv.setUint32(14, 40, true);
+    dv.setInt32(18, w, true);
+    dv.setInt32(22, h, true);
+    dv.setUint16(26, 1, true);
+    dv.setUint16(28, 24, true);
+    dv.setUint32(34, pixelArraySize, true);
+    let offset = 54;
+    for (let y = h - 1; y >= 0; y--) {
+        for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            dv.setUint8(offset++, data[idx + 2]);
+            dv.setUint8(offset++, data[idx + 1]);
+            dv.setUint8(offset++, data[idx]);
+        }
+        const pad = rowSize - w * 3;
+        for (let p = 0; p < pad; p++) dv.setUint8(offset++, 0);
+    }
+    return new Blob([buf], { type: 'image/bmp' });
+}
+
+async function canvasToIcoBlob(canvas) {
+    const maxDim = 256;
+    let src = canvas;
+    if (canvas.width > maxDim || canvas.height > maxDim) {
+        const s = Math.min(maxDim / canvas.width, maxDim / canvas.height);
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(canvas.width * s));
+        c.height = Math.max(1, Math.round(canvas.height * s));
+        c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
+        src = c;
+    }
+    const pngBlob = await new Promise(r => src.toBlob(r, 'image/png'));
+    const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
+    const ico = new ArrayBuffer(22 + pngBytes.length);
+    const dv = new DataView(ico);
+    dv.setUint16(0, 0, true);
+    dv.setUint16(2, 1, true);
+    dv.setUint16(4, 1, true);
+    dv.setUint8(6, src.width >= 256 ? 0 : src.width);
+    dv.setUint8(7, src.height >= 256 ? 0 : src.height);
+    dv.setUint8(8, 0); dv.setUint8(9, 0);
+    dv.setUint16(10, 1, true);
+    dv.setUint16(12, 32, true);
+    dv.setUint32(14, pngBytes.length, true);
+    dv.setUint32(18, 22, true);
+    new Uint8Array(ico, 22).set(pngBytes);
+    return new Blob([ico], { type: 'image/x-icon' });
+}
+
+// ── Decode Any Photo to HTMLImageElement / Canvas ─────
+function loadBlobAsImage(blob) {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Native image decode failed')); };
+        img.src = url;
+    });
+}
+
+async function decodeAnyPhotoToCanvas(file, resizeCfg, fillBg) {
+    let sourceBlob = file;
+    const ext = getFileExt(file.name);
+
+    // Handle HEIC / HEIF via heic2any
+    if (ext === 'heic' || ext === 'heif' || /heic|heif/i.test(file.type)) {
+        try {
+            await ensureHeic2Any();
+            const converted = await window.heic2any({ blob: file, toType: 'image/png' });
+            sourceBlob = Array.isArray(converted) ? converted[0] : converted;
+        } catch (e) {
+            console.warn('heic2any failed, falling back to FFmpeg:', e);
+        }
+    }
+
+    let img = null;
+    try {
+        img = await loadBlobAsImage(sourceBlob);
+    } catch (_) {
+        // Fallback: decode exotic formats (TIFF, TGA, PSD, PPM, JP2, etc.) using FFmpeg.wasm
+        const ff = await ensureFFmpeg('media-photo');
+        const inName = 'in_photo.' + (ext || 'bin');
+        const outName = 'decoded_photo.png';
+        try {
+            await ff.writeFile(inName, new Uint8Array(await file.arrayBuffer()));
+            await ff.exec(['-y', '-i', inName, outName]);
+            const data = await ff.readFile(outName);
+            sourceBlob = new Blob([data.buffer], { type: 'image/png' });
+            img = await loadBlobAsImage(sourceBlob);
+        } finally {
+            try { await ff.deleteFile(inName); } catch (_) {}
+            try { await ff.deleteFile(outName); } catch (_) {}
+        }
+    }
+
+    let nw = img.naturalWidth || img.width || 800;
+    let nh = img.naturalHeight || img.height || 600;
+    let tw = nw, th = nh;
+
+    if (resizeCfg.mode === 'max1920' && Math.max(nw, nh) > 1920) {
+        const s = 1920 / Math.max(nw, nh); tw = Math.round(nw * s); th = Math.round(nh * s);
+    } else if (resizeCfg.mode === 'max1280' && Math.max(nw, nh) > 1280) {
+        const s = 1280 / Math.max(nw, nh); tw = Math.round(nw * s); th = Math.round(nh * s);
+    } else if (resizeCfg.mode === 'max800' && Math.max(nw, nh) > 800) {
+        const s = 800 / Math.max(nw, nh); tw = Math.round(nw * s); th = Math.round(nh * s);
+    } else if (resizeCfg.mode === 'scale50') {
+        tw = Math.max(1, Math.round(nw * 0.5)); th = Math.max(1, Math.round(nh * 0.5));
+    } else if (resizeCfg.mode === 'custom') {
+        if (resizeCfg.w && resizeCfg.h) { tw = resizeCfg.w; th = resizeCfg.h; }
+        else if (resizeCfg.w) { tw = resizeCfg.w; th = Math.max(1, Math.round(nh * (resizeCfg.w / nw))); }
+        else if (resizeCfg.h) { th = resizeCfg.h; tw = Math.max(1, Math.round(nw * (resizeCfg.h / nh))); }
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = tw;
+    canvas.height = th;
+    const ctx = canvas.getContext('2d');
+    if (fillBg) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, tw, th);
+    }
+    ctx.drawImage(img, 0, 0, tw, th);
+    return canvas;
+}
+
+async function encodeCanvasToFormat(canvas, targetExt, qualityFloat) {
+    if (targetExt === 'bmp') return { blob: canvasToBmpBlob(canvas), ext: 'bmp' };
+    if (targetExt === 'ico') return { blob: await canvasToIcoBlob(canvas), ext: 'ico' };
+
+    const mimeMap = { jpeg: 'image/jpeg', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', avif: 'image/avif' };
+    if (mimeMap[targetExt]) {
+        const wantMime = mimeMap[targetExt];
+        const blob = await new Promise(r => canvas.toBlob(r, wantMime, qualityFloat));
+        if (blob && blob.type === wantMime) {
+            return { blob, ext: targetExt === 'jpeg' ? 'jpg' : targetExt };
+        }
+    }
+
+    // Fallback to FFmpeg for GIF, TIFF, or AVIF when browser canvas lacks encoder
+    const ff = await ensureFFmpeg('media-photo');
+    const pngBlob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+    const inName = 'enc_in.png';
+    const outExt = targetExt === 'jpeg' ? 'jpg' : targetExt;
+    const outName = 'enc_out.' + outExt;
+    const args = ['-y', '-i', inName];
+    if (outExt === 'avif') {
+        const crf = Math.round(63 - qualityFloat * 45);
+        args.push('-c:v', 'libaom-av1', '-still-picture', '1', '-crf', String(crf));
+    } else if (outExt === 'jpg') {
+        const qv = Math.max(2, Math.min(31, Math.round(31 - qualityFloat * 29)));
+        args.push('-q:v', String(qv));
+    }
+    args.push(outName);
+    try {
+        await ff.writeFile(inName, new Uint8Array(await pngBlob.arrayBuffer()));
+        await ff.exec(args);
+        const data = await ff.readFile(outName);
+        const outMime = outExt === 'gif' ? 'image/gif' : outExt === 'tiff' ? 'image/tiff' : (mimeMap[outExt] || 'application/octet-stream');
+        return { blob: new Blob([data.buffer], { type: outMime }), ext: outExt };
+    } finally {
+        try { await ff.deleteFile(inName); } catch (_) {}
+        try { await ff.deleteFile(outName); } catch (_) {}
+    }
+}
+
+async function processPhotos() {
+    if (!mediaPhotoFiles.length) { alert('Please add at least one photo first!'); return; }
+    const btn = document.getElementById('btn-media-photo');
+    btn.disabled = true;
+    const outFmtChoice = document.getElementById('photo-out-format').value;
+    const qualityPct = parseInt(document.getElementById('photo-quality').value, 10) || 80;
+    const targetKB = parseFloat(document.getElementById('photo-target-kb').value) || 0;
+    const resizeCfg = {
+        mode: document.getElementById('photo-resize-mode').value,
+        w: parseInt(document.getElementById('photo-custom-w').value, 10) || 0,
+        h: parseInt(document.getElementById('photo-custom-h').value, 10) || 0
+    };
+
+    const grid = document.getElementById('results-grid-photo');
+    const dlAllWrap = document.getElementById('dl-media-photo-all');
+    grid.innerHTML = '';
+    dlAllWrap.innerHTML = '';
+    document.getElementById('result-media-photo').classList.remove('show');
+    setProgress('media-photo', 5, '⚙️ Starting photo conversion...');
+
+    const outputs = [];
+    let totalOrig = 0, totalNew = 0;
+
+    try {
+        for (let i = 0; i < mediaPhotoFiles.length; i++) {
+            const f = mediaPhotoFiles[i];
+            totalOrig += f.size;
+            setProgress('media-photo', 10 + Math.round(80 * i / mediaPhotoFiles.length), `📷 Processing ${i + 1}/${mediaPhotoFiles.length}: ${f.name}...`);
+
+            let targetExt = outFmtChoice;
+            if (targetExt === 'keep') {
+                const origExt = getFileExt(f.name);
+                if (['jpg','jpeg','png','webp','avif','gif','bmp','ico','tiff'].includes(origExt)) {
+                    targetExt = origExt === 'jpg' ? 'jpeg' : origExt;
+                } else {
+                    targetExt = 'jpeg';
+                }
+            }
+            const needsWhiteBg = targetExt === 'jpeg' || targetExt === 'jpg' || targetExt === 'bmp';
+            let canvas = await decodeAnyPhotoToCanvas(f, resizeCfg, needsWhiteBg);
+
+            let res;
+            if (targetKB > 0 && ['jpeg','jpg','webp','avif','png'].includes(targetExt)) {
+                const targetBytes = targetKB * 1024;
+                // Binary search quality first (for lossy formats)
+                if (targetExt !== 'png') {
+                    let lo = 0.08, hi = 0.96, best = null;
+                    for (let step = 0; step < 7; step++) {
+                        const mid = (lo + hi) / 2;
+                        const attempt = await encodeCanvasToFormat(canvas, targetExt, mid);
+                        if (attempt.blob.size <= targetBytes) {
+                            best = attempt;
+                            lo = mid;
+                        } else {
+                            hi = mid;
+                            if (!best) best = attempt;
+                        }
+                    }
+                    res = best;
+                } else {
+                    res = await encodeCanvasToFormat(canvas, targetExt, qualityPct / 100);
+                }
+                // If still larger than target, gently scale down until under target
+                let scaleTries = 0;
+                while (res.blob.size > targetBytes && scaleTries < 5 && canvas.width > 120 && canvas.height > 120) {
+                    scaleTries++;
+                    const c2 = document.createElement('canvas');
+                    c2.width = Math.max(100, Math.round(canvas.width * 0.78));
+                    c2.height = Math.max(100, Math.round(canvas.height * 0.78));
+                    const ctx2 = c2.getContext('2d');
+                    if (needsWhiteBg) { ctx2.fillStyle = '#ffffff'; ctx2.fillRect(0, 0, c2.width, c2.height); }
+                    ctx2.drawImage(canvas, 0, 0, c2.width, c2.height);
+                    canvas = c2;
+                    res = await encodeCanvasToFormat(canvas, targetExt, targetExt === 'png' ? 1 : 0.7);
+                }
+            } else {
+                res = await encodeCanvasToFormat(canvas, targetExt, qualityPct / 100);
+            }
+
+            const outName = `${stripExt(f.name)}.${res.ext}`;
+            const outUrl = URL.createObjectURL(res.blob);
+            totalNew += res.blob.size;
+            outputs.push({ name: outName, blob: res.blob, url: outUrl, origSize: f.size, w: canvas.width, h: canvas.height });
+
+            const diffPct = f.size > 0 ? Math.round(((f.size - res.blob.size) / f.size) * 100) : 0;
+            const badgeHtml = diffPct >= 0
+                ? `<span class="size-badge saved">-${diffPct}% saved</span>`
+                : `<span class="size-badge larger">+${Math.abs(diffPct)}%</span>`;
+
+            const card = document.createElement('div');
+            card.className = 'media-result-card';
+            card.innerHTML = `
+                <img class="media-result-thumb" src="${outUrl}" alt="${outName}" onerror="this.style.display='none'">
+                <div class="media-result-info">
+                    <div class="media-result-name">${outName}</div>
+                    <div class="media-result-stats">
+                        <span>${fmtSize(f.size)} → <strong>${fmtSize(res.blob.size)}</strong></span>
+                        ${badgeHtml}
+                        <span>${canvas.width}×${canvas.height}</span>
+                    </div>
+                </div>
+                <button class="btn btn-outline" style="padding:0.45rem 0.9rem;font-size:0.8rem;">⬇️ Download</button>`;
+            card.querySelector('button').onclick = () => {
+                const a = document.createElement('a'); a.href = outUrl; a.download = outName; a.click();
+            };
+            grid.appendChild(card);
+        }
+
+        if (outputs.length > 1 && typeof JSZip !== 'undefined') {
+            const zip = new JSZip();
+            outputs.forEach(o => zip.file(o.name, o.blob));
+            const zipBlob = await zip.generateAsync({ type: 'blob' });
+            const zipUrl = URL.createObjectURL(zipBlob);
+            const zipBtn = document.createElement('button');
+            zipBtn.className = 'btn btn-primary';
+            zipBtn.textContent = `⬇️ Download All ${outputs.length} Photos (.zip)`;
+            zipBtn.onclick = () => { const a = document.createElement('a'); a.href = zipUrl; a.download = 'converted_photos.zip'; a.click(); };
+            dlAllWrap.appendChild(zipBtn);
+        }
+
+        const totalPct = totalOrig > 0 ? Math.round(((totalOrig - totalNew) / totalOrig) * 100) : 0;
+        const summaryText = totalPct >= 0
+            ? `${outputs.length} photo(s) · ${fmtSize(totalOrig)} → ${fmtSize(totalNew)} (${totalPct}% smaller)`
+            : `${outputs.length} photo(s) · ${fmtSize(totalOrig)} → ${fmtSize(totalNew)}`;
+        document.getElementById('result-label-media-photo').textContent = summaryText;
+        showResult('media-photo', `✅ Done! Processed ${outputs.length} photo(s).`);
+    } catch (e) {
+        setProgress('media-photo', 0, '❌ Error: ' + e.message);
+        console.error(e);
+    }
+    btn.disabled = false;
+}
+
+// ── Video Metadata Helper (for Target Size MB calculation) ──
+function getVideoDuration(file) {
+    return new Promise(resolve => {
+        const v = document.createElement('video');
+        v.preload = 'metadata';
+        const url = URL.createObjectURL(file);
+        v.onloadedmetadata = () => { const d = isFinite(v.duration) ? v.duration : 0; URL.revokeObjectURL(url); resolve(d); };
+        v.onerror = () => { URL.revokeObjectURL(url); resolve(0); };
+        v.src = url;
+    });
+}
+
+// ── Native Browser Fallback for Video (if FFmpeg CDN unreachable) ──
+async function fallbackBrowserVideoCompress(file, targetRes, outFmt) {
+    return new Promise((resolve, reject) => {
+        const video = document.createElement('video');
+        video.muted = true;
+        video.playsInline = true;
+        const srcUrl = URL.createObjectURL(file);
+        video.src = srcUrl;
+        video.onloadedmetadata = () => {
+            let w = video.videoWidth || 640, h = video.videoHeight || 360;
+            if (targetRes !== 'original') {
+                const th = parseInt(targetRes, 10);
+                if (h > th) { w = Math.round(w * (th / h)); h = th; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            const stream = canvas.captureStream(30);
+            const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9'
+                       : MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '';
+            if (!mime) { URL.revokeObjectURL(srcUrl); reject(new Error('Browser video recording not supported')); return; }
+            const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1200000 });
+            const chunks = [];
+            rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+            rec.onstop = () => {
+                URL.revokeObjectURL(srcUrl);
+                resolve({ blob: new Blob(chunks, { type: 'video/webm' }), ext: 'webm' });
+            };
+            rec.start();
+            video.play();
+            const draw = () => {
+                if (video.paused || video.ended) { rec.stop(); return; }
+                ctx.drawImage(video, 0, 0, w, h);
+                if (video.duration) {
+                    const p = Math.min(95, Math.round((video.currentTime / video.duration) * 90) + 5);
+                    setProgress('media-video', p, `🎬 Converting (browser fallback): ${p}%...`);
+                }
+                requestAnimationFrame(draw);
+            };
+            draw();
+        };
+        video.onerror = () => { URL.revokeObjectURL(srcUrl); reject(new Error('Cannot play this video format natively')); };
+    });
+}
+
+// ── Video Conversion & Compression ────────────────────
+async function processVideo() {
+    if (!mediaVideoFile) { alert('Please select a video file first!'); return; }
+    const btn = document.getElementById('btn-media-video');
+    btn.disabled = true;
+    document.getElementById('result-media-video').classList.remove('show');
+    document.getElementById('media-video-preview-wrap').innerHTML = '';
+
+    const outFmt = document.getElementById('video-out-format').value;
+    const compMode = document.getElementById('video-compression').value;
+    const targetMB = parseFloat(document.getElementById('video-target-mb').value) || 5;
+    const resChoice = document.getElementById('video-resolution').value;
+    const fpsChoice = document.getElementById('video-fps').value;
+    const audioChoice = document.getElementById('video-audio').value;
+    const speedChoice = document.getElementById('video-speed').value;
+
+    const inExt = getFileExt(mediaVideoFile.name) || 'mp4';
+    const inName = 'input_media.' + inExt;
+    const outName = 'output_media.' + outFmt;
+
+    try {
+        let outBlob, finalExt = outFmt;
+        let ff;
+        try {
+            ff = await ensureFFmpeg('media-video');
+        } catch (loadErr) {
+            setProgress('media-video', 10, '⚠️ FFmpeg CDN unavailable — trying native browser WebM fallback...');
+            const fb = await fallbackBrowserVideoCompress(mediaVideoFile, resChoice, outFmt);
+            outBlob = fb.blob;
+            finalExt = fb.ext;
+            ff = null;
+        }
+
+        if (ff) {
+            const onProg = ({ progress }) => {
+                if (typeof progress === 'number' && isFinite(progress)) {
+                    const pct = Math.max(30, Math.min(96, 30 + Math.round(progress * 66)));
+                    setProgress('media-video', pct, `🎬 Converting & compressing to ${outFmt.toUpperCase()}... ${Math.round(progress * 100)}%`);
+                }
+            };
+            ff.on('progress', onProg);
+
+            try {
+                setProgress('media-video', 28, `📂 Reading ${mediaVideoFile.name} (${fmtSize(mediaVideoFile.size)})...`);
+                await ff.writeFile(inName, new Uint8Array(await mediaVideoFile.arrayBuffer()));
+
+                const args = ['-y', '-i', inName];
+                const vfParts = [];
+
+                if (outFmt === 'mp3' || outFmt === 'wav') {
+                    args.push('-vn');
+                    if (outFmt === 'mp3') args.push('-c:a', 'libmp3lame', '-b:a', audioChoice === '64k' ? '96k' : '192k');
+                    else args.push('-c:a', 'pcm_s16le');
+                } else if (outFmt === 'gif') {
+                    const gifFps = fpsChoice === 'original' ? '12' : fpsChoice;
+                    const gifScale = resChoice === 'original' ? 'min(480\\,iw):-1:flags=lanczos' : `-2:${resChoice}:flags=lanczos`;
+                    args.push('-vf', `fps=${gifFps},scale=${gifScale},split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse`);
+                } else {
+                    // Video filters (always keep even dimensions for codec compatibility)
+                    if (resChoice !== 'original') {
+                        vfParts.push(`scale=-2:min(${resChoice}\\,ih)`);
+                    } else if (outFmt === 'mp4' || outFmt === 'mov' || outFmt === 'mkv') {
+                        vfParts.push('scale=trunc(iw/2)*2:trunc(ih/2)*2');
+                    }
+                    if (vfParts.length) args.push('-vf', vfParts.join(','));
+                    if (fpsChoice !== 'original') args.push('-r', fpsChoice);
+
+                    // Target bitrate or CRF
+                    let targetVideoKbps = 0;
+                    if (compMode === 'target') {
+                        const dur = await getVideoDuration(mediaVideoFile);
+                        const audioKbps = audioChoice === 'mute' ? 0 : (audioChoice === '64k' ? 64 : 128);
+                        if (dur > 0) {
+                            const totalKbps = (targetMB * 8192) / dur;
+                            targetVideoKbps = Math.max(120, Math.floor(totalKbps * 0.92 - audioKbps));
+                        }
+                    }
+
+                    if (outFmt === 'webm') {
+                        args.push('-c:v', 'libvpx', '-deadline', 'realtime', '-cpu-used', '4');
+                        if (targetVideoKbps > 0) {
+                            args.push('-b:v', targetVideoKbps + 'k');
+                        } else {
+                            const crf = parseInt(compMode, 10) || 26;
+                            args.push('-crf', String(Math.min(50, crf + 4)), '-b:v', '1M');
+                        }
+                        if (audioChoice === 'mute') args.push('-an');
+                        else args.push('-c:a', 'libopus', '-b:a', audioChoice);
+                    } else if (outFmt === 'avi') {
+                        args.push('-c:v', 'mpeg4');
+                        if (targetVideoKbps > 0) {
+                            args.push('-b:v', targetVideoKbps + 'k');
+                        } else {
+                            const qv = compMode === '20' ? '4' : compMode === '26' ? '8' : compMode === '32' ? '14' : '22';
+                            args.push('-q:v', qv);
+                        }
+                        if (audioChoice === 'mute') args.push('-an');
+                        else args.push('-c:a', 'libmp3lame', '-b:a', audioChoice);
+                    } else {
+                        // MP4, MOV, MKV (H.264 + AAC)
+                        args.push('-c:v', 'libx264', '-preset', speedChoice, '-pix_fmt', 'yuv420p');
+                        if (targetVideoKbps > 0) {
+                            args.push('-b:v', targetVideoKbps + 'k', '-maxrate', Math.round(targetVideoKbps * 1.25) + 'k', '-bufsize', Math.round(targetVideoKbps * 2) + 'k');
+                        } else {
+                            args.push('-crf', String(parseInt(compMode, 10) || 26));
+                        }
+                        if (audioChoice === 'mute') args.push('-an');
+                        else args.push('-c:a', 'aac', '-b:a', audioChoice);
+                        if (outFmt === 'mp4' || outFmt === 'mov') args.push('-movflags', '+faststart');
+                    }
+                }
+
+                args.push(outName);
+                setProgress('media-video', 30, `🎬 Converting to ${outFmt.toUpperCase()}...`);
+                const exitCode = await ff.exec(args);
+                if (exitCode !== 0) throw new Error(`FFmpeg exited with code ${exitCode}. Try a different output format or preset.`);
+
+                setProgress('media-video', 97, '💾 Packaging output file...');
+                const outData = await ff.readFile(outName);
+                const mimeByFmt = {
+                    mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime',
+                    mkv: 'video/x-matroska', avi: 'video/x-msvideo', gif: 'image/gif',
+                    mp3: 'audio/mpeg', wav: 'audio/wav'
+                };
+                outBlob = new Blob([outData.buffer], { type: mimeByFmt[outFmt] || 'application/octet-stream' });
+            } finally {
+                if (typeof ff.off === 'function') ff.off('progress', onProg);
+                try { await ff.deleteFile(inName); } catch (_) {}
+                try { await ff.deleteFile(outName); } catch (_) {}
+            }
+        }
+
+        const outUrl = URL.createObjectURL(outBlob);
+        const dlFileName = `${stripExt(mediaVideoFile.name)}.${finalExt}`;
+        const origSize = mediaVideoFile.size;
+        const newSize = outBlob.size;
+        const diffPct = origSize > 0 ? Math.round(((origSize - newSize) / origSize) * 100) : 0;
+        const diffLabel = diffPct >= 0 ? ` (${diffPct}% smaller)` : ` (+${Math.abs(diffPct)}%)`;
+
+        const previewWrap = document.getElementById('media-video-preview-wrap');
+        if (finalExt === 'mp4' || finalExt === 'webm' || finalExt === 'mov') {
+            previewWrap.innerHTML = `<video class="media-video-preview" controls playsinline src="${outUrl}"></video>`;
+        } else if (finalExt === 'gif') {
+            previewWrap.innerHTML = `<img class="media-video-preview" style="object-fit:contain;" src="${outUrl}" alt="Converted GIF">`;
+        } else if (finalExt === 'mp3' || finalExt === 'wav') {
+            previewWrap.innerHTML = `<audio controls style="width:100%;margin:0.75rem 0 1rem;" src="${outUrl}"></audio>`;
+        }
+
+        const dlBtn = document.getElementById('dl-media-video');
+        dlBtn.textContent = `⬇️ Download ${dlFileName}`;
+        dlBtn.onclick = () => { const a = document.createElement('a'); a.href = outUrl; a.download = dlFileName; a.click(); };
+
+        document.getElementById('result-label-media-video').textContent = `${fmtSize(origSize)} → ${fmtSize(newSize)}${diffLabel} · ${finalExt.toUpperCase()}`;
+        showResult('media-video', `✅ Done! Converted to ${finalExt.toUpperCase()} (${fmtSize(newSize)}).`);
+    } catch (e) {
+        setProgress('media-video', 0, '❌ Error: ' + e.message);
+        console.error(e);
+    }
+    btn.disabled = false;
 }
 </script>
 </body>
