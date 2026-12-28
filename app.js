@@ -230,30 +230,24 @@ function loadUserProjects() {
 // ============================================================
 // STARTUP & TYPEWRITER
 // ============================================================
-const STARTUP_WORDS = ['Hello 👋', 'ආයුබෝවන් 🙏', 'வணக்கம் 🤝', 'Welcome ✦'];
+const STARTUP_WORDS = ['Hello 👋', 'ආයුබෝවන් 🙏', 'வணக்கம் 🤝', 'Hola', 'Bonjour', 'こんにちは', 'Hallo', 'नमस्ते', '你好', 'مرحبا'];
 
 (function runStartup() {
     const overlay = document.getElementById('startup-overlay');
     const textEl = document.getElementById('startup-text');
     if (!overlay || !textEl) return;
-    if (sessionStorage.getItem('startupSeen') === '1') {
-        overlay.style.display = 'none';
-        document.body.classList.remove('loading');
-        return;
-    }
     let idx = 0;
     function next() {
         if (idx < STARTUP_WORDS.length) {
             textEl.style.animation = 'none'; textEl.offsetHeight;
             textEl.innerText = STARTUP_WORDS[idx++];
-            textEl.style.animation = 'popIn 0.2s ease-in-out';
-            setTimeout(next, 180);
+            textEl.style.animation = 'popIn 0.25s ease-in-out';
+            setTimeout(next, 270);
         } else {
-            sessionStorage.setItem('startupSeen', '1');
             overlay.style.transform = 'translateY(-100vh)';
             overlay.style.opacity = '0';
             document.body.classList.remove('loading');
-            setTimeout(() => overlay.style.display = 'none', 650);
+            setTimeout(() => overlay.style.display = 'none', 900);
         }
     }
     window.addEventListener('DOMContentLoaded', next);

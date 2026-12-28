@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261228a">
+    <link rel="stylesheet" href="style.css?v=20261228b">
 </head>
 <body class="loading" data-audio-state="paused">
 
@@ -420,33 +420,38 @@
         </div>
 
         <div class="chat-header-info">
-            <div class="chat-name">MMM</div>
+            <div class="chat-name">MMM <span class="chat-badge">PRO</span></div>
             <div class="chat-status">
                 <span class="chat-status-dot"></span>
-                AI Portfolio Guide
+                AI Recruiter &amp; Portfolio Guide
             </div>
         </div>
-        <button class="chat-close" onclick="toggleChat()">✕</button>
+        <div class="chat-header-actions">
+            <button class="chat-icon-btn" onclick="clearChat()" title="Clear chat" aria-label="Clear chat">↺</button>
+            <button class="chat-close" onclick="toggleChat()" title="Close" aria-label="Close chat">✕</button>
+        </div>
     </div>
     <div id="chat-messages">
         <div class="msg assistant">
-            <div class="msg-bubble">Hey! 👋 I'm <strong>MMM</strong>, Somidu's AI portfolio guide. I answer straight from his CV — projects, skills, experience, education and contact details. What would you like to know?
+            <div class="msg-bubble">Hey! 👋 I'm <strong>MMM</strong>, Somidu's AI portfolio &amp; recruiter guide. Ask about his projects, skills, or <strong>paste a Job Description</strong> for an instant Role Fit report &amp; tailored CV!
                 <div class="kavi-chips">
-                    <button type="button" class="kavi-chip" onclick="askKavi('Show his projects')">Projects</button>
-                    <button type="button" class="kavi-chip" onclick="askKavi('What are his skills?')">Skills</button>
-                    <button type="button" class="kavi-chip" onclick="askKavi('Work experience')">Experience</button>
-                    <button type="button" class="kavi-chip" onclick="askKavi('Education')">Education</button>
-                    <button type="button" class="kavi-chip" onclick="askKavi('Contact details')">Contact</button>
-                    <button type="button" class="kavi-chip" onclick="askKavi('Generate CV')">CV</button>
-                    <button type="button" class="kavi-chip" onclick="askKavi('Tell me a joke')">😄 Joke</button>
+                    <button type="button" class="kavi-chip" onclick="askKavi('Why hire Somidu?')">💼 Why hire Somidu?</button>
+                    <button type="button" class="kavi-chip" onclick="askKavi('Top projects')">🏆 Top Projects</button>
+                    <button type="button" class="kavi-chip" onclick="askKavi('Role fit check')">🎯 Role Fit Check</button>
+                    <button type="button" class="kavi-chip" onclick="askKavi('Tech stack')">⚡ Tech Stack</button>
+                    <button type="button" class="kavi-chip" onclick="askKavi('Generate CV')">📄 Tailored CV</button>
+                    <button type="button" class="kavi-chip" onclick="askKavi('Copy email')">📧 Copy Email</button>
                 </div>
             </div>
         </div>
     </div>
-    <div class="chat-disclaimer">Answers are generated from Somidu's CV data</div>
+    <div class="chat-disclaimer">Synced live with Somidu's CV · Paste any JD for instant role matching</div>
     <div class="chat-input-area">
-        <textarea id="chat-input" placeholder="Ask about skills, projects..." rows="1"></textarea>
-        <button id="chat-send" onclick="sendChatMessage()">
+        <textarea id="chat-input" placeholder="Ask anything, or paste a Job Description..." rows="1"></textarea>
+        <button id="chat-voice" type="button" onclick="toggleKaviVoice()" title="Voice input" aria-label="Voice input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <button id="chat-send" onclick="sendChatMessage()" aria-label="Send message">
             <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
         </button>
     </div>
@@ -570,7 +575,7 @@
 
 <script src="cv-data.js?v=20261228a"></script>
 <script src="app.js?v=20261228a"></script>
-<script src="kavi.js?v=20261228a"></script>
+<script src="kavi.js?v=20261228b"></script>
 <script src="cv-engine.js?v=20261228a"></script>
 <script src="cv-pdf.js?v=20261228a"></script>
 <script src="cv-export.js?v=20261228a"></script>
