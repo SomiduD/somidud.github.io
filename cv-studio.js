@@ -397,7 +397,7 @@ function cvsRenderControls() {
     <div class="cvs-block">
         <h4>3. Stack, References &amp; Options</h4>
         <div class="cvs-seg">
-            <button type="button" class="${CVS.stackMode === 'main' ? 'on' : ''}" onclick="cvsSet('stackMode','main',true)">Main Stack (${(d.mainStack || []).length})</button>
+            <button type="button" class="${CVS.stackMode === 'main' ? 'on' : ''}" onclick="cvsSet('stackMode','main',true)">Role-Tailored (Smart)</button>
             <button type="button" class="${CVS.stackMode === 'full' ? 'on' : ''}" onclick="cvsSet('stackMode','full',true)">Full Stack</button>
         </div>
         <div class="cvs-note" style="margin-bottom:.25rem">References</div>

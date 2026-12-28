@@ -69,7 +69,9 @@ const CV_TAXONOMY = {
     'c': ['c language', 'ansi c'],
     'php': ['php'],
     'java': ['java', 'java 21', 'java 17', 'jvm', 'generics'],
-    'spring boot': ['spring', 'spring boot', 'spring boot 3', 'spring boot 3.4', 'spring security', 'spring data jpa', 'jpa', 'hibernate'],
+    'spring boot': ['spring', 'spring boot', 'spring boot 3', 'spring boot 3.4'],
+    'spring security': ['spring security', 'spring security (jwt)', 'rbac'],
+    'spring data jpa': ['spring data jpa', 'jpa', 'hibernate'],
     'openapi': ['openapi', 'swagger', 'openapi / swagger', 'api documentation'],
     'nginx': ['nginx', 'reverse proxy'],
     'microservices': ['microservices', 'microservice', 'distributed systems'],
@@ -84,11 +86,16 @@ const CV_TAXONOMY = {
     'git': ['git', 'github', 'gitlab', 'version control'],
     'playwright': ['playwright'],
     'cdp': ['cdp', 'chrome devtools protocol'],
-    'testing': ['junit', 'junit 5', 'testcontainers', 'pytest', 'jest', 'vitest', 'unit testing', 'unit tests', 'integration testing', 'automated testing', 'test automation', 'qa', 'testing'],
+    'junit': ['junit', 'junit 5'],
+    'testcontainers': ['testcontainers'],
+    'pytest': ['pytest'],
+    'jest': ['jest', 'vitest', 'jest / vitest'],
+    'testing': ['unit testing', 'unit tests', 'integration testing', 'automated testing', 'test automation', 'qa', 'testing'],
     'selenium': ['selenium'],
     'ai / llm': ['ai', 'artificial intelligence', 'generative ai', 'genai', 'llm', 'llms', 'large language model', 'vercel ai sdk'],
     'google gemini': ['gemini', 'google gemini'],
-    'pytorch': ['pytorch', 'torch', 'torchvision'],
+    'pytorch': ['pytorch', 'torch'],
+    'torchvision': ['torchvision'],
     'opencv': ['opencv', 'cv2', 'computer vision'],
     'scikit-learn': ['scikit-learn', 'sklearn', 'scikit learn'],
     'numpy': ['numpy'],
@@ -127,6 +134,55 @@ const CV_TAXONOMY = {
 };
 
 const CV_SOFT_CANON = new Set(['communication', 'leadership', 'team collaboration', 'problem solving', 'adaptability', 'time management', 'attention to detail']);
+
+// Industry best-practice role profiles: 4-5 crisp categories, ~14-22 high-signal skills (zero keyword-stuffing)
+const CV_ROLE_PROFILES = {
+    java: {
+        cats: ['Programming Languages', 'Backend & APIs', 'Databases', 'DevOps, Testing & Tooling', 'CS Foundations & Security'],
+        terms: new Set(['java', 'sql', 'typescript', 'spring boot', 'spring security', 'spring data jpa', 'jwt', 'rest api', 'openapi', 'microservices', 'postgresql', 'flyway', 'docker', 'nginx', 'ci/cd', 'git', 'junit', 'testcontainers', 'dsa', 'oop', 'parallel computing'])
+    },
+    fullstack: {
+        cats: ['Programming Languages', 'Frontend & Frameworks', 'Backend & APIs', 'Databases', 'DevOps, Testing & Tooling'],
+        terms: new Set(['java', 'typescript', 'python', 'javascript', 'sql', 'react', 'next.js', 'tailwind css', 'vite', 'spring boot', 'spring security', 'fastapi', 'node.js', 'express.js', 'rest api', 'socket.io', 'jwt', 'postgresql', 'flyway', 'mongodb', 'docker', 'ci/cd', 'git', 'junit', 'pytest', 'jest'])
+    },
+    ai: {
+        cats: ['Programming Languages', 'AI & Hardware', 'Backend & APIs', 'Databases', 'DevOps, Testing & Tooling'],
+        terms: new Set(['python', 'typescript', 'sql', 'pytorch', 'opencv', 'scikit-learn', 'numpy', 'pandas', 'matplotlib', 'jupyter', 'cnn / deep learning', 'machine learning', 'ai / llm', 'google gemini', 'mcp', 'fastapi', 'pydantic', 'rest api', 'postgresql', 'sqlite', 'docker', 'git', 'pytest'])
+    },
+    frontend: {
+        cats: ['Programming Languages', 'Frontend & Frameworks', 'Backend & APIs', 'DevOps, Testing & Tooling', 'Data & Design'],
+        terms: new Set(['typescript', 'javascript', 'html/css', 'react', 'next.js', 'vite', 'tailwind css', 'rest api', 'socket.io', 'zod', 'git', 'jest', 'playwright', 'ci/cd', 'ui/ux design'])
+    },
+    backend: {
+        cats: ['Programming Languages', 'Backend & APIs', 'Databases', 'DevOps, Testing & Tooling', 'CS Foundations & Security'],
+        terms: new Set(['java', 'python', 'typescript', 'sql', 'spring boot', 'spring security', 'spring data jpa', 'fastapi', 'pydantic', 'node.js', 'express.js', 'rest api', 'jwt', 'openapi', 'microservices', 'postgresql', 'flyway', 'mongodb', 'docker', 'nginx', 'ci/cd', 'git', 'junit', 'testcontainers', 'pytest', 'dsa', 'parallel computing'])
+    },
+    mobile: {
+        cats: ['Programming Languages', 'Frontend & Frameworks', 'Databases', 'AI & Hardware', 'DevOps, Testing & Tooling'],
+        terms: new Set(['dart', 'java', 'typescript', 'javascript', 'flutter', 'react', 'firebase', 'sqlite', 'rest api', 'machine learning', 'git', 'agile', 'ui/ux design'])
+    },
+    iot: {
+        cats: ['Programming Languages', 'AI & Hardware', 'Backend & APIs', 'CS Foundations & Security', 'DevOps, Testing & Tooling'],
+        terms: new Set(['c++', 'c', 'python', 'java', 'esp32', 'iot', 'rest api', 'socket.io', 'operating systems', 'cyber security', 'linux', 'git', 'docker'])
+    },
+    qa: {
+        cats: ['Programming Languages', 'DevOps, Testing & Tooling', 'Backend & APIs', 'Databases', 'Frontend & Frameworks'],
+        terms: new Set(['python', 'typescript', 'java', 'javascript', 'sql', 'testing', 'playwright', 'cdp', 'rpa / automation', 'junit', 'testcontainers', 'pytest', 'jest', 'docker', 'ci/cd', 'git', 'agile', 'rest api', 'postgresql', 'sqlite', 'react'])
+    }
+};
+
+function cvDetectRoleProfile(roleText, jdText) {
+    const hay = `${roleText || ''} ${jdText || ''}`.toLowerCase();
+    if (!hay.trim()) return CV_ROLE_PROFILES.fullstack;
+    if (/\b(java|spring\s*boot|spring\s*security|jpa|hibernate)\b/.test(hay) && !/\b(front[\s-]?end|react\s+developer)\b/.test(hay)) return CV_ROLE_PROFILES.java;
+    if (/\b(flutter|mobile|android|ios|dart)\b/.test(hay)) return CV_ROLE_PROFILES.mobile;
+    if (/\b(iot|embedded|firmware|esp32|robotics|hardware)\b/.test(hay)) return CV_ROLE_PROFILES.iot;
+    if (/\b(qa|quality assurance|test automation|sdet|rpa|playwright)\b/.test(hay)) return CV_ROLE_PROFILES.qa;
+    if (/\b(ai|ml|machine learning|deep learning|pytorch|computer vision|data scien|llm|nlp|annotat)\b/.test(hay) && !/\b(full[\s-]?stack)\b/.test(hay)) return CV_ROLE_PROFILES.ai;
+    if (/\b(front[\s-]?end|ui engineer|react\s+intern|next\.js\s+intern)\b/.test(hay)) return CV_ROLE_PROFILES.frontend;
+    if (/\b(back[\s-]?end|api\s+engineer|server[\s-]?side|distributed)\b/.test(hay)) return CV_ROLE_PROFILES.backend;
+    return CV_ROLE_PROFILES.fullstack;
+}
 const CV_STOP_WORDS = new Set(('about above across after also and any apply are around based been being benefits both build building business but can candidate company computer could create creating customer customers day degree deliver delivering description detail develop developing development does drive each ensure environment equal etc excellent experience experienced field for from full good great have help high hiring including into join junior key knowledge lead least like looking manage managing master more most multiple must need new nice not opportunity other others our out over own part passion passionate people plus position preferred product products provide qualifications related relevant required requirements responsibilities responsible role science should similar skills solution solutions stack strong such summary support team technical technologies technology that the their them then there these they this those through time tool tools understanding use using various want well what when where which while will with within without work working would year years you your developer engineer intern internship software').split(/\s+/));
 
 const _escRe = s => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
@@ -433,17 +489,22 @@ function cvTailorState(master, state, roleInput, jdInput, companyInput) {
     if (picked.length < minProjs) picked = scoredProjs.slice(0, maxProjs);
     state.proj = new Set(picked.map(x => x.p.id));
 
-    // 2. Rank & keep relevant skill groups (prioritize groups matching JD or selected projects)
-    const selectedProjText = picked.map(x => (x.p.technologies || []).join(' ')).join(' ');
+    // 2. Rank & keep relevant skill groups (4 categories for 1-page, 5 for 2-page — matching 2025/2026 recruiter best practices)
+    const profile = cvDetectRoleProfile(state.role, jd);
+    const selectedProjText = picked.map(x => [x.p.name, x.p.description, (x.p.technologies || []).join(' ')].join(' ')).join(' ');
+    const projTermSet = cvFindTerms(selectedProjText).counts;
     const cats = Object.entries(master.skills || {}).map(([c, list], i) => {
         const jdScore = cvScoreText(c + ' ' + list.join(' '), analysis);
-        const projAlign = list.filter(sk => selectedProjText.toLowerCase().includes(sk.toLowerCase().split(/[\s(]/)[0])).length;
-        return { c, i, s: jdScore * 3 + projAlign };
+        const projAlign = list.filter(sk => [...cvFindTerms(sk).counts.keys()].some(t => projTermSet.has(t))).length;
+        const profRank = profile.cats.indexOf(c);
+        const profBonus = profRank >= 0 ? (6 - profRank) * 4 : 0;
+        return { c, i, s: jdScore * 5 + projAlign * 2 + profBonus };
     });
     cats.sort((a, b) => b.s - a.s || a.i - b.i);
     state.catOrder = cats.map(x => x.c);
+    const maxCats = state.pageTarget === 1 ? 4 : 5;
     const matchingCats = cats.filter(x => x.s > 0);
-    state.cats = new Set((matchingCats.length >= 3 ? matchingCats : cats).slice(0, state.pageTarget === 1 ? 5 : 7).map(x => x.c));
+    state.cats = new Set((matchingCats.length >= 3 ? matchingCats : cats).slice(0, maxCats).map(x => x.c));
 
     // 3. Soft skills: JD-matched first
     const soft = master.softSkills || [];
@@ -549,11 +610,12 @@ function cvBuildModel(master, state) {
     const mainSet = new Set((d.mainStack || []).map(s => s.toLowerCase().trim()));
 
     const mirrorSkill = sk => {
-        if (!an) return sk;
+        if (!an || sk.includes('(')) return sk;
         const { counts } = cvFindTerms(sk);
+        if (counts.size !== 1) return sk;
         for (const c of counts.keys()) {
             const surf = an.surface.get(c);
-            if (surf && surf.length > 2 && !sk.toLowerCase().includes(surf.toLowerCase())) {
+            if (surf && surf.length > 2 && !sk.toLowerCase().includes(surf.toLowerCase()) && !surf.toLowerCase().includes(sk.toLowerCase())) {
                 return `${sk} (${surf})`;
             }
         }
@@ -572,32 +634,7 @@ function cvBuildModel(master, state) {
         p.github && { type: 'github', label: p.github.trim(), url: cvNormUrl(p.github) }
     ].filter(Boolean);
 
-    // Skills
-    const skills = [];
-    if (state.sec.skills) {
-        state.catOrder.forEach(cat => {
-            if (!state.cats.has(cat) || !d.skills?.[cat]) return;
-            let items = [...d.skills[cat]];
-            if (state.stackMode === 'main' && mainSet.size) {
-                items = items.filter(s => mainSet.has(s.toLowerCase().trim()) || (an && cvScoreText(s, an) > 0));
-            }
-            if (!items.length) return;
-            items.sort((a, b) => cvScoreText(b, an) - cvScoreText(a, an));
-            skills.push({ category: cat, items: items.map(mirrorSkill) });
-        });
-    }
-
-    // Experience
-    const experience = state.sec.experience
-        ? (d.experience || []).filter((_, i) => state.exp.has(i)).map(e => ({
-            role: e.role || '',
-            organization: e.organization || '',
-            period: e.period || '',
-            bullets: cvSentences(e.details)
-        }))
-        : [];
-
-    // Projects
+    // Projects (computed first so Role-Tailored Skills strictly follow the "Proof Over Phrasing" rule)
     const projMap = Object.fromEntries((d.projects || []).map(x => [x.id, x]));
     const genericGh = 'https://github.com/somidud';
     const projects = state.sec.projects
@@ -624,6 +661,90 @@ function cvBuildModel(master, state) {
                 links
             };
         })
+        : [];
+
+    // Skills — Role-Tailored Core Budget (14-22 skills across 4-5 focused categories in 'main' mode; full inventory in 'full' mode)
+    const skills = [];
+    if (state.sec.skills) {
+        const profile = cvDetectRoleProfile(state.role, state.jdText);
+        const projCorpus = projects.map(pr => [pr.name, pr.category, pr.technologies.join(' '), pr.bullets.join(' ')].join(' ')).join(' ');
+        const projTerms = cvFindTerms(projCorpus).counts;
+        const isTailored = state.stackMode !== 'full';
+        const maxCats = state.pageTarget === 1 ? 4 : 5;
+        const maxPerCat = state.pageTarget === 1 ? 4 : 5;
+        const totalBudget = state.pageTarget === 1 ? 15 : 20;
+
+        // Score every candidate category & skill
+        const catEntries = state.catOrder
+            .filter(cat => state.cats.has(cat) && Array.isArray(d.skills?.[cat]) && d.skills[cat].length)
+            .map((cat, idx) => {
+                const scoredItems = d.skills[cat].map((sk, sIdx) => {
+                    const skTerms = [...cvFindTerms(sk).counts.keys()];
+                    const jdScore = an ? cvScoreText(sk, an) : 0;
+                    const inProj = skTerms.some(t => projTerms.has(t));
+                    const inRole = skTerms.some(t => profile.terms.has(t));
+                    const inMain = mainSet.has(sk.toLowerCase().trim());
+                    const isReq = an && skTerms.some(t => an.required.has(t));
+                    const score = (jdScore > 0 ? 100 + jdScore * 10 + (isReq ? 25 : 0) : 0)
+                        + (inProj ? 35 : 0)
+                        + (inRole ? 20 : 0)
+                        + (inMain ? 6 : 0);
+                    return { sk, sIdx, score, jdMatched: jdScore > 0, inProj, inRole };
+                });
+                scoredItems.sort((a, b) => b.score - a.score || a.sIdx - b.sIdx);
+                const profIdx = profile.cats.indexOf(cat);
+                const catScore = scoredItems.reduce((acc, it) => acc + (it.jdMatched ? 40 : 0) + (it.inProj ? 8 : 0), 0)
+                    + (profIdx >= 0 ? (6 - profIdx) * 18 : 0);
+                return { cat, idx, profIdx: profIdx >= 0 ? profIdx : 99, catScore, scoredItems };
+            });
+
+        if (isTailored) {
+            catEntries.sort((a, b) => b.catScore - a.catScore || a.idx - b.idx);
+        }
+
+        const chosenCats = isTailored ? catEntries.slice(0, maxCats) : catEntries;
+        // Present categories in clean recruiter reading order (Languages -> Frameworks/Backend -> Databases -> DevOps/Testing)
+        if (isTailored) {
+            chosenCats.sort((a, b) => a.profIdx - b.profIdx || b.catScore - a.catScore);
+        }
+
+        let runningTotal = 0;
+
+        chosenCats.forEach(({ cat, scoredItems }, catIdx) => {
+            let pickedItems;
+            if (!isTailored) {
+                pickedItems = scoredItems.map(x => x.sk);
+            } else {
+                const catsLeft = chosenCats.length - catIdx;
+                const remaining = Math.max(0, totalBudget - runningTotal);
+                const fairShare = Math.max(2, Math.min(maxPerCat, Math.ceil(remaining / catsLeft)));
+                // Always keep JD-matched skills; fill remaining per-category share with project-proven or role-core skills
+                const mustKeep = scoredItems.filter(x => x.jdMatched);
+                const others = scoredItems.filter(x => !x.jdMatched && (x.inProj || x.inRole));
+                const cap = Math.max(mustKeep.length, fairShare);
+                const combined = [...mustKeep, ...others].slice(0, cap);
+                const finalList = combined.length ? combined : scoredItems.slice(0, Math.min(3, fairShare));
+                pickedItems = finalList.map(x => x.sk);
+                runningTotal += pickedItems.length;
+            }
+            if (!pickedItems.length) return;
+
+            let displayCat = cat;
+            if (cat === 'AI & Hardware' && !pickedItems.some(s => /esp32|iot|arduino|sensor|raspberry/i.test(s))) {
+                displayCat = 'AI & Machine Learning';
+            }
+            skills.push({ category: displayCat, items: pickedItems.map(mirrorSkill) });
+        });
+    }
+
+    // Experience
+    const experience = state.sec.experience
+        ? (d.experience || []).filter((_, i) => state.exp.has(i)).map(e => ({
+            role: e.role || '',
+            organization: e.organization || '',
+            period: e.period || '',
+            bullets: cvSentences(e.details)
+        }))
         : [];
 
     // Education

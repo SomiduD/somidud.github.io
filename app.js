@@ -323,7 +323,7 @@ function initTypewriter() {
 }
 
 // ============================================================
-// THEME TOGGLE
+// THEME TOGGLE (With Smooth Apple Morph & Ambient Ripple)
 // ============================================================
 (function initTheme() {
     const html = document.documentElement;
@@ -333,6 +333,11 @@ function initTypewriter() {
         const btn = document.getElementById('theme-btn');
         if (btn) btn.addEventListener('click', () => {
             const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.querySelectorAll('.theme-morph-btn').forEach(b => {
+                b.classList.remove('theme-spin');
+                void b.offsetWidth;
+                b.classList.add('theme-spin');
+            });
             html.setAttribute('data-theme', next);
             localStorage.setItem('portfolio-theme', next);
         });
@@ -360,82 +365,341 @@ function initTypewriter() {
 })();
 
 // ============================================================
-// HERO CANVAS PARTICLES
+// HERO INTERACTIVE NERVE SYSTEM — Silky ProMotion Neural Engine Canvas
 // ============================================================
 function initParticleCanvas() {
     const canvas = document.getElementById('hero-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const PCOUNT = 70, MAX_DIST = 160;
-    let mouse = { x: null, y: null }, particles = [], animId;
+    const isMobile = () => window.innerWidth <= 768;
 
-    function resize() { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+    let rawMouse = { x: 0, y: 0, inside: false };
+    let pointer = { x: 0, y: 0, alpha: 0 };
+    let neurons = [], impulses = [], ripples = [];
+    let animId = null, lastTime = 0, lastStim = 0, heroVisible = true;
+    let cw = 800, ch = 600;
 
-    class Particle {
-        constructor() { this.reset(); }
+    function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = canvas.offsetWidth || 800;
+        ch = canvas.offsetHeight || 600;
+        canvas.width = Math.max(1, Math.round(cw * dpr));
+        canvas.height = Math.max(1, Math.round(ch * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    class Neuron {
+        constructor(idx) {
+            this.idx = idx;
+            this.isHub = idx % 6 === 0;
+            this.reset();
+        }
         reset() {
-            this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
-            this.vx = (Math.random() - 0.5) * 0.6; this.vy = (Math.random() - 0.5) * 0.6;
-            this.r = Math.random() * 1.8 + 0.5;
-            this.pulse = Math.random() * Math.PI * 2; this.ps = 0.015 + Math.random() * 0.02;
-            this.hue = Math.random() > 0.7 ? 280 : 185;
+            this.x = 24 + Math.random() * Math.max(40, cw - 48);
+            this.y = 24 + Math.random() * Math.max(40, ch - 48);
+            const angle = Math.random() * Math.PI * 2;
+            const spd = this.isHub ? (10 + Math.random() * 8) : (14 + Math.random() * 14);
+            this.vx = Math.cos(angle) * spd;
+            this.vy = Math.sin(angle) * spd;
+            this.baseR = this.isHub ? 2.8 : (1.35 + Math.random() * 1.15);
+            this.phase = Math.random() * Math.PI * 2;
+            this.phaseSpd = 0.9 + Math.random() * 0.9;
+            this.excite = 0;
+            this.curve = (this.idx % 2 === 0 ? 1 : -1) * (0.1 + (this.idx % 3) * 0.035);
+            this.driftSeed = Math.random() * 100;
         }
-        update() {
-            this.x += this.vx; this.y += this.vy; this.pulse += this.ps;
-            if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-            if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
-            if (mouse.x !== null) {
-                const dx = this.x - mouse.x, dy = this.y - mouse.y, d = Math.sqrt(dx * dx + dy * dy);
-                if (d < 100) { this.x += dx / d * 1.5; this.y += dy / d * 1.5; }
+        update(dt, tSec) {
+            // Subtle organic sinusoidal drift (never robotic)
+            this.vx += Math.sin(tSec * 0.45 + this.driftSeed) * 2.2 * dt;
+            this.vy += Math.cos(tSec * 0.4 + this.driftSeed) * 2.2 * dt;
+
+            // Gentle soft boundary steering instead of harsh wall bounces
+            const margin = 48;
+            if (this.x < margin) this.vx += (margin - this.x) * 0.45 * dt;
+            else if (this.x > cw - margin) this.vx -= (this.x - (cw - margin)) * 0.45 * dt;
+            if (this.y < margin) this.vy += (margin - this.y) * 0.45 * dt;
+            else if (this.y > ch - margin) this.vy -= (this.y - (ch - margin)) * 0.45 * dt;
+
+            // Soft speed clamp & damping
+            const maxSpd = this.isHub ? 18 : 28;
+            const spd = Math.hypot(this.vx, this.vy);
+            if (spd > maxSpd) {
+                this.vx = (this.vx / spd) * maxSpd;
+                this.vy = (this.vy / spd) * maxSpd;
             }
+
+            // Smooth pointer attraction & gentle excitation
+            if (pointer.alpha > 0.02) {
+                const dx = pointer.x - this.x, dy = pointer.y - this.y;
+                const d = Math.hypot(dx, dy);
+                if (d < 200 && d > 18) {
+                    const pull = (1 - d / 200) * 16 * pointer.alpha * dt;
+                    this.x += (dx / d) * pull;
+                    this.y += (dy / d) * pull;
+                }
+                if (d < 140) {
+                    const targetEx = (1 - d / 140) * 0.85 * pointer.alpha;
+                    this.excite += (Math.max(this.excite, targetEx) - this.excite) * Math.min(1, dt * 6);
+                }
+            }
+
+            this.x += this.vx * dt;
+            this.y += this.vy * dt;
+            this.phase += this.phaseSpd * dt;
+            this.excite = Math.max(0, this.excite - 0.65 * dt);
         }
-        draw() {
-            const a = 0.45 + Math.sin(this.pulse) * 0.3;
-            ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
-            ctx.fillStyle = this.hue === 185 ? `rgba(0,245,255,${a})` : `rgba(123,47,255,${a})`;
+        draw(isLight) {
+            const breath = 0.55 + Math.sin(this.phase) * 0.2;
+            const glow = Math.min(1, breath + this.excite * 0.55);
+            const r = this.baseR + this.excite * 1.6;
+
+            if (this.isHub || this.excite > 0.12) {
+                const haloR = r * (this.isHub ? 4.2 : 3.4);
+                const g = ctx.createRadialGradient(this.x, this.y, 0.4, this.x, this.y, haloR);
+                if (isLight) {
+                    g.addColorStop(0, `rgba(0, 113, 227, ${glow * 0.34})`);
+                    g.addColorStop(0.55, `rgba(88, 86, 214, ${glow * 0.12})`);
+                    g.addColorStop(1, 'rgba(0, 113, 227, 0)');
+                } else {
+                    g.addColorStop(0, `rgba(100, 210, 255, ${glow * 0.48})`);
+                    g.addColorStop(0.5, `rgba(10, 132, 255, ${glow * 0.2})`);
+                    g.addColorStop(1, 'rgba(10, 132, 255, 0)');
+                }
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, haloR, 0, Math.PI * 2);
+                ctx.fillStyle = g;
+                ctx.fill();
+            }
+
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = isLight
+                ? `rgba(0, 113, 227, ${0.45 + glow * 0.45})`
+                : (this.excite > 0.35
+                    ? `rgba(224, 246, 255, ${0.7 + this.excite * 0.3})`
+                    : `rgba(100, 210, 255, ${0.42 + glow * 0.45})`);
             ctx.fill();
         }
     }
 
-    function drawConnections() {
-        for (let i = 0; i < particles.length; i++) {
-            for (let j = i + 1; j < particles.length; j++) {
-                const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist < MAX_DIST) {
-                    const a = (1 - dist / MAX_DIST) * 0.35;
-                    ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y);
-                    ctx.strokeStyle = `rgba(0,245,255,${a})`; ctx.lineWidth = 0.6; ctx.stroke();
-                }
+    function bezierCtrl(a, b) {
+        const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        return { cx: mx - dy * a.curve, cy: my + dx * a.curve };
+    }
+
+    function bezierPoint(a, b, cx, cy, t) {
+        const u = 1 - t;
+        return {
+            x: u * u * a.x + 2 * u * t * cx + t * t * b.x,
+            y: u * u * a.y + 2 * u * t * cy + t * t * b.y
+        };
+    }
+
+    function spawnImpulse(a, b, bright = false) {
+        if (impulses.length >= 26) return;
+        impulses.push({ a, b, t: 0, speed: 0.65 + Math.random() * 0.55, bright });
+    }
+
+    function spawnRipple(x, y, maxR = 16) {
+        if (ripples.length >= 18) return;
+        ripples.push({ x, y, t: 0, maxR });
+    }
+
+    function drawNerveSystem(dt) {
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        const maxDist = isMobile() ? 145 : 195;
+        ctx.lineCap = 'round';
+
+        // 1. Curved organic axons
+        for (let i = 0; i < neurons.length; i++) {
+            const a = neurons[i];
+            for (let j = i + 1; j < neurons.length; j++) {
+                const b = neurons[j];
+                const dist = Math.hypot(a.x - b.x, a.y - b.y);
+                if (dist >= maxDist) continue;
+
+                const s = 1 - dist / maxDist;
+                const smoothS = s * s * (3 - 2 * s); // smoothstep edge fade (no popping!)
+                const energy = Math.max(a.excite, b.excite);
+                const alpha = smoothS * (isLight ? 0.28 : 0.36) + energy * smoothS * 0.34;
+                const { cx, cy } = bezierCtrl(a, b);
+
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.quadraticCurveTo(cx, cy, b.x, b.y);
+                ctx.strokeStyle = isLight
+                    ? `rgba(0, 113, 227, ${Math.min(0.65, alpha)})`
+                    : (energy > 0.28
+                        ? `rgba(100, 210, 255, ${Math.min(0.76, alpha)})`
+                        : `rgba(10, 132, 255, ${Math.min(0.54, alpha)})`);
+                ctx.lineWidth = 0.65 + smoothS * 0.95 + energy * 0.65;
+                ctx.stroke();
+
+                // Calm, organic synaptic firing rate
+                const fireProb = (energy > 0.3 ? 0.38 : 0.045) * dt;
+                if (Math.random() < fireProb) spawnImpulse(a, b, energy > 0.3);
             }
-            if (mouse.x !== null) {
-                const dx = particles[i].x - mouse.x, dy = particles[i].y - mouse.y, dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist < 180) {
-                    ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(mouse.x, mouse.y);
-                    ctx.strokeStyle = `rgba(123,47,255,${(1 - dist / 180) * 0.55})`; ctx.lineWidth = 0.8; ctx.stroke();
+
+            // Smooth pointer/touch nerve tendrils
+            if (pointer.alpha > 0.02) {
+                const dist = Math.hypot(a.x - pointer.x, a.y - pointer.y);
+                const mDist = isMobile() ? 170 : 225;
+                if (dist < mDist) {
+                    const s = 1 - dist / mDist;
+                    const smoothS = s * s * (3 - 2 * s) * pointer.alpha;
+                    const midX = (a.x + pointer.x) * 0.5 - (pointer.y - a.y) * 0.1;
+                    const midY = (a.y + pointer.y) * 0.5 + (pointer.x - a.x) * 0.1;
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.quadraticCurveTo(midX, midY, pointer.x, pointer.y);
+                    ctx.strokeStyle = isLight
+                        ? `rgba(88, 86, 214, ${smoothS * 0.58})`
+                        : `rgba(100, 210, 255, ${smoothS * 0.68})`;
+                    ctx.lineWidth = 0.75 + smoothS * 1.25;
+                    ctx.stroke();
                 }
             }
         }
+
+        // 2. Silky Comet-Tailed Action Potential Impulses along curved axons
+        for (let k = impulses.length - 1; k >= 0; k--) {
+            const imp = impulses[k];
+            imp.t += imp.speed * dt;
+            if (imp.t >= 1) {
+                imp.b.excite = Math.min(1, imp.b.excite + 0.75);
+                spawnRipple(imp.b.x, imp.b.y, imp.bright ? 18 : 13);
+                impulses.splice(k, 1);
+                continue;
+            }
+            const { cx, cy } = bezierCtrl(imp.a, imp.b);
+            // Smooth cubic-eased progression along the axon
+            const easeT = imp.t < 0.5 ? 2 * imp.t * imp.t : 1 - Math.pow(-2 * imp.t + 2, 2) / 2;
+            const head = bezierPoint(imp.a, imp.b, cx, cy, easeT);
+            const tail = bezierPoint(imp.a, imp.b, cx, cy, Math.max(0, easeT - 0.14));
+
+            // Glowing luminous comet tail
+            const grad = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
+            if (isLight) {
+                grad.addColorStop(0, 'rgba(0, 113, 227, 0)');
+                grad.addColorStop(1, 'rgba(79, 70, 229, 0.85)');
+            } else {
+                grad.addColorStop(0, 'rgba(10, 132, 255, 0)');
+                grad.addColorStop(0.65, 'rgba(100, 210, 255, 0.7)');
+                grad.addColorStop(1, 'rgba(255, 255, 255, 0.95)');
+            }
+            ctx.beginPath();
+            ctx.moveTo(tail.x, tail.y);
+            ctx.lineTo(head.x, head.y);
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = imp.bright ? 2.4 : 1.75;
+            ctx.stroke();
+
+            // Soft luminous head orb
+            const orbR = imp.bright ? 9 : 6.5;
+            const g = ctx.createRadialGradient(head.x, head.y, 0.2, head.x, head.y, orbR);
+            if (isLight) {
+                g.addColorStop(0, 'rgba(79, 70, 229, 0.9)');
+                g.addColorStop(1, 'rgba(0, 113, 227, 0)');
+            } else {
+                g.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+                g.addColorStop(0.4, 'rgba(100, 210, 255, 0.6)');
+                g.addColorStop(1, 'rgba(10, 132, 255, 0)');
+            }
+            ctx.beginPath();
+            ctx.arc(head.x, head.y, orbR, 0, Math.PI * 2);
+            ctx.fillStyle = g;
+            ctx.fill();
+        }
+
+        // 3. Calm Synaptic Arrival Ripples
+        for (let r = ripples.length - 1; r >= 0; r--) {
+            const rp = ripples[r];
+            rp.t += dt * 1.45;
+            if (rp.t >= 1) { ripples.splice(r, 1); continue; }
+            const ease = 1 - Math.pow(1 - rp.t, 3);
+            const alpha = (1 - rp.t) * 0.45;
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, 3 + ease * rp.maxR, 0, Math.PI * 2);
+            ctx.strokeStyle = isLight ? `rgba(0, 113, 227, ${alpha})` : `rgba(100, 210, 255, ${alpha})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
+
+        // 4. Neuron Somas
+        neurons.forEach(n => n.draw(isLight));
     }
 
-    function animate() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => { p.update(); p.draw(); });
-        drawConnections();
+    function stimulateAt(x, y) {
+        if (!rawMouse.inside) {
+            pointer.x = x; pointer.y = y;
+        }
+        rawMouse.x = x; rawMouse.y = y; rawMouse.inside = true;
+        const now = performance.now();
+        if (now - lastStim < 140) return;
+        lastStim = now;
+        const nearby = neurons.filter(n => Math.hypot(n.x - x, n.y - y) < 155).slice(0, 3);
+        nearby.forEach(n => {
+            n.excite = Math.min(1, n.excite + 0.7);
+            const partner = neurons.find(m => m !== n && Math.hypot(m.x - n.x, m.y - n.y) < 190);
+            if (partner) spawnImpulse(n, partner, true);
+        });
+    }
+
+    function animate(now) {
         animId = requestAnimationFrame(animate);
+        if (!heroVisible) { lastTime = now; return; }
+        const dt = Math.min(0.04, (now - lastTime) / 1000 || 0.016);
+        lastTime = now;
+
+        // Smooth damped pointer & fade
+        const lerp = 1 - Math.exp(-10 * dt);
+        pointer.x += (rawMouse.x - pointer.x) * lerp;
+        pointer.y += (rawMouse.y - pointer.y) * lerp;
+        pointer.alpha += ((rawMouse.inside ? 1 : 0) - pointer.alpha) * (1 - Math.exp(-6 * dt));
+
+        ctx.clearRect(0, 0, cw, ch);
+        const tSec = now * 0.001;
+        neurons.forEach(n => n.update(dt, tSec));
+        drawNerveSystem(dt);
     }
 
     function init() {
         resize();
-        particles = Array.from({ length: PCOUNT }, () => new Particle());
-        cancelAnimationFrame(animId); animate();
+        const count = isMobile() ? 38 : 66;
+        neurons = Array.from({ length: count }, (_, i) => new Neuron(i));
+        impulses = [];
+        ripples = [];
+        lastTime = performance.now();
+        cancelAnimationFrame(animId);
+        animId = requestAnimationFrame(animate);
     }
 
     window.addEventListener('resize', init);
-    document.getElementById('hero')?.addEventListener('mousemove', e => {
-        const r = canvas.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+    const hero = document.getElementById('hero');
+    if (hero && typeof IntersectionObserver !== 'undefined') {
+        new IntersectionObserver(entries => {
+            heroVisible = entries[0]?.isIntersecting ?? true;
+        }, { threshold: 0.01 }).observe(hero);
+    }
+    hero?.addEventListener('mousemove', e => {
+        const r = canvas.getBoundingClientRect();
+        stimulateAt(e.clientX - r.left, e.clientY - r.top);
     });
-    document.getElementById('hero')?.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
+    hero?.addEventListener('mouseleave', () => { rawMouse.inside = false; });
+    hero?.addEventListener('touchstart', e => {
+        if (!e.touches.length) return;
+        const r = canvas.getBoundingClientRect();
+        stimulateAt(e.touches[0].clientX - r.left, e.touches[0].clientY - r.top);
+    }, { passive: true });
+    hero?.addEventListener('touchmove', e => {
+        if (!e.touches.length) return;
+        const r = canvas.getBoundingClientRect();
+        stimulateAt(e.touches[0].clientX - r.left, e.touches[0].clientY - r.top);
+    }, { passive: true });
+    hero?.addEventListener('touchend', () => {
+        setTimeout(() => { rawMouse.inside = false; }, 450);
+    }, { passive: true });
     init();
 }
 
@@ -1150,6 +1414,19 @@ function moveNavGlassPill(targetLink) {
     pill.style.opacity = '1';
 }
 
+function moveMobDockPill(targetItem) {
+    const pill = document.getElementById('mob-dock-pill');
+    const dock = document.getElementById('mobile-apple-dock');
+    if (!pill || !dock || !targetItem) return;
+    if (getComputedStyle(dock).display === 'none') return;
+    const left = targetItem.offsetLeft;
+    const width = targetItem.offsetWidth;
+    if (!width) return;
+    pill.style.width = `${width}px`;
+    pill.style.transform = `translateX(${left}px)`;
+    pill.style.opacity = '1';
+}
+
 function updateScrollUI() {
     const nav = document.getElementById('nav');
     if (window.scrollY > 24) nav?.classList.add('scrolled');
@@ -1175,11 +1452,23 @@ function updateScrollUI() {
         if (isAct) activeEl = a;
     });
     if (activeEl && !window._navHovering) moveNavGlassPill(activeEl);
+
+    // Sync mobile-only bottom Apple Liquid Glass bar
+    const mobKey = current === 'experience' ? 'about' : current;
+    let mobActive = null;
+    document.querySelectorAll('.mob-dock-item[data-section]').forEach(a => {
+        const isAct = a.getAttribute('data-section') === mobKey;
+        a.classList.toggle('active', isAct);
+        if (isAct) mobActive = a;
+    });
+    if (mobActive) moveMobDockPill(mobActive);
 }
 window.addEventListener('scroll', updateScrollUI, { passive: true });
 window.addEventListener('resize', () => {
     const act = document.querySelector('#nav-links .nav-link.active');
     if (act) moveNavGlassPill(act);
+    const mobAct = document.querySelector('.mob-dock-item.active');
+    if (mobAct) moveMobDockPill(mobAct);
 }, { passive: true });
 
 // ============================================================
