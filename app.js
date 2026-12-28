@@ -17,21 +17,44 @@ let snakeTimer = null;
 const CELL = 16, COLS = 24, ROWS = 18;
 let snake = [], dir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 }, food = {}, score = 0;
 
-// Skill icons (looked up by keyword so edited/added skills still get an icon)
+// Crisp SF-Symbols-style monochrome SVG icons for skills (no cartoon emojis)
+const SF_SVG = {
+    code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+    layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    server: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r="0.8" fill="currentColor"/><circle cx="7" cy="16.5" r="0.8" fill="currentColor"/></svg>',
+    db: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>',
+    box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.7L19.6 10.6l-5.7 1.9L12 18.2l-1.9-5.7-5.7-1.9 5.7-1.9z"/></svg>',
+    cpu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/></svg>',
+    git: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M6 8.5v7a2.5 2.5 0 0 0 2.5 2.5H15.5M18 8.5v7"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0"/><path d="M16 5.5a3 3 0 0 1 0 5.5M21.5 19.5a5 5 0 0 0-4-4.8"/></svg>',
+    terminal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>'
+};
 const SKILL_ICON_RULES = [
-    ['python', '🐍'], ['c#', '🎼'], ['dart', '🎯'], ['php', '🐘'], ['html', '🌐'], ['c++', '⚙️'], ['typescript', '🔷'], ['javascript', '⚡'],
-    ['react', '⚛️'], ['next', '▲'], ['vite', '⚡'], ['tailwind', '🌬️'], ['flutter', '🐦'],
-    ['node', '🟢'], ['express', '🚂'], ['spring', '🍃'], ['fastapi', '⚡'], ['pydantic', '🛡️'], ['openapi', '📜'], ['swagger', '📜'], ['socket', '🔌'], ['jwt', '🔑'], ['mcp', '🧩'], ['model context', '🧩'],
-    ['postgres', '🐘'], ['flyway', '🪶'], ['mongo', '🍃'], ['firebase', '🔥'], ['sql server', '🗄️'], ['sqlite', '🪶'], ['schema', '📐'], ['mysql', '🐬'],
-    ['docker', '🐳'], ['nginx', '🟩'], ['github actions', '🤖'], ['git', '🐙'], ['junit', '🧪'], ['testcontainers', '🐳'], ['pytest', '🧪'], ['playwright', '🎭'], ['devtools', '🧪'], ['cdp', '🧪'],
-    ['ai sdk', '✨'], ['gemini', '💎'], ['pytorch', '🔥'], ['torchvision', '👁️'], ['opencv', '📷'], ['scikit', '🧪'], ['numpy', '🔢'], ['pandas', '🐼'], ['matplotlib', '📈'], ['jupyter', '📓'], ['colab', '☁️'], ['machine learning', '🧠'], ['esp32', '📡'], ['iot', '📶'], ['arduino', '🤖'], ['raspberry', '🍓'],
-    ['leadership', '🧭'], ['team', '🤝'], ['communication', '💬'], ['problem', '🧩'], ['time management', '⏱️'], ['adapt', '🔄'], ['creativ', '💡'], ['detail', '🔍'], ['english', '🔤'], ['sinhala', '🇱🇰'], ['tamil', '🇱🇰'],
-    ['curation', '🗂️'], ['annotation', '🏷️'], ['validation', '✅'], ['ui/ux', '🎨'], ['design', '🎨'], ['figma', '🎨'], ['java', '☕'], ['r', '📉']
+    ['react', 'layers'], ['next', 'layers'], ['vite', 'layers'], ['tailwind', 'layers'], ['html', 'globe'],
+    ['flutter', 'phone'], ['dart', 'phone'],
+    ['spring', 'server'], ['fastapi', 'server'], ['node', 'server'], ['express', 'server'], ['nginx', 'server'], ['rest', 'server'], ['microservice', 'server'], ['socket', 'globe'], ['openapi', 'code'], ['swagger', 'code'],
+    ['jwt', 'shield'], ['security', 'shield'], ['pydantic', 'shield'], ['zod', 'shield'],
+    ['postgres', 'db'], ['mongo', 'db'], ['sql', 'db'], ['firebase', 'db'], ['flyway', 'db'], ['schema', 'db'],
+    ['docker', 'box'], ['github actions', 'git'], ['git', 'git'], ['linux', 'terminal'], ['agile', 'users'],
+    ['junit', 'check'], ['testcontainers', 'box'], ['pytest', 'check'], ['jest', 'check'], ['playwright', 'check'], ['cdp', 'terminal'], ['validation', 'check'],
+    ['gemini', 'spark'], ['ai sdk', 'spark'], ['mcp', 'spark'], ['pytorch', 'spark'], ['torchvision', 'eye'], ['opencv', 'eye'], ['machine learning', 'spark'], ['neural', 'spark'], ['ml kit', 'spark'],
+    ['numpy', 'chart'], ['pandas', 'chart'], ['scikit', 'chart'], ['matplotlib', 'chart'], ['jupyter', 'terminal'],
+    ['esp32', 'cpu'], ['iot', 'cpu'], ['operating', 'cpu'], ['parallel', 'cpu'], ['data structures', 'layers'], ['oop', 'code'], ['design patterns', 'layers'],
+    ['leadership', 'users'], ['team', 'users'], ['communication', 'users'], ['english', 'globe'], ['sinhala', 'globe'],
+    ['ui/ux', 'layers'], ['curation', 'db'], ['annotation', 'check'],
+    ['java', 'code'], ['python', 'code'], ['typescript', 'code'], ['javascript', 'code'], ['c#', 'code'], ['c++', 'code'], ['php', 'code'], ['c', 'code']
 ];
 function skillIcon(name) {
     const n = String(name).toLowerCase();
-    for (const [k, icon] of SKILL_ICON_RULES) { if (k.length > 1 ? n.includes(k) : n === k) return icon; }
-    return '🔹';
+    for (const [k, key] of SKILL_ICON_RULES) { if (k.length > 1 ? n.includes(k) : n === k) return SF_SVG[key] || SF_SVG.code; }
+    return SF_SVG.code;
 }
 function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -228,26 +251,52 @@ function loadUserProjects() {
 }
 
 // ============================================================
-// STARTUP & TYPEWRITER
+// STARTUP (Apple "hello" Style) & TYPEWRITER
 // ============================================================
-const STARTUP_WORDS = ['Hello 👋', 'ආයුබෝවන් 🙏', 'வணக்கம் 🤝', 'Hola', 'Bonjour', 'こんにちは', 'Hallo', 'नमस्ते', '你好', 'مرحبا'];
+const STARTUP_WORDS = [
+    { text: 'hello', script: true },
+    { text: 'ආයුබෝවන්', script: false },
+    { text: 'வணக்கம்', script: false },
+    { text: 'hola', script: true },
+    { text: 'bonjour', script: true },
+    { text: 'こんにちは', script: false },
+    { text: 'hallo', script: true },
+    { text: 'नमस्ते', script: false },
+    { text: '你好', script: false },
+    { text: 'مرحبا', script: false }
+];
 
 (function runStartup() {
     const overlay = document.getElementById('startup-overlay');
     const textEl = document.getElementById('startup-text');
     if (!overlay || !textEl) return;
-    let idx = 0;
+    let idx = 0, dismissed = false, timer = null;
+
+    function finish() {
+        if (dismissed) return;
+        dismissed = true;
+        clearTimeout(timer);
+        overlay.classList.add('apple-hello-exit');
+        document.body.classList.remove('loading');
+        setTimeout(() => { overlay.style.display = 'none'; }, 950);
+    }
+
+    // Allow subtle click/tap to enter immediately if desired
+    overlay.addEventListener('click', finish, { once: true });
+
     function next() {
+        if (dismissed) return;
         if (idx < STARTUP_WORDS.length) {
-            textEl.style.animation = 'none'; textEl.offsetHeight;
-            textEl.innerText = STARTUP_WORDS[idx++];
-            textEl.style.animation = 'popIn 0.25s ease-in-out';
-            setTimeout(next, 270);
+            const item = STARTUP_WORDS[idx++];
+            textEl.classList.remove('apple-hello-in');
+            textEl.classList.toggle('apple-hello-script', !!item.script);
+            void textEl.offsetWidth;
+            textEl.textContent = item.text;
+            textEl.classList.add('apple-hello-in');
+            const hold = idx === 1 ? 520 : 280;
+            timer = setTimeout(next, hold);
         } else {
-            overlay.style.transform = 'translateY(-100vh)';
-            overlay.style.opacity = '0';
-            document.body.classList.remove('loading');
-            setTimeout(() => overlay.style.display = 'none', 900);
+            timer = setTimeout(finish, 260);
         }
     }
     window.addEventListener('DOMContentLoaded', next);
@@ -471,16 +520,16 @@ function parseVideo(raw, orient) {
 
 function projectBannerIcon(p) {
     const t = ((p.category || '') + ' ' + (p.title || '') + ' ' + (p.tags || []).join(' ')).toLowerCase();
-    if (t.includes('spring') || t.includes('foodservice')) return '🏢';
-    if (t.includes('ephemeris') || t.includes('astrology') || t.includes('nakath')) return '🌌';
-    if (t.includes('data structures') || t.includes('lanka-ds') || t.includes('dsa')) return '🌳';
-    if (t.includes('cifar') || t.includes('neural') || t.includes('deep learning')) return '🧠';
-    if (t.includes('facial') || t.includes('fer2013') || t.includes('opencv')) return '👁️';
-    if (t.includes('rpa') || t.includes('automation')) return '⚙️';
-    if (t.includes('flutter') || t.includes('mobile')) return '📱';
-    if (t.includes('iot') || t.includes('robot')) return '🤖';
-    if (t.includes('sql') || t.includes('database')) return '🗄️';
-    return '🚀';
+    if (t.includes('spring') || t.includes('foodservice')) return SF_SVG.server;
+    if (t.includes('ephemeris') || t.includes('astrology') || t.includes('nakath')) return SF_SVG.globe;
+    if (t.includes('data structures') || t.includes('lanka-ds') || t.includes('dsa')) return SF_SVG.layers;
+    if (t.includes('cifar') || t.includes('neural') || t.includes('deep learning')) return SF_SVG.spark;
+    if (t.includes('facial') || t.includes('fer2013') || t.includes('opencv')) return SF_SVG.eye;
+    if (t.includes('rpa') || t.includes('automation')) return SF_SVG.terminal;
+    if (t.includes('flutter') || t.includes('mobile')) return SF_SVG.phone;
+    if (t.includes('iot') || t.includes('robot')) return SF_SVG.cpu;
+    if (t.includes('sql') || t.includes('database')) return SF_SVG.db;
+    return SF_SVG.code;
 }
 
 function buildVideoMedia(p) {
@@ -588,7 +637,12 @@ function renderPinnedGrid() {
     const list = activeProjectFilter === 'all'
         ? ALL_PROJECTS.filter(p => pinnedProjects.includes(p.id)).slice(0, MAX_PINNED)
         : ALL_PROJECTS.filter(p => matchesProjectFilter(p, activeProjectFilter));
-    grid.innerHTML = list.map(p => buildProjectCard(p)).join('');
+    grid.innerHTML = list.map((p, i) => buildProjectCard(p)).join('');
+    grid.querySelectorAll('.project-card').forEach((card, i) => {
+        card.style.animationDelay = `${Math.min(i, 6) * 65}ms`;
+        card.classList.add('card-stagger-in');
+    });
+    if (typeof bindGlassMotionTargets === 'function') bindGlassMotionTargets();
     const sub = document.getElementById('pinned-subtitle');
     if (sub) {
         sub.textContent = activeProjectFilter === 'all'
@@ -602,10 +656,11 @@ let allProjectsOpen = false;
 function renderAllProjects() {
     const grid = document.getElementById('all-projects-grid');
     const btn = document.getElementById('all-projects-btn');
-    if (btn) btn.innerHTML = allProjectsOpen ? '▲ Hide All Projects' : `📂 View All Projects (${ALL_PROJECTS.length})`;
+    if (btn) btn.innerHTML = allProjectsOpen ? 'Hide All Projects' : `View All Projects (${ALL_PROJECTS.length})`;
     if (!grid) return;
     grid.hidden = !allProjectsOpen;
     grid.innerHTML = allProjectsOpen ? ALL_PROJECTS.map(p => buildProjectCard(p, 'all-')).join('') : '';
+    if (allProjectsOpen && typeof bindGlassMotionTargets === 'function') bindGlassMotionTargets();
 }
 function toggleAllProjects() {
     allProjectsOpen = !allProjectsOpen;
@@ -1081,22 +1136,153 @@ function spawnParticleBurst() {
 }
 
 // ============================================================
-// NAV SCROLL SPY
+// NAV SCROLL SPY + GLIDING LIQUID GLASS PILL + SCROLL PROGRESS
 // ============================================================
-window.addEventListener('scroll', () => {
+function moveNavGlassPill(targetLink) {
+    const pill = document.getElementById('nav-glass-pill');
+    const list = document.getElementById('nav-links');
+    if (!pill || !list || !targetLink) return;
+    const lr = list.getBoundingClientRect();
+    const tr = targetLink.getBoundingClientRect();
+    if (!tr.width) { pill.style.opacity = '0'; return; }
+    pill.style.width = `${tr.width}px`;
+    pill.style.transform = `translateX(${tr.left - lr.left}px)`;
+    pill.style.opacity = '1';
+}
+
+function updateScrollUI() {
     const nav = document.getElementById('nav');
-    if (window.scrollY > 30) nav?.classList.add('scrolled');
+    if (window.scrollY > 24) nav?.classList.add('scrolled');
     else nav?.classList.remove('scrolled');
-    const sections = ['hero', 'about', 'experience', 'skills', 'deployments', 'contact'];
-    let current = '';
+
+    const bar = document.getElementById('scroll-progress');
+    if (bar) {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.transform = `scaleX(${pct / 100})`;
+    }
+
+    const sections = ['hero', 'about', 'experience', 'skills', 'deployments', 'games', 'contact'];
+    let current = 'hero';
     sections.forEach(id => {
         const el = document.getElementById(id);
-        if (el && window.scrollY >= el.offsetTop - 120) current = id;
+        if (el && window.scrollY >= el.offsetTop - 160) current = id;
     });
+    let activeEl = null;
     document.querySelectorAll('.nav-link').forEach(a => {
-        a.classList.toggle('active', a.getAttribute('href') === `#${current}`);
+        const isAct = a.getAttribute('href') === `#${current}`;
+        a.classList.toggle('active', isAct);
+        if (isAct) activeEl = a;
     });
+    if (activeEl && !window._navHovering) moveNavGlassPill(activeEl);
+}
+window.addEventListener('scroll', updateScrollUI, { passive: true });
+window.addEventListener('resize', () => {
+    const act = document.querySelector('#nav-links .nav-link.active');
+    if (act) moveNavGlassPill(act);
 }, { passive: true });
+
+// ============================================================
+// APPLE MOTION SUITE (Glass Specular, 3D Tilt, Magnetic CTAs, Count-Up)
+// ============================================================
+function bindGlassMotionTargets() {
+    const canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+    if (!canHover) return;
+
+    // Specular cursor light across Liquid Glass surfaces
+    document.querySelectorAll('.project-card, .about-card, .exp-card, .contact-form, .edu-card, .game-shell').forEach(el => {
+        if (el.dataset.glassBound) return;
+        el.dataset.glassBound = '1';
+        el.addEventListener('mousemove', e => {
+            const r = el.getBoundingClientRect();
+            const x = e.clientX - r.left, y = e.clientY - r.top;
+            el.style.setProperty('--mx', `${x}px`);
+            el.style.setProperty('--my', `${y}px`);
+            if (el.classList.contains('project-card')) {
+                const rx = ((y / r.height) - 0.5) * -5;
+                const ry = ((x / r.width) - 0.5) * 5;
+                el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-5px)`;
+            }
+        });
+        el.addEventListener('mouseleave', () => {
+            if (el.classList.contains('project-card')) el.style.transform = '';
+        });
+    });
+
+    // Subtle 3D tilt on Hero photo ring
+    const ring = document.querySelector('.hero-photo-ring');
+    if (ring && !ring.dataset.tiltBound) {
+        ring.dataset.tiltBound = '1';
+        ring.addEventListener('mousemove', e => {
+            const r = ring.getBoundingClientRect();
+            const rx = ((e.clientY - r.top) / r.height - 0.5) * -10;
+            const ry = ((e.clientX - r.left) / r.width - 0.5) * 10;
+            ring.style.transform = `perspective(800px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(1.02)`;
+        });
+        ring.addEventListener('mouseleave', () => { ring.style.transform = ''; });
+    }
+
+    // Magnetic primary pill buttons
+    document.querySelectorAll('.btn-primary').forEach(btn => {
+        if (btn.dataset.magBound) return;
+        btn.dataset.magBound = '1';
+        btn.addEventListener('mousemove', e => {
+            const r = btn.getBoundingClientRect();
+            const dx = (e.clientX - (r.left + r.width / 2)) * 0.14;
+            const dy = (e.clientY - (r.top + r.height / 2)) * 0.18;
+            btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+        });
+        btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+    });
+}
+
+function initAppleMotion() {
+    // Gliding nav pill hover tracking
+    const navList = document.getElementById('nav-links');
+    if (navList) {
+        navList.querySelectorAll('a').forEach(a => {
+            a.addEventListener('mouseenter', () => { window._navHovering = true; moveNavGlassPill(a); });
+        });
+        navList.addEventListener('mouseleave', () => {
+            window._navHovering = false;
+            const act = navList.querySelector('.nav-link.active') || navList.querySelector('a');
+            if (act) moveNavGlassPill(act);
+        });
+        setTimeout(() => {
+            const act = navList.querySelector('.nav-link.active') || navList.querySelector('a');
+            if (act) moveNavGlassPill(act);
+        }, 120);
+    }
+
+    // Animated stat number roll-up on viewport entry
+    const statsEl = document.querySelector('.about-stats');
+    if (statsEl && typeof IntersectionObserver !== 'undefined') {
+        const statObs = new IntersectionObserver(entries => {
+            entries.forEach(en => {
+                if (!en.isIntersecting) return;
+                statsEl.querySelectorAll('.stat-num').forEach(el => {
+                    const raw = el.textContent.trim();
+                    const m = raw.match(/^(\d+)(.*)$/);
+                    if (!m) return;
+                    const target = parseInt(m[1], 10), suffix = m[2] || '';
+                    const start = performance.now(), dur = 950;
+                    const step = now => {
+                        const t = Math.min(1, (now - start) / dur);
+                        const ease = 1 - Math.pow(1 - t, 3);
+                        el.textContent = Math.max(1, Math.round(target * ease)) + suffix;
+                        if (t < 1) requestAnimationFrame(step);
+                    };
+                    requestAnimationFrame(step);
+                });
+                statObs.unobserve(statsEl);
+            });
+        }, { threshold: 0.4 });
+        statObs.observe(statsEl);
+    }
+
+    bindGlassMotionTargets();
+    updateScrollUI();
+}
 
 // ============================================================
 // MOBILE NAV
@@ -1201,6 +1387,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     initTypewriter();
     initMobileNav();
     initReveal();
+    initAppleMotion();
     if (typeof initFunStuff === 'function') initFunStuff();
 
     // Inject extra keyframe CSS

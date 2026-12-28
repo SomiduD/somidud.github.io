@@ -12,16 +12,19 @@
     <title>Somidu Dilankara | Software Engineer Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=20261228b">
+    <link rel="stylesheet" href="style.css?v=20261228g">
 </head>
 <body class="loading" data-audio-state="paused">
 
-<!-- STARTUP OVERLAY -->
-<div id="startup-overlay">
-    <div id="startup-text">Hello 👋</div>
+<!-- STARTUP OVERLAY (Apple Hello Style) -->
+<div id="startup-overlay" aria-label="Welcome animation">
+    <div class="apple-hello-aurora" aria-hidden="true"></div>
+    <div class="apple-hello-stage">
+        <div id="startup-text" class="apple-hello-script">hello</div>
+    </div>
 </div>
 
 <!-- BACKGROUND AUDIO -->
@@ -29,35 +32,43 @@
     <source src="welcome.mp3" type="audio/mpeg">
 </audio>
 
-<!-- NAVIGATION -->
+<!-- SCROLL PROGRESS HAIRLINE -->
+<div id="scroll-progress" aria-hidden="true"></div>
+
+<!-- NAVIGATION (Unified Apple Liquid Glass Floating Bar) -->
 <nav id="nav" role="navigation" aria-label="Main navigation">
     <div class="nav-inner">
-        <div class="nav-logo" id="nav-logo">
+        <a href="#hero" class="nav-logo" id="nav-logo">
             <div class="nav-logo-dot" id="nav-logo-dot"></div>
             <span>Somidu Dilankara</span>
-        </div>
-        <ul class="nav-links" role="list">
-            <li><a href="#hero" class="nav-link">Home</a></li>
+        </a>
+        <ul class="nav-links" id="nav-links" role="list">
+            <span class="nav-glass-pill" id="nav-glass-pill" aria-hidden="true"></span>
+            <li><a href="#hero" class="nav-link active">Home</a></li>
             <li><a href="#about" class="nav-link">About</a></li>
             <li><a href="#experience" class="nav-link">Experience</a></li>
             <li><a href="#skills" class="nav-link">Skills</a></li>
-            <li><a href="#deployments" class="nav-link">Deployments</a></li>
+            <li><a href="#deployments" class="nav-link">Projects</a></li>
+            <li><a href="#games" class="nav-link">Games</a></li>
             <li><a href="#contact" class="nav-link">Contact</a></li>
-            <li><a href="tools.html" class="nav-tools-link">🔧 Tools</a></li>
+            <li><a href="tools.html" class="nav-tools-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L4 17a2 2 0 1 0 2.8 2.8l4.8-4.8a4.5 4.5 0 0 0 5.9-5.9l-2.5 2.5-2.8-2.8 2.5-2.5z"/></svg>
+                Tools
+            </a></li>
         </ul>
         <div class="nav-controls">
-            <button class="nav-btn" id="music-btn" aria-label="Toggle Background Music">
-                <svg class="icon-music-paused" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                <svg class="icon-music-playing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            <button class="nav-btn" id="music-btn" aria-label="Toggle Background Music" title="Ambient Audio">
+                <svg class="icon-music-paused" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <svg class="icon-music-playing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
             </button>
-            <button class="nav-btn" id="theme-btn" aria-label="Toggle Light/Dark Mode">
-                <svg class="icon-sun" viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-                <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <button class="nav-btn" id="theme-btn" aria-label="Toggle Light/Dark Mode" title="Appearance">
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="17" height="17"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.8 6.8 0 0 0 9.7 9.7z"/></svg>
             </button>
             <div id="admin-badge" role="status" title="Admin mode active">
                 <span class="admin-badge-dot"></span>ADMIN
             </div>
-            <button id="admin-logout-btn" onclick="adminLogout()" title="Logout">⎋ Logout</button>
+            <button id="admin-logout-btn" onclick="adminLogout()" title="Logout">Logout</button>
             <button class="hamburger" id="hamburger-btn" aria-label="Open mobile menu">
                 <span></span><span></span><span></span>
             </button>
@@ -67,13 +78,14 @@
 
 <!-- MOBILE NAV -->
 <div id="mobile-nav" role="navigation" aria-label="Mobile navigation">
-    <a href="#hero">🏠 Home</a>
-    <a href="#about">👤 About</a>
-    <a href="#experience">💼 Experience</a>
-    <a href="#skills">⚡ Skills</a>
-    <a href="#deployments">🚀 Deployments</a>
-    <a href="#contact">✉️ Contact</a>
-    <a href="tools.html">🔧 Tools</a>
+    <a href="#hero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5h2V21h4.5a1 1 0 0 0 1-1V9.5"/></svg> Home</a>
+    <a href="#about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg> About</a>
+    <a href="#experience"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2"/></svg> Experience</a>
+    <a href="#skills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg> Skills</a>
+    <a href="#deployments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg> Projects</a>
+    <a href="#games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="10.8" r="0.8" fill="currentColor"/><circle cx="17.5" cy="13.2" r="0.8" fill="currentColor"/></svg> Games</a>
+    <a href="#contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg> Contact</a>
+    <a href="tools.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><path d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L4 17a2 2 0 1 0 2.8 2.8l4.8-4.8a4.5 4.5 0 0 0 5.9-5.9l-2.5 2.5-2.8-2.8 2.5-2.5z"/></svg> Tools</a>
 </div>
 
 <!-- MAIN -->
@@ -81,6 +93,11 @@
 
 <!-- HERO SECTION -->
 <section id="hero">
+    <div class="hero-aurora" aria-hidden="true">
+        <span class="aurora-orb orb-1"></span>
+        <span class="aurora-orb orb-2"></span>
+        <span class="aurora-orb orb-3"></span>
+    </div>
     <canvas id="hero-canvas"></canvas>
     <div class="hero-inner">
         <div class="hero-content">
@@ -96,9 +113,18 @@
                 Full-Stack Software Engineer building production-grade <strong>Java 21 / Spring Boot</strong> backends, <strong>React / Next.js</strong> &amp; <strong>Python / FastAPI</strong> web platforms, applied AI systems, and custom data structures — engineered with PostgreSQL concurrency safety, automated testing (JUnit 5, Testcontainers, pytest), Docker, and CI/CD. Based in Yakkala, Sri Lanka.
             </p>
             <div class="hero-highlights" aria-label="Key qualifications">
-                <span class="hero-highlight-pill">🎓 BSc (Hons) CS · Plymouth</span>
-                <span class="hero-highlight-pill">☕ Java 21 · Spring Boot · PostgreSQL</span>
-                <span class="hero-highlight-pill">⚡ Next.js · FastAPI · Docker CI/CD</span>
+                <span class="hero-highlight-pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
+                    BSc (Hons) CS · Plymouth
+                </span>
+                <span class="hero-highlight-pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r="0.8" fill="currentColor"/><circle cx="7" cy="16.5" r="0.8" fill="currentColor"/></svg>
+                    Java 21 · Spring Boot · PostgreSQL
+                </span>
+                <span class="hero-highlight-pill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    Next.js · FastAPI · Docker CI/CD
+                </span>
             </div>
             <div class="hero-actions">
                 <a href="https://www.linkedin.com/in/somidu-dilankara" target="_blank" class="btn btn-primary hero-social-btn">
@@ -162,20 +188,20 @@
                     Adaptable and detail-oriented Computer Science undergraduate with hands-on experience in full-stack web development, mobile application engineering, and IoT hardware integration.
                 </p>
                 <div class="about-contact-row">
-                    <div class="about-contact-item"><span>📍</span><span id="about-location">Yakkala, Sri Lanka</span></div>
-                    <div class="about-contact-item"><span>🎓</span><span>NSBM Green University</span></div>
-                    <div class="about-contact-item"><span>💼</span><span>Open for Roles &amp; Freelance</span></div>
-                    <div class="about-contact-item"><span>📱</span><a id="about-phone-link" href="tel:+94715480383" style="color:inherit">+94 71 548 0383</a></div>
-                    <div class="about-contact-item"><span>📧</span><a href="mailto:somidu.d.ranasinghe@gmail.com" style="color:inherit">somidu.d.ranasinghe@gmail.com</a></div>
+                    <div class="about-contact-item"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><span id="about-location">Yakkala, Sri Lanka</span></div>
+                    <div class="about-contact-item"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><span>NSBM Green University</span></div>
+                    <div class="about-contact-item"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2"/></svg></span><span>Open for Roles &amp; Freelance</span></div>
+                    <div class="about-contact-item"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><a id="about-phone-link" href="tel:+94715480383" style="color:inherit">+94 71 548 0383</a></div>
+                    <div class="about-contact-item"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span><a href="mailto:somidu.d.ranasinghe@gmail.com" style="color:inherit">somidu.d.ranasinghe@gmail.com</a></div>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:0.6rem;margin-top:0.5rem">
                     <a href="assets/resume.pdf" download class="btn btn-ghost" style="justify-content:center;">
-                        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         Download Static CV
                     </a>
                     <button class="btn btn-primary" onclick="openCvModal()" style="justify-content:center;">
-                        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                        ✨ Open CV Studio
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M12 3l1.9 5.7L19.6 10.6l-5.7 1.9L12 18.2l-1.9-5.7-5.7-1.9 5.7-1.9z"/></svg>
+                        Open CV Studio
                     </button>
                 </div>
             </div>
@@ -238,17 +264,141 @@
             Admin Console Active — You can pin, unpin, add and delete deployments.
         </div>
         <div class="project-filters" id="project-filters" role="tablist" aria-label="Filter projects by domain">
-            <button type="button" class="proj-filter-btn active" data-filter="all" onclick="filterProjects('all')">⭐ Featured</button>
-            <button type="button" class="proj-filter-btn" data-filter="java" onclick="filterProjects('java')">☕ Java &amp; Backend</button>
-            <button type="button" class="proj-filter-btn" data-filter="fullstack" onclick="filterProjects('fullstack')">🌐 Full-Stack Web</button>
-            <button type="button" class="proj-filter-btn" data-filter="ai" onclick="filterProjects('ai')">🧠 AI &amp; ML</button>
-            <button type="button" class="proj-filter-btn" data-filter="mobile" onclick="filterProjects('mobile')">📱 Mobile &amp; IoT</button>
+            <button type="button" class="proj-filter-btn active" data-filter="all" onclick="filterProjects('all')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                Featured
+            </button>
+            <button type="button" class="proj-filter-btn" data-filter="java" onclick="filterProjects('java')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>
+                Java &amp; Backend
+            </button>
+            <button type="button" class="proj-filter-btn" data-filter="fullstack" onclick="filterProjects('fullstack')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+                Full-Stack Web
+            </button>
+            <button type="button" class="proj-filter-btn" data-filter="ai" onclick="filterProjects('ai')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><path d="M12 3l1.9 5.7L19.6 10.6l-5.7 1.9L12 18.2l-1.9-5.7-5.7-1.9 5.7-1.9z"/></svg>
+                AI &amp; ML
+            </button>
+            <button type="button" class="proj-filter-btn" data-filter="mobile" onclick="filterProjects('mobile')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+                Mobile &amp; IoT
+            </button>
         </div>
         <div class="projects-grid" id="pinned-projects-grid"></div>
         <div class="all-projects-cta">
             <button class="btn btn-primary" id="all-projects-btn" onclick="toggleAllProjects()">📂 View All Projects</button>
         </div>
         <div class="projects-grid all-projects-grid" id="all-projects-grid" hidden></div>
+    </div>
+</section>
+
+<!-- GAMES SECTION -->
+<section id="games" class="section">
+    <div class="container">
+        <div class="section-header reveal">
+            <p class="section-label">Interactive 3D</p>
+            <h2 class="section-title">Games Arcade</h2>
+            <p class="section-subtitle">Playable 3D WebGL mini-game inspired by Sri Lankan heritage — works on desktop &amp; mobile</p>
+        </div>
+
+        <div class="game-shell reveal" id="sigiriya-shell">
+            <div class="game-topbar">
+                <div class="game-title-wrap">
+                    <span class="game-badge-lk">🇱🇰 SRI LANKAN 3D RUNNER</span>
+                    <h3>Sigiriya Run: Escape the Lion Rock</h3>
+                </div>
+                <div class="game-topbar-actions">
+                    <button type="button" class="game-ctrl-btn" id="sr-sound-btn" onclick="SigiriyaRun.toggleMute()" title="Toggle sound">🔊 Sound</button>
+                    <button type="button" class="game-ctrl-btn" id="sr-pause-btn" onclick="SigiriyaRun.togglePause()" title="Pause (P)">⏸ Pause</button>
+                    <button type="button" class="game-ctrl-btn" id="sr-fs-btn" onclick="SigiriyaRun.toggleFullscreen()" title="Fullscreen (F)">⛶ Fullscreen</button>
+                </div>
+            </div>
+
+            <div class="game-viewport" id="sr-viewport">
+                <canvas id="sr-canvas"></canvas>
+
+                <!-- LIVE HUD -->
+                <div class="sr-hud" id="sr-hud" hidden>
+                    <div class="sr-hud-left">
+                        <div class="sr-stat"><span class="sr-stat-lbl">SCORE</span><span class="sr-stat-val" id="sr-score">0</span></div>
+                        <div class="sr-stat"><span class="sr-stat-lbl">DIST</span><span class="sr-stat-val" id="sr-dist">0m</span></div>
+                        <div class="sr-stat"><span class="sr-stat-lbl">🪷 LOTUS</span><span class="sr-stat-val" id="sr-coins">0</span></div>
+                    </div>
+                    <div class="sr-hud-right">
+                        <div class="sr-stat sr-best"><span class="sr-stat-lbl">🏆 BEST</span><span class="sr-stat-val" id="sr-best">0</span></div>
+                    </div>
+                </div>
+
+                <!-- ACTIVE POWERUP BAR -->
+                <div class="sr-powerup-bar" id="sr-powerup-bar" hidden>
+                    <span id="sr-powerup-label">💎 Nil Manik Shield</span>
+                    <div class="sr-powerup-track"><div class="sr-powerup-fill" id="sr-powerup-fill"></div></div>
+                </div>
+
+                <!-- START OVERLAY -->
+                <div class="sr-overlay" id="sr-start-overlay">
+                    <div class="sr-overlay-card">
+                        <div class="sr-emblem">🦁</div>
+                        <h4>SIGIRIYA RUN</h4>
+                        <p class="sr-tagline">Race through ancient Sri Lankan stone causeways, dodge carved Makara gates &amp; boulders, collect Golden Lotus coins, and outrun the Temple Guardian!</p>
+                        <div class="sr-controls-hint">
+                            <span>💻 <strong>Desktop:</strong> ← → / A D Move · ↑ / W / Space Jump · ↓ / S Slide</span>
+                            <span>📱 <strong>Mobile:</strong> Swipe Left / Right / Up / Down or tap controls</span>
+                        </div>
+                        <button type="button" class="btn btn-primary sr-play-btn" id="sr-start-btn" onclick="SigiriyaRun.start()">▶ Play in 3D</button>
+                        <div class="sr-loading-msg" id="sr-loading-msg" hidden>⏳ Loading 3D WebGL engine...</div>
+                    </div>
+                </div>
+
+                <!-- PAUSE OVERLAY -->
+                <div class="sr-overlay" id="sr-pause-overlay" hidden>
+                    <div class="sr-overlay-card">
+                        <h4>⏸ PAUSED</h4>
+                        <p class="sr-tagline">Take a breather beneath the coconut palms.</p>
+                        <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap">
+                            <button type="button" class="btn btn-primary" onclick="SigiriyaRun.togglePause()">▶ Resume</button>
+                            <button type="button" class="btn btn-ghost" onclick="SigiriyaRun.restart()">↺ Restart</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GAME OVER OVERLAY -->
+                <div class="sr-overlay" id="sr-gameover-overlay" hidden>
+                    <div class="sr-overlay-card">
+                        <div class="sr-emblem">🏛️</div>
+                        <h4>RUN ENDED</h4>
+                        <div class="sr-final-stats">
+                            <div><span>Score</span><strong id="sr-final-score">0</strong></div>
+                            <div><span>Distance</span><strong id="sr-final-dist">0m</strong></div>
+                            <div><span>Lotus Coins</span><strong id="sr-final-coins">0</strong></div>
+                            <div><span>Best</span><strong id="sr-final-best">0</strong></div>
+                        </div>
+                        <p class="sr-new-best" id="sr-new-best" hidden>🎉 NEW HIGH SCORE!</p>
+                        <button type="button" class="btn btn-primary sr-play-btn" onclick="SigiriyaRun.restart()">↻ Run Again</button>
+                    </div>
+                </div>
+
+                <!-- MOBILE ON-SCREEN TOUCH PAD (shown on touch/small screens while playing) -->
+                <div class="sr-touch-controls" id="sr-touch-controls" hidden>
+                    <div class="sr-touch-left">
+                        <button type="button" class="sr-touch-btn" ontouchstart="SigiriyaRun.input('left',event)" onclick="SigiriyaRun.input('left')" aria-label="Move Left">◀</button>
+                        <button type="button" class="sr-touch-btn" ontouchstart="SigiriyaRun.input('right',event)" onclick="SigiriyaRun.input('right')" aria-label="Move Right">▶</button>
+                    </div>
+                    <div class="sr-touch-right">
+                        <button type="button" class="sr-touch-btn sr-touch-up" ontouchstart="SigiriyaRun.input('jump',event)" onclick="SigiriyaRun.input('jump')" aria-label="Jump">▲</button>
+                        <button type="button" class="sr-touch-btn" ontouchstart="SigiriyaRun.input('slide',event)" onclick="SigiriyaRun.input('slide')" aria-label="Slide">▼</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-footer-legend">
+                <span>🪷 <strong>Golden Lotus:</strong> +50 pts</span>
+                <span>💎 <strong>Nil Manik Sapphire:</strong> 1-Hit Shield</span>
+                <span>🧲 <strong>Tusker Magnet:</strong> Pulls Lotus Coins</span>
+                <span>🌅 Dynamic Sunset → Perahera Night Cycle</span>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -264,62 +414,63 @@
                 <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.5rem">Get in Touch ✦</h3>
                 <p style="color:var(--text-secondary);font-size:0.95rem;margin-bottom:1.5rem;font-weight:300">Have an interesting project or a technical problem to solve? Drop me a message and I'll get back to you as soon as possible.</p>
                 <div class="contact-item">
-                    <div class="contact-icon">📍</div>
+                    <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>
                     <div class="contact-item-body"><h4>Location</h4><p id="contact-location">Yakkala, Sri Lanka</p></div>
                 </div>
                 <div class="contact-item">
-                    <div class="contact-icon">📧</div>
+                    <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></div>
                     <div class="contact-item-body"><h4>Email</h4><p>somidu.d.ranasinghe@gmail.com</p></div>
                 </div>
                 <div class="contact-item">
-                    <div class="contact-icon">📱</div>
+                    <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
                     <div class="contact-item-body"><h4>Phone</h4><p><a id="contact-phone-link" href="tel:+94715480383" style="color:inherit">+94 71 548 0383</a></p></div>
                 </div>
                 <div class="contact-item">
-                    <div class="contact-icon">🌐</div>
+                    <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
                     <div class="contact-item-body"><h4>Portfolio</h4><p><a href="https://somidud.github.io" target="_blank" style="color:inherit">somidud.github.io</a></p></div>
                 </div>
                 <div class="contact-item">
-                    <div class="contact-icon">💼</div>
+                    <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2"/></svg></div>
                     <div class="contact-item-body"><h4>Availability</h4><p>Open for Roles &amp; Freelance Projects</p></div>
                 </div>
                 <div class="contact-item">
-                    <div class="contact-icon">⚡</div>
+                    <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></div>
                     <div class="contact-item-body"><h4>Response</h4><p>Response within 24 hours</p></div>
                 </div>
             </div>
             <form id="portfolio-form" action="https://formspree.io/f/mqakpgyy" method="POST" class="contact-form reveal reveal-delay-2">
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="form-name">👤 Full Name *</label>
+                        <label for="form-name">Full Name *</label>
                         <input type="text" id="form-name" name="name" placeholder="Your full name" required>
                     </div>
                     <div class="form-group">
-                        <label for="form-email">✉️ Email *</label>
+                        <label for="form-email">Email *</label>
                         <input type="email" id="form-email" name="email" placeholder="name@example.com" required>
                     </div>
                 </div>
                 <div class="form-group" style="margin-bottom:1.25rem">
-                    <label for="form-phone">📱 Telephone</label>
+                    <label for="form-phone">Telephone</label>
                     <input type="tel" id="form-phone" name="phone" placeholder="+94 XX XXX XXXX">
                 </div>
                 <div class="form-group" style="margin-bottom:1.25rem">
-                    <label for="form-inquiry">💬 Inquiry Type</label>
+                    <label for="form-inquiry">Inquiry Type</label>
                     <select id="form-inquiry" name="inquiry" style="width:100%;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:0.8rem 1rem;color:var(--text-primary);font-size:0.95rem;outline:none;">
-                        <option>Full-Stack Project Development 🧑‍💻</option>
-                        <option>Mobile App Development 📱</option>
-                        <option>IoT / Embedded Systems 📡</option>
-                        <option>Internship / Job Offer 💼</option>
-                        <option>Freelance Collaboration 🤝</option>
-                        <option>Other Inquiry 💬</option>
+                        <option>Full-Stack Project Development</option>
+                        <option>Mobile App Development</option>
+                        <option>IoT / Embedded Systems</option>
+                        <option>Internship / Job Offer</option>
+                        <option>Freelance Collaboration</option>
+                        <option>Other Inquiry</option>
                     </select>
                 </div>
                 <div class="form-group" style="margin-bottom:1.5rem">
-                    <label for="form-message">💡 Message *</label>
+                    <label for="form-message">Message *</label>
                     <textarea id="form-message" name="message" rows="4" placeholder="Describe your project or inquiry..." required></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary" id="submit-btn" style="width:100%;justify-content:center;font-size:1rem;">
-                    ➤ Send Message
+                <button type="submit" class="btn btn-primary" id="submit-btn" style="width:100%;justify-content:center;font-size:0.95rem;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    Send Message
                 </button>
                 <div id="success-overlay">
                     <div class="success-icon">✓</div>
@@ -574,12 +725,13 @@
 <div id="toast-container"></div>
 
 <script src="cv-data.js?v=20261228a"></script>
-<script src="app.js?v=20261228a"></script>
+<script src="app.js?v=20261228g"></script>
 <script src="kavi.js?v=20261228b"></script>
 <script src="cv-engine.js?v=20261228a"></script>
 <script src="cv-pdf.js?v=20261228a"></script>
 <script src="cv-export.js?v=20261228a"></script>
 <script src="cv-studio.js?v=20261228a"></script>
 <script src="publish.js?v=20261228a"></script>
+<script src="sigiriya-run.js?v=20261228d"></script>
 </body>
 </html>
