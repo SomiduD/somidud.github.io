@@ -353,7 +353,7 @@ function cvCreateDefaultState(master) {
         accent: CV_ACCENTS[0].hex,
         pageTarget: 2, // 1 | 2 | 0 (auto)
         stackMode: 'main', // 'main' | 'full'
-        refMode: 'full', // 'full' | 'request' | 'off' — include both referees on all CVs by default
+        refMode: 'request', // 'request' by default so referee emails/phones/titles never hijack ATS autofill; toggle 'full' in Studio for direct email applications
         hrSafe: true,
         showIcons: false, // off by default so OCR/vision parsers never misread icons as ☐/■; toggleable in Studio
         fontStyle: 'serif', // 'serif' (Times — eliminates AI->Al / IoT->loT OCR bugs) | 'sans' (Helvetica)
@@ -907,20 +907,23 @@ function cvComputeATSAudit(model, state, measuredPages) {
             : '100% single-column native vector text — zero image screenshots, zero garbled characters'
     });
 
-    // 2. Contact & Clickable Link Validity (15 pts)
+    // 2. Contact & Clickable Link Validity (15 pts — also warns if full referee emails could hijack ATS autofill)
     const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(model.personal.email);
     const hasPhone = model.personal.phone.length >= 7;
     const hasLinks = model.personal.contactLinks.filter(c => c.url).length >= 4;
     const badLinkedIn = /-\w{6,}\d{2,}$/.test(model.personal.linkedin || '');
-    const contactPts = (hasEmail ? 5 : 0) + (hasPhone ? 4 : 0) + (hasLinks ? 4 : 0) + (badLinkedIn ? 1 : 2);
+    const hasRefEmails = model.meta.refMode === 'full' && model.references.some(r => r.email);
+    const contactPts = (hasEmail ? 5 : 0) + (hasPhone ? 4 : 0) + (hasLinks ? 4 : 0) + (badLinkedIn || hasRefEmails ? 1 : 2);
     checks.push({
         id: 'contact',
-        label: 'Contact Info & Clickable Links',
+        label: 'Contact Info & Autofill Safety',
         score: contactPts, max: 15,
         status: contactPts >= 14 ? 'pass' : 'warn',
-        detail: badLinkedIn
-            ? 'Valid email/phone/links; tip: remove random suffix from LinkedIn URL in LinkedIn settings'
-            : 'Email, phone, LinkedIn, GitHub, and portfolio all valid and clickable'
+        detail: hasRefEmails
+            ? 'Full referee emails included — switch References to "Upon request" before uploading to Workday/Greenhouse autofill'
+            : badLinkedIn
+                ? 'Valid email/phone/links; tip: remove random suffix from LinkedIn URL in LinkedIn settings'
+                : 'Email, phone, LinkedIn, GitHub, and portfolio clean at top of Page 1 — zero competing referee emails'
     });
 
     // 3. Standard Sections & Data Completeness (15 pts)

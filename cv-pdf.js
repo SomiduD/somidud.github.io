@@ -229,16 +229,17 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
         }
     };
 
-    const drawBullet = (text, sz = 9.8, indent = 5.5) => {
+    const drawBullet = (text, sz = 9.8, indent = 5.2) => {
         setF(sz, false, false, bodyRgb);
         const h = lh(sz);
         const lines = pdf.splitTextToSize(cvCleanAscii(text), W - indent);
         lines.forEach((l, idx) => {
             ensure(h);
             if (idx === 0) {
-                // Crisp vector dot (looks human-typeset and ATS-invisible; never garbles!)
-                pdf.setFillColor(...(isEdit ? accent : dark));
-                pdf.circle(M + 2.2, y + h * 0.52, 0.55 * sc, 'F');
+                // Real ASCII hyphen bullet in PDF text stream so Workday/Greenhouse/Lever always detect list items
+                setF(sz, true, false, isEdit ? accent : dark);
+                pdf.text('-', M + 1.4, y + h * 0.78);
+                setF(sz, false, false, bodyRgb);
             }
             pdf.text(l, M + indent, y + h * 0.78);
             y += h;
@@ -246,25 +247,57 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
         y += 0.5 * sc;
     };
 
-    // ==================== HEADER ====================
+    // Helper: draw Left bold text + Right-aligned clean date on the exact same baseline (Jake's Resume / Workday gold standard)
+    const drawTitleDateRow = (leftText, rightText, sz = 10.2, leftRgb = dark, rightRgb = muted) => {
+        const h = lh(sz);
+        const cleanLeft = cvCleanAscii(leftText);
+        const cleanRight = cvCleanAscii(rightText);
+        if (!cleanRight) {
+            setF(sz, true, false, leftRgb);
+            pdf.splitTextToSize(cleanLeft, W).forEach(l => { ensure(h); pdf.text(l, M, y + h * 0.78); y += h; });
+            return;
+        }
+        setF(9.2, false, true, rightRgb);
+        const rw = pdf.getTextWidth(cleanRight);
+        const maxLeftW = Math.max(60, W - rw - 5);
+        setF(sz, true, false, leftRgb);
+        const leftLines = pdf.splitTextToSize(cleanLeft, maxLeftW);
+        leftLines.forEach((l, idx) => {
+            ensure(h);
+            const base = y + h * 0.78;
+            setF(sz, true, false, leftRgb);
+            pdf.text(l, M, base);
+            if (idx === 0) {
+                setF(9.2, false, true, rightRgb);
+                pdf.text(cleanRight, M + W - rw, base);
+            }
+            y += h;
+        });
+    };
+
+    // ==================== HEADER (Clean 2-line ATS Contact Block) ====================
     const p = model.personal;
     const nameStr = cvCleanAscii(p.fullName || p.name);
     const subStr = cvCleanAscii([p.headline, p.availability].filter(Boolean).join('  |  '));
     const hasPhoto = opts.photo && opts.showPhoto && isEdit;
     const textW = hasPhoto ? W - 26 : W;
+    // Split into Line 1 (Location | Phone | Email) and Line 2 (LinkedIn | GitHub | Portfolio) so email NEVER wraps or collides
+    const primaryContact = ['location', 'phone', 'email'].map(t => p.contactLinks.find(c => c.type === t)).filter(Boolean);
+    const profileLinks = ['linkedin', 'github', 'portfolio'].map(t => p.contactLinks.find(c => c.type === t)).filter(Boolean);
 
     if (isLatex) {
         setF(20, true, false, dark);
         const nh = lh(20);
         pdf.text(nameStr, 105, y + nh * 0.76, { align: 'center' });
         y += nh + 0.5;
+        if (primaryContact.length) drawLinkRow(primaryContact, 9.4, true, '   |   ');
+        if (profileLinks.length) drawLinkRow(profileLinks, 9.0, true, '   |   ');
         if (subStr) {
-            setF(10.5, false, true, muted);
-            const sh = lh(10.5);
-            pdf.text(subStr, 105, y + sh * 0.78, { align: 'center' });
-            y += sh + 0.8;
+            y += 0.5 * sc;
+            setF(9.8, false, true, muted);
+            const sh = lh(9.8);
+            pdf.splitTextToSize(subStr, W).forEach(l => { pdf.text(l, 105, y + sh * 0.78, { align: 'center' }); y += sh; });
         }
-        drawLinkRow(p.contactLinks, 9.2, true, '  |  ');
         y += 1.0 * sc;
     } else {
         const startY = y;
@@ -272,19 +305,21 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
         const nh = lh(isEdit ? 21 : 19);
         const nameLines = pdf.splitTextToSize(nameStr, textW);
         nameLines.forEach(l => { pdf.text(l, M, y + nh * 0.76); y += nh; });
-        y += 0.6 * sc;
+        y += 0.4 * sc;
+        if (primaryContact.length) drawLinkRow(primaryContact, 9.3, false, '   |   ');
+        if (profileLinks.length) drawLinkRow(profileLinks, 8.9, false, '   |   ');
         if (subStr) {
-            setF(10.5, true, false, accent);
-            const sh = lh(10.5);
+            y += 0.6 * sc;
+            setF(10.0, true, false, accent);
+            const sh = lh(10.0);
             pdf.splitTextToSize(subStr, textW).forEach(l => { pdf.text(l, M, y + sh * 0.78); y += sh; });
-            y += 1.4 * sc;
+            y += 0.8 * sc;
         }
         if (hasPhoto) {
             try { pdf.addImage(opts.photo.circle, 'PNG', M + W - 22, startY, 22, 22); } catch (_) { }
             if (y < startY + 23) y = startY + 23;
         }
-        drawLinkRow(p.contactLinks, 9.0, false, '   |   ');
-        y += 1.2 * sc;
+        y += 0.8 * sc;
         if (!isEdit) {
             pdf.setDrawColor(210, 216, 226);
             pdf.setLineWidth(0.3);
@@ -299,20 +334,17 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
         drawPara(model.summary, 9.8, { gapAfter: 1.2 });
     }
 
-    // ==================== EDUCATION (Top of Page 1, inline contiguous dates — never detaches in ATS/OCR) ====================
+    // ==================== EDUCATION (ATS-standard: Degree + Date on Line 1, Pure Institution on Line 2) ====================
     if (model.education.length) {
         drawHeading('Education');
         model.education.forEach(e => {
             const sz = 10.0;
             const h = lh(sz);
             ensure(h * 2.2);
-            const degTxt = cvCleanAscii(e.degree);
-            const subLine = cvCleanAscii([e.institution, e.period].filter(Boolean).join('  |  '));
-            setF(sz, true, false, dark);
-            pdf.splitTextToSize(degTxt, W).forEach(l => { ensure(h); pdf.text(l, M, y + h * 0.78); y += h; });
+            drawTitleDateRow(e.degree, e.period, sz, dark, muted);
             setF(9.3, false, true, muted);
             const ih = lh(9.3);
-            pdf.splitTextToSize(subLine, W).forEach(l => { ensure(ih); pdf.text(l, M, y + ih * 0.78); y += ih; });
+            pdf.splitTextToSize(cvCleanAscii(e.institution), W).forEach(l => { ensure(ih); pdf.text(l, M, y + ih * 0.78); y += ih; });
             y += 1.4 * sc;
         });
     }
@@ -347,12 +379,34 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
         });
     }
 
-    // ==================== PROJECTS (Above Work Experience — never splits a project across pages!) ====================
+    // ==================== WORK EXPERIENCE (Before Projects — standard Workday/Greenhouse hierarchy!) ====================
+    if (model.experience.length) {
+        drawHeading('Work Experience');
+        model.experience.forEach(e => {
+            const sz = 10.2, h = lh(sz), oh = lh(9.4), bh = lh(9.7);
+            setF(sz, true, false, dark);
+            let blockH = h + oh + 0.6 * sc;
+            setF(9.7, false, false, bodyRgb);
+            e.bullets.forEach(b => { blockH += pdf.splitTextToSize(cvCleanAscii(b), W - 5.2).length * bh + 0.5 * sc; });
+            if (blockH < BOT - TOP) ensure(blockH);
+
+            // Line 1: Pure Job Title (left) + Pure Date Range (right)
+            drawTitleDateRow(e.role, e.period, sz, dark, muted);
+            // Line 2: Pure Company Name (no pipe, no date clutter)
+            setF(9.4, false, true, isEdit ? accent : muted);
+            pdf.splitTextToSize(cvCleanAscii(e.organization), W).forEach(l => { ensure(oh); pdf.text(l, M, y + oh * 0.78); y += oh; });
+            y += 0.5 * sc;
+            e.bullets.forEach(b => drawBullet(b, 9.7));
+            y += 1.5 * sc;
+        });
+    }
+
+    // ==================== PROJECTS (Never splits a project across pages!) ====================
     if (model.projects.length) {
         drawHeading('Projects');
         const measureProjH = pr => {
             const sz = 10.2, h = lh(sz), th = lh(9.2), bh = lh(9.6), lkh = lh(8.8);
-            const fullTitle = pr.period ? `${cvCleanAscii(pr.name)} | ${cvCleanAscii(pr.period)}` : cvCleanAscii(pr.name);
+            const fullTitle = cvCleanAscii(pr.name);
             setF(sz, true, false, dark);
             let total = pdf.splitTextToSize(fullTitle, W).length * h;
             const techTxt = cvCleanAscii(pr.technologies.join(', '));
@@ -361,21 +415,15 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
                 total += pdf.splitTextToSize('Tech Stack: ' + techTxt, W).length * th + 0.4 * sc;
             }
             setF(9.6, false, false, bodyRgb);
-            pr.bullets.forEach(b => { total += pdf.splitTextToSize(cvCleanAscii(b), W - 5.5).length * bh + 0.5 * sc; });
+            pr.bullets.forEach(b => { total += pdf.splitTextToSize(cvCleanAscii(b), W - 5.2).length * bh + 0.5 * sc; });
             if (pr.links.length) total += lkh;
             return total + 1.8 * sc;
         };
         model.projects.forEach(pr => {
             const blockH = measureProjH(pr);
             if (blockH < BOT - TOP) ensure(blockH);
-            const sz = 10.2;
-            const h = lh(sz);
-            const nameTxt = cvCleanAscii(pr.name);
-            const perTxt = cvCleanAscii(pr.period);
+            drawTitleDateRow(pr.name, pr.period, 10.2, dark, muted);
             const techTxt = cvCleanAscii(pr.technologies.join(', '));
-            setF(sz, true, false, dark);
-            const fullTitle = perTxt ? `${nameTxt}  |  ${perTxt}` : nameTxt;
-            pdf.splitTextToSize(fullTitle, W).forEach(l => { ensure(h); pdf.text(l, M, y + h * 0.78); y += h; });
             if (techTxt) {
                 setF(9.2, false, true, isEdit ? accent : muted);
                 const th = lh(9.2);
@@ -399,30 +447,6 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
         });
     }
 
-    // ==================== WORK EXPERIENCE (Never splits a job entry across pages!) ====================
-    if (model.experience.length) {
-        drawHeading('Work Experience');
-        model.experience.forEach(e => {
-            const sz = 10.2, h = lh(sz), oh = lh(9.3), bh = lh(9.7);
-            setF(sz, true, false, dark);
-            let blockH = pdf.splitTextToSize(cvCleanAscii(e.role), W).length * h;
-            const orgDate = cvCleanAscii([e.organization, e.period].filter(Boolean).join('  |  '));
-            setF(9.3, false, true, isEdit ? accent : muted);
-            blockH += pdf.splitTextToSize(orgDate, W).length * oh + 0.5 * sc;
-            setF(9.7, false, false, bodyRgb);
-            e.bullets.forEach(b => { blockH += pdf.splitTextToSize(cvCleanAscii(b), W - 5.5).length * bh + 0.5 * sc; });
-            if (blockH < BOT - TOP) ensure(blockH);
-
-            setF(sz, true, false, dark);
-            pdf.splitTextToSize(cvCleanAscii(e.role), W).forEach(l => { ensure(h); pdf.text(l, M, y + h * 0.78); y += h; });
-            setF(9.3, false, true, isEdit ? accent : muted);
-            pdf.splitTextToSize(orgDate, W).forEach(l => { ensure(oh); pdf.text(l, M, y + oh * 0.78); y += oh; });
-            y += 0.5 * sc;
-            e.bullets.forEach(b => drawBullet(b, 9.7));
-            y += 1.4 * sc;
-        });
-    }
-
     // ==================== LEADERSHIP & ACTIVITIES ====================
     if (model.activities.length) {
         drawHeading('Leadership and Activities');
@@ -430,13 +454,11 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
             const sz = 10.0;
             const h = lh(sz);
             ensure(h * 2.6);
-            setF(sz, true, false, dark);
-            pdf.splitTextToSize(cvCleanAscii(a.role), W).forEach(l => { ensure(h); pdf.text(l, M, y + h * 0.78); y += h; });
-            const orgPer = cvCleanAscii([a.organization, a.period].filter(Boolean).join('  |  '));
-            if (orgPer) {
+            drawTitleDateRow(a.role, a.period, sz, dark, muted);
+            if (a.organization) {
                 setF(9.2, false, true, muted);
                 const oh = lh(9.2);
-                pdf.splitTextToSize(orgPer, W).forEach(l => { ensure(oh); pdf.text(l, M, y + oh * 0.78); y += oh; });
+                pdf.splitTextToSize(cvCleanAscii(a.organization), W).forEach(l => { ensure(oh); pdf.text(l, M, y + oh * 0.78); y += oh; });
             }
             a.bullets.forEach(b => drawBullet(b, 9.6));
             y += 1.2 * sc;
@@ -453,52 +475,21 @@ function renderSingleColPDF(jsPDFCtor, model, opts) {
         drawPara(model.languages.map(l => `${l.name}${l.level ? ' (' + l.level + ')' : ''}`).join('   |   '), 9.6, { gapAfter: 1.0 });
     }
 
-    // ==================== REFERENCES ====================
+    // ==================== REFERENCES (Single-column sequential — never interleaves columns or hijacks candidate Email:) ====================
     if (model.meta.refMode === 'request') {
         drawHeading('References');
         drawPara('References available upon request.', 9.6, { i: true, rgb: muted, gapAfter: 0.5 });
     } else if (model.meta.refMode === 'full' && model.references.length) {
         drawHeading('References');
-        // Render 2 referees side-by-side cleanly if 2 exist
-        const refs = model.references;
-        if (refs.length === 2) {
-            const colW = (W - 8) / 2;
-            const startY = y;
-            const drawRefCol = (r, x0) => {
-                let cy = startY;
-                const rh = lh(9.0);
-                setF(9.8, true, false, dark);
-                pdf.text(cvCleanAscii(r.name), x0, cy + rh * 0.78); cy += lh(9.8);
-                [r.position, r.department, r.organization, r.phone].filter(Boolean).forEach(line => {
-                    setF(8.8, false, false, bodyRgb);
-                    pdf.splitTextToSize(cvCleanAscii(line), colW).forEach(l => { pdf.text(l, x0, cy + rh * 0.78); cy += rh; });
-                });
-                if (r.email) {
-                    setF(8.8, false, false, linkRgb);
-                    drawLink('Email: ' + r.email, x0, cy + rh * 0.78, 'mailto:' + r.email, 8.8);
-                    cy += rh;
-                }
-                if (r.web) {
-                    setF(8.8, false, false, linkRgb);
-                    drawLink('Web: ' + r.web, x0, cy + rh * 0.78, cvNormUrl(r.web), 8.8);
-                    cy += rh;
-                }
-                return cy;
-            };
-            ensure(36 * sc);
-            const yL = drawRefCol(refs[0], M);
-            const yR = drawRefCol(refs[1], M + colW + 8);
-            y = Math.max(yL, yR) + 1;
-        } else {
-            refs.forEach(r => {
-                ensure(28 * sc);
-                drawPara(r.name, 9.8, { b: true, rgb: dark, gapAfter: 0.3 });
-                [r.position, r.department, r.organization, r.phone].filter(Boolean).forEach(line => drawPara(line, 9.0, { gapAfter: 0.2 }));
-                if (r.email) drawLinkRow([{ label: 'Email: ' + r.email, url: 'mailto:' + r.email }], 9.0);
-                if (r.web) drawLinkRow([{ label: 'Web: ' + r.web, url: cvNormUrl(r.web) }], 9.0);
-                y += 1.5 * sc;
-            });
-        }
+        model.references.forEach(r => {
+            ensure(26 * sc);
+            drawPara(r.name, 9.8, { b: true, rgb: dark, gapAfter: 0.25 });
+            const titleOrg = [r.position, r.department, r.organization].filter(Boolean).join(', ');
+            if (titleOrg) drawPara(titleOrg, 9.0, { gapAfter: 0.25 });
+            const contactBits = [r.phone, r.email].filter(Boolean).join('  |  ');
+            if (contactBits) drawPara(contactBits, 8.8, { rgb: muted, gapAfter: 0.25 });
+            y += 1.3 * sc;
+        });
     }
 
     return { pdf, pages: pageNum, finalY: y, links: linksDrawn };
@@ -589,12 +580,13 @@ function renderNordicSplitPDF(jsPDFCtor, model, opts) {
         c.bullet = (txt, sz = 9.3) => {
             setF(sz, false, false, bodyRgb);
             const h = lh(sz);
-            const ind = 4.5;
+            const ind = 4.2;
             pdf.splitTextToSize(cvCleanAscii(txt), w - ind).forEach((l, idx) => {
                 c.ensure(h);
                 if (idx === 0) {
-                    pdf.setFillColor(...accent);
-                    pdf.circle(x0 + 1.6, c.y + h * 0.52, 0.5 * sc, 'F');
+                    setF(sz, true, false, accent);
+                    pdf.text('-', x0 + 0.8, c.y + h * 0.78);
+                    setF(sz, false, false, bodyRgb);
                 }
                 pdf.text(l, x0 + ind, c.y + h * 0.78);
                 c.y += h;
@@ -634,6 +626,18 @@ function renderNordicSplitPDF(jsPDFCtor, model, opts) {
 
     if (model.summary) { L.heading('Professional Summary'); L.para(model.summary, 9.4, { gap: 1.0 }); }
 
+    if (model.experience.length) {
+        L.heading('Work Experience');
+        model.experience.forEach(e => {
+            L.ensure(15 * sc);
+            L.para(e.role, 9.9, { b: true, rgb: dark, gap: 0.15 });
+            if (e.organization) L.para(e.organization, 8.9, { i: true, rgb: accent, gap: 0.15 });
+            if (e.period) L.para(e.period, 8.5, { rgb: muted, gap: 0.6 });
+            e.bullets.forEach(b => L.bullet(b, 9.2));
+            L.y += 1.4 * sc;
+        });
+    }
+
     if (model.projects.length) {
         L.heading('Projects');
         model.projects.forEach(pr => {
@@ -645,17 +649,6 @@ function renderNordicSplitPDF(jsPDFCtor, model, opts) {
             pr.bullets.forEach(b => L.bullet(b, 9.2));
             pr.links.forEach(l => L.linkLine(cvShortLinkLabel(l), l.url, 8.4, l.label === 'GitHub' ? 'github' : (l.label === 'Video Demo' ? 'video' : 'link')));
             L.y += 1.6 * sc;
-        });
-    }
-
-    if (model.experience.length) {
-        L.heading('Work Experience');
-        model.experience.forEach(e => {
-            L.ensure(15 * sc);
-            L.para(e.role, 9.9, { b: true, rgb: dark, gap: 0.2 });
-            L.para(`${e.organization}${e.period ? '  |  ' + e.period : ''}`, 8.9, { i: true, rgb: accent, gap: 0.7 });
-            e.bullets.forEach(b => L.bullet(b, 9.2));
-            L.y += 1.4 * sc;
         });
     }
 

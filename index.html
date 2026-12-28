@@ -1,779 +1,1138 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Somidu Dilankara – Full-Stack Software Engineer (Java 21 / Spring Boot, React / Next.js, Python / FastAPI, PostgreSQL, Docker) & Applied AI Developer. Computer Science undergraduate at University of Plymouth (NSBM), Sri Lanka.">
-    <meta name="keywords" content="Somidu Dilankara, portfolio, software engineer, Java, Spring Boot, PostgreSQL, React, Next.js, TypeScript, Python, FastAPI, PyTorch, Docker, CI/CD, Flutter, computer science, Sri Lanka">
+    <meta name="description"
+        content="Somidu Dilankara – Full-Stack Software Engineer (Java 21 / Spring Boot, React / Next.js, Python / FastAPI, PostgreSQL, Docker) & Applied AI Developer. Computer Science undergraduate at University of Plymouth (NSBM), Sri Lanka.">
+    <meta name="keywords"
+        content="Somidu Dilankara, portfolio, software engineer, Java, Spring Boot, PostgreSQL, React, Next.js, TypeScript, Python, FastAPI, PyTorch, Docker, CI/CD, Flutter, computer science, Sri Lanka">
     <meta property="og:title" content="Somidu Dilankara | Full-Stack & Applied AI Software Engineer">
-    <meta property="og:description" content="BSc (Hons) Computer Science undergraduate building concurrency-safe Java/Spring Boot backends, Next.js/FastAPI platforms, custom DSA libraries, and applied AI systems.">
+    <meta property="og:description"
+        content="BSc (Hons) Computer Science undergraduate building concurrency-safe Java/Spring Boot backends, Next.js/FastAPI platforms, custom DSA libraries, and applied AI systems.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://somidud.github.io/">
     <title>Somidu Dilankara | Software Engineer Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Sacramento&display=swap"
+        rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <link rel="stylesheet" href="style.css?v=20261228j">
 </head>
+
 <body class="loading" data-audio-state="paused">
 
-<!-- STARTUP OVERLAY (Apple Hello Style) -->
-<div id="startup-overlay" aria-label="Welcome animation">
-    <div class="apple-hello-aurora" aria-hidden="true"></div>
-    <div class="apple-hello-stage">
-        <div id="startup-text" class="apple-hello-script">hello</div>
-    </div>
-</div>
-
-<!-- BACKGROUND AUDIO -->
-<audio id="welcome-audio" loop>
-    <source src="welcome.mp3" type="audio/mpeg">
-</audio>
-
-<!-- SCROLL PROGRESS HAIRLINE -->
-<div id="scroll-progress" aria-hidden="true"></div>
-
-<!-- NAVIGATION (Unified Apple Liquid Glass Floating Bar) -->
-<nav id="nav" role="navigation" aria-label="Main navigation">
-    <div class="nav-inner">
-        <a href="#hero" class="nav-logo" id="nav-logo">
-            <div class="nav-logo-dot" id="nav-logo-dot"></div>
-            <span>Somidu Dilankara</span>
-        </a>
-        <ul class="nav-links" id="nav-links" role="list">
-            <span class="nav-glass-pill" id="nav-glass-pill" aria-hidden="true"></span>
-            <li><a href="#hero" class="nav-link active">Home</a></li>
-            <li><a href="#about" class="nav-link">About</a></li>
-            <li><a href="#experience" class="nav-link">Experience</a></li>
-            <li><a href="#skills" class="nav-link">Skills</a></li>
-            <li><a href="#deployments" class="nav-link">Projects</a></li>
-            <li><a href="#games" class="nav-link">Games</a></li>
-            <li><a href="#contact" class="nav-link">Contact</a></li>
-            <li><a href="tools.html" class="nav-tools-link">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L4 17a2 2 0 1 0 2.8 2.8l4.8-4.8a4.5 4.5 0 0 0 5.9-5.9l-2.5 2.5-2.8-2.8 2.5-2.5z"/></svg>
-                Tools
-            </a></li>
-        </ul>
-        <div class="nav-controls">
-            <button class="nav-btn music-toggle-btn" id="music-btn" aria-label="Toggle Background Music" title="Ambient Audio">
-                <svg class="icon-music-paused" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><path d="M9 18V5l12-2v13" fill="currentColor" fill-opacity="0.14"/><circle cx="6" cy="18" r="3" fill="currentColor" fill-opacity="0.25"/><circle cx="18" cy="16" r="3" fill="currentColor" fill-opacity="0.25"/></svg>
-                <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            </button>
-            <button class="nav-btn theme-morph-btn" id="theme-btn" aria-label="Toggle Light/Dark Mode" title="Appearance">
-                <span class="theme-morph-wrap" aria-hidden="true">
-                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" width="18" height="18"><circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity="0.22"/><path d="M12 2.2v2.1M12 19.7v2.1M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M2.2 12h2.1M19.7 12h2.1M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg>
-                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M20.6 13.4A8.6 8.6 0 1 1 10.6 3.4a6.8 6.8 0 0 0 10 10z" fill="currentColor" fill-opacity="0.22"/></svg>
-                </span>
-            </button>
-            <div id="admin-badge" role="status" title="Admin mode active">
-                <span class="admin-badge-dot"></span>ADMIN
-            </div>
-            <button id="admin-logout-btn" onclick="adminLogout()" title="Logout">Logout</button>
-            <button class="hamburger" id="hamburger-btn" aria-label="Open mobile menu">
-                <span></span><span></span><span></span>
-            </button>
+    <!-- STARTUP OVERLAY (Apple Hello Style) -->
+    <div id="startup-overlay" aria-label="Welcome animation">
+        <div class="apple-hello-aurora" aria-hidden="true"></div>
+        <div class="apple-hello-stage">
+            <div id="startup-text" class="apple-hello-script">hello</div>
         </div>
     </div>
-</nav>
 
-<!-- MOBILE NAV -->
-<div id="mobile-nav" role="navigation" aria-label="Mobile navigation">
-    <a href="#hero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5h2V21h4.5a1 1 0 0 0 1-1V9.5"/></svg> Home</a>
-    <a href="#about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg> About</a>
-    <a href="#experience"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2"/></svg> Experience</a>
-    <a href="#skills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg> Skills</a>
-    <a href="#deployments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg> Projects</a>
-    <a href="#games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="10.8" r="0.8" fill="currentColor"/><circle cx="17.5" cy="13.2" r="0.8" fill="currentColor"/></svg> Games</a>
-    <a href="#contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg> Contact</a>
-    <a href="tools.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><path d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L4 17a2 2 0 1 0 2.8 2.8l4.8-4.8a4.5 4.5 0 0 0 5.9-5.9l-2.5 2.5-2.8-2.8 2.5-2.5z"/></svg> Tools</a>
-</div>
+    <!-- BACKGROUND AUDIO -->
+    <audio id="welcome-audio" loop>
+        <source src="welcome.mp3" type="audio/mpeg">
+    </audio>
 
-<!-- MAIN -->
-<main>
+    <!-- SCROLL PROGRESS HAIRLINE -->
+    <div id="scroll-progress" aria-hidden="true"></div>
 
-<!-- HERO SECTION -->
-<section id="hero">
-    <div class="hero-aurora" aria-hidden="true">
-        <span class="aurora-orb orb-1"></span>
-        <span class="aurora-orb orb-2"></span>
-        <span class="aurora-orb orb-3"></span>
-    </div>
-    <canvas id="hero-canvas"></canvas>
-    <div class="hero-inner">
-        <div class="hero-content">
-            <div class="hero-badge">
-                <div class="hero-badge-dot"></div>
-                <span>Available for Internships &amp; Roles</span>
-            </div>
-            <h1 class="hero-name">Somidu Dilankara</h1>
-            <div class="hero-typewriter">
-                <span id="typewriter-text"></span><span class="typewriter-cursor"></span>
-            </div>
-            <p class="hero-bio">
-                Full-Stack Software Engineer building production-grade <strong>Java 21 / Spring Boot</strong> backends, <strong>React / Next.js</strong> &amp; <strong>Python / FastAPI</strong> web platforms, applied AI systems, and custom data structures — engineered with PostgreSQL concurrency safety, automated testing (JUnit 5, Testcontainers, pytest), Docker, and CI/CD. Based in Yakkala, Sri Lanka.
-            </p>
-            <div class="hero-highlights" aria-label="Key qualifications">
-                <span class="hero-highlight-pill">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
-                    BSc (Hons) CS · Plymouth
-                </span>
-                <span class="hero-highlight-pill">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r="0.8" fill="currentColor"/><circle cx="7" cy="16.5" r="0.8" fill="currentColor"/></svg>
-                    Java 21 · Spring Boot · PostgreSQL
-                </span>
-                <span class="hero-highlight-pill">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-                    Next.js · FastAPI · Docker CI/CD
-                </span>
-            </div>
-            <div class="hero-actions">
-                <a href="https://www.linkedin.com/in/somidu-dilankara" target="_blank" class="btn btn-primary hero-social-btn">
-                    <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
-                    LinkedIn
-                </a>
-                <a href="https://github.com/somidud" target="_blank" class="btn btn-ghost hero-social-btn">
-                    <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-                    GitHub
-                </a>
-                <button class="btn btn-outline hero-social-btn" onclick="openCvModal()">
-                    <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-                    Build &amp; Download CV
+    <!-- NAVIGATION (Unified Apple Liquid Glass Floating Bar) -->
+    <nav id="nav" role="navigation" aria-label="Main navigation">
+        <div class="nav-inner">
+            <a href="#hero" class="nav-logo" id="nav-logo">
+                <div class="nav-logo-dot" id="nav-logo-dot"></div>
+                <span>Somidu Dilankara</span>
+            </a>
+            <ul class="nav-links" id="nav-links" role="list">
+                <span class="nav-glass-pill" id="nav-glass-pill" aria-hidden="true"></span>
+                <li><a href="#hero" class="nav-link active">Home</a></li>
+                <li><a href="#about" class="nav-link">About</a></li>
+                <li><a href="#experience" class="nav-link">Experience</a></li>
+                <li><a href="#skills" class="nav-link">Skills</a></li>
+                <li><a href="#deployments" class="nav-link">Projects</a></li>
+                <li><a href="#games" class="nav-link">Games</a></li>
+                <li><a href="#contact" class="nav-link">Contact</a></li>
+                <li><a href="tools.html" class="nav-tools-link">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" width="13" height="13">
+                            <path
+                                d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L4 17a2 2 0 1 0 2.8 2.8l4.8-4.8a4.5 4.5 0 0 0 5.9-5.9l-2.5 2.5-2.8-2.8 2.5-2.5z" />
+                        </svg>
+                        Tools
+                    </a></li>
+            </ul>
+            <div class="nav-controls">
+                <button class="nav-btn music-toggle-btn" id="music-btn" aria-label="Toggle Background Music"
+                    title="Ambient Audio">
+                    <svg class="icon-music-paused" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="17" height="17">
+                        <path d="M9 18V5l12-2v13" fill="currentColor" fill-opacity="0.14" />
+                        <circle cx="6" cy="18" r="3" fill="currentColor" fill-opacity="0.25" />
+                        <circle cx="18" cy="16" r="3" fill="currentColor" fill-opacity="0.25" />
+                    </svg>
+                    <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
                 </button>
-                <a href="https://facebook.com/share/1LGZ6LKfCR/" target="_blank" class="btn btn-ghost hero-social-btn">
-                    <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-                    Facebook
-                </a>
-            </div>
-        </div>
-        <div class="hero-photo">
-            <div class="hero-photo-ring">
-                <div class="hero-photo-inner">
-                    <div id="hero-slides"><img class="hero-slide active" src="SomiduD.jpeg" alt="Somidu Dilankara" onerror="this.style.display='none'"></div>
+                <button class="nav-btn theme-morph-btn" id="theme-btn" aria-label="Toggle Light/Dark Mode"
+                    title="Appearance">
+                    <span class="theme-morph-wrap" aria-hidden="true">
+                        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
+                            stroke-linecap="round" width="18" height="18">
+                            <circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity="0.22" />
+                            <path
+                                d="M12 2.2v2.1M12 19.7v2.1M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M2.2 12h2.1M19.7 12h2.1M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5" />
+                        </svg>
+                        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
+                            stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+                            <path d="M20.6 13.4A8.6 8.6 0 1 1 10.6 3.4a6.8 6.8 0 0 0 10 10z" fill="currentColor"
+                                fill-opacity="0.22" />
+                        </svg>
+                    </span>
+                </button>
+                <div id="admin-badge" role="status" title="Admin mode active">
+                    <span class="admin-badge-dot"></span>ADMIN
                 </div>
+                <button id="admin-logout-btn" onclick="adminLogout()" title="Logout">Logout</button>
+                <button class="hamburger" id="hamburger-btn" aria-label="Open mobile menu">
+                    <span></span><span></span><span></span>
+                </button>
             </div>
-            <div class="hero-dots" id="hero-dots" aria-hidden="true"></div>
-            <div class="hero-photo-glow"></div>
         </div>
-    </div>
-    <div class="hero-scroll" aria-hidden="true">
-        <span>scroll</span>
-        <div class="hero-scroll-arrow"></div>
-    </div>
-</section>
+    </nav>
 
-<!-- ABOUT SECTION -->
-<section id="about" class="section">
-    <div class="container">
-        <div class="section-header reveal">
-            <p class="section-label">Biography</p>
-            <h2 class="section-title">The Engineering Mindset</h2>
-        </div>
-        <div class="about-grid">
-            <div class="about-card reveal reveal-delay-1">
-                <div class="about-stats">
-                    <div class="stat-item">
-                        <div class="stat-num" id="stat-projects">7+</div>
-                        <div class="stat-label">Deployments</div>
+    <!-- MOBILE NAV -->
+    <div id="mobile-nav" role="navigation" aria-label="Mobile navigation">
+        <a href="#hero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18"
+                height="18">
+                <path d="M3 10.5 12 3l9 7.5" />
+                <path d="M5.5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5h2V21h4.5a1 1 0 0 0 1-1V9.5" />
+            </svg> Home</a>
+        <a href="#about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18"
+                height="18">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
+            </svg> About</a>
+        <a href="#experience"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18"
+                height="18">
+                <rect x="3" y="7" width="18" height="13" rx="2.5" />
+                <path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2" />
+            </svg> Experience</a>
+        <a href="#skills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18"
+                height="18">
+                <rect x="6" y="6" width="12" height="12" rx="2.5" />
+                <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+            </svg> Skills</a>
+        <a href="#deployments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18"
+                height="18">
+                <rect x="3" y="3" width="7.5" height="7.5" rx="2" />
+                <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" />
+                <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" />
+                <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" />
+            </svg> Projects</a>
+        <a href="#games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18"
+                height="18">
+                <rect x="2.5" y="6.5" width="19" height="11" rx="5.5" />
+                <path d="M8 10v4M6 12h4" />
+                <circle cx="15.5" cy="10.8" r="0.8" fill="currentColor" />
+                <circle cx="17.5" cy="13.2" r="0.8" fill="currentColor" />
+            </svg> Games</a>
+        <a href="#contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18"
+                height="18">
+                <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                <path d="m3.5 7 8.5 6 8.5-6" />
+            </svg> Contact</a>
+        <a href="tools.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18"
+                height="18">
+                <path
+                    d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L4 17a2 2 0 1 0 2.8 2.8l4.8-4.8a4.5 4.5 0 0 0 5.9-5.9l-2.5 2.5-2.8-2.8 2.5-2.5z" />
+            </svg> Tools</a>
+    </div>
+
+    <!-- MAIN -->
+    <main>
+
+        <!-- HERO SECTION -->
+        <section id="hero">
+            <div class="hero-aurora" aria-hidden="true">
+                <span class="aurora-orb orb-1"></span>
+                <span class="aurora-orb orb-2"></span>
+                <span class="aurora-orb orb-3"></span>
+            </div>
+            <canvas id="hero-canvas"></canvas>
+            <div class="hero-inner">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <div class="hero-badge-dot"></div>
+                        <span>Available for Internships &amp; Roles</span>
                     </div>
-                    <div class="stat-item">
-                        <div class="stat-num" id="stat-skills">38+</div>
-                        <div class="stat-label">Competencies</div>
+                    <h1 class="hero-name">Somidu Dilankara</h1>
+                    <div class="hero-typewriter">
+                        <span id="typewriter-text"></span><span class="typewriter-cursor"></span>
                     </div>
-                    <div class="stat-item">
-                        <div class="stat-num">3+</div>
-                        <div class="stat-label">Years Coding</div>
+                    <p class="hero-bio">
+                        Full-Stack Software Engineer building production-grade <strong>Java 21 / Spring Boot</strong>
+                        backends, <strong>React / Next.js</strong> &amp; <strong>Python / FastAPI</strong> web
+                        platforms, applied AI systems, and custom data structures — engineered with PostgreSQL
+                        concurrency safety, automated testing (JUnit 5, Testcontainers, pytest), Docker, and CI/CD.
+                        Based in Yakkala, Sri Lanka.
+                    </p>
+                    <div class="hero-highlights" aria-label="Key qualifications">
+                        <span class="hero-highlight-pill">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                                stroke-linecap="round" stroke-linejoin="round" width="14" height="14">
+                                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                                <path d="M6 12v5c3 2 9 2 12 0v-5" />
+                            </svg>
+                            BSc (Hons) CS · Plymouth
+                        </span>
+                        <span class="hero-highlight-pill">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                                stroke-linecap="round" stroke-linejoin="round" width="14" height="14">
+                                <rect x="3" y="4" width="18" height="7" rx="2" />
+                                <rect x="3" y="13" width="18" height="7" rx="2" />
+                                <circle cx="7" cy="7.5" r="0.8" fill="currentColor" />
+                                <circle cx="7" cy="16.5" r="0.8" fill="currentColor" />
+                            </svg>
+                            Java 21 · Spring Boot · PostgreSQL
+                        </span>
+                        <span class="hero-highlight-pill">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                                stroke-linecap="round" stroke-linejoin="round" width="14" height="14">
+                                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                                <polyline points="2 17 12 22 22 17" />
+                                <polyline points="2 12 12 17 22 12" />
+                            </svg>
+                            Next.js · FastAPI · Docker CI/CD
+                        </span>
+                    </div>
+                    <div class="hero-actions">
+                        <a href="https://www.linkedin.com/in/somidu-dilankara" target="_blank"
+                            class="btn btn-primary hero-social-btn">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                <path
+                                    d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z" />
+                                <circle cx="4" cy="4" r="2" />
+                            </svg>
+                            LinkedIn
+                        </a>
+                        <a href="https://github.com/somidud" target="_blank" class="btn btn-ghost hero-social-btn">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                <path
+                                    d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+                            </svg>
+                            GitHub
+                        </a>
+                        <button class="btn btn-outline hero-social-btn" onclick="openCvModal()">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+                            </svg>
+                            Build &amp; Download CV
+                        </button>
+                        <a href="https://facebook.com/share/1LGZ6LKfCR/" target="_blank"
+                            class="btn btn-ghost hero-social-btn">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                            </svg>
+                            Facebook
+                        </a>
                     </div>
                 </div>
-                <p class="about-bio-text" id="about-bio">
-                    Adaptable and detail-oriented Computer Science undergraduate with hands-on experience in full-stack web development, mobile application engineering, and IoT hardware integration.
-                </p>
-                <div class="about-contact-row">
-                    <div class="about-contact-item"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><span id="about-location">Yakkala, Sri Lanka</span></div>
-                    <div class="about-contact-item"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><span>NSBM Green University</span></div>
-                    <div class="about-contact-item"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2"/></svg></span><span>Open for Roles &amp; Freelance</span></div>
-                    <div class="about-contact-item"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><a id="about-phone-link" href="tel:+94715480383" style="color:inherit">+94 71 548 0383</a></div>
-                    <div class="about-contact-item"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span><a href="mailto:somidu.d.ranasinghe@gmail.com" style="color:inherit">somidu.d.ranasinghe@gmail.com</a></div>
+                <div class="hero-photo">
+                    <div class="hero-photo-ring">
+                        <div class="hero-photo-inner">
+                            <div id="hero-slides"><img class="hero-slide active" src="SomiduD.jpeg"
+                                    alt="Somidu Dilankara" onerror="this.style.display='none'"></div>
+                        </div>
+                    </div>
+                    <div class="hero-dots" id="hero-dots" aria-hidden="true"></div>
+                    <div class="hero-photo-glow"></div>
                 </div>
-                <div style="display:flex;flex-direction:column;gap:0.6rem;margin-top:0.5rem">
-                    <a href="assets/resume.pdf" download class="btn btn-ghost" style="justify-content:center;">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        Download Static CV
-                    </a>
-                    <button class="btn btn-primary" onclick="openCvModal()" style="justify-content:center;">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M12 3l1.9 5.7L19.6 10.6l-5.7 1.9L12 18.2l-1.9-5.7-5.7-1.9 5.7-1.9z"/></svg>
-                        Open CV Studio
+            </div>
+            <div class="hero-scroll" aria-hidden="true">
+                <span>scroll</span>
+                <div class="hero-scroll-arrow"></div>
+            </div>
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section id="about" class="section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <p class="section-label">Biography</p>
+                    <h2 class="section-title">The Engineering Mindset</h2>
+                </div>
+                <div class="about-grid">
+                    <div class="about-card reveal reveal-delay-1">
+                        <div class="about-stats">
+                            <div class="stat-item">
+                                <div class="stat-num" id="stat-projects">7+</div>
+                                <div class="stat-label">Deployments</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-num" id="stat-skills">38+</div>
+                                <div class="stat-label">Competencies</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-num">3+</div>
+                                <div class="stat-label">Years Coding</div>
+                            </div>
+                        </div>
+                        <p class="about-bio-text" id="about-bio">
+                            Adaptable and detail-oriented Computer Science undergraduate with hands-on experience in
+                            full-stack web development, mobile application engineering, and IoT hardware integration.
+                        </p>
+                        <div class="about-contact-row">
+                            <div class="about-contact-item"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                                        <circle cx="12" cy="10" r="3" />
+                                    </svg></span><span id="about-location">Yakkala, Sri Lanka</span></div>
+                            <div class="about-contact-item"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                                        <path d="M6 12v5c3 2 9 2 12 0v-5" />
+                                    </svg></span><span>NSBM Green University</span></div>
+                            <div class="about-contact-item"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <rect x="3" y="7" width="18" height="13" rx="2" />
+                                        <path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2" />
+                                    </svg></span><span>Open for Roles &amp; Freelance</span></div>
+                            <div class="about-contact-item"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path
+                                            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                                    </svg></span><a id="about-phone-link" href="tel:+94715480383"
+                                    style="color:inherit">+94 71 548 0383</a></div>
+                            <div class="about-contact-item"><span class="sf-icon"><svg viewBox="0 0 24 24" fill="none"
+                                        stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                                        <path d="m3.5 7 8.5 6 8.5-6" />
+                                    </svg></span><a href="mailto:somidu.d.ranasinghe@gmail.com"
+                                    style="color:inherit">somidu.d.ranasinghe@gmail.com</a></div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:0.6rem;margin-top:0.5rem">
+                            <a href="assets/resume.pdf" download class="btn btn-ghost" style="justify-content:center;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                    stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="7 10 12 15 17 10" />
+                                    <line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
+                                Download Static CV
+                            </a>
+                            <button class="btn btn-primary" onclick="openCvModal()" style="justify-content:center;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                    stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                                    <path d="M12 3l1.9 5.7L19.6 10.6l-5.7 1.9L12 18.2l-1.9-5.7-5.7-1.9 5.7-1.9z" />
+                                </svg>
+                                Open CV Studio
+                            </button>
+                        </div>
+                    </div>
+                    <!-- TIMELINE -->
+                    <div class="reveal reveal-delay-2">
+                        <h3
+                            style="font-size:1rem;font-weight:700;margin-bottom:1.25rem;color:var(--text-secondary);font-family:var(--font-mono);">
+                            // Academic Timeline</h3>
+                        <div class="edu-wrapper" id="edu-wrapper">
+                            <!-- Dynamically populated from master_cv_data.json -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXPERIENCE SECTION -->
+        <section id="experience" class="section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <p class="section-label">Career</p>
+                    <h2 class="section-title">Work Experience</h2>
+                    <p class="section-subtitle">Roles where I've applied my design, IT and data skills</p>
+                </div>
+                <div class="exp-wrapper" id="exp-wrapper"></div>
+            </div>
+        </section>
+
+        <!-- SKILLS SECTION -->
+        <section id="skills" class="section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <p class="section-label">Tech Stack</p>
+                    <h2 class="section-title">Tools &amp; Technologies</h2>
+                    <p class="section-subtitle">Technologies I work with day-to-day</p>
+                </div>
+                <div class="stack-categories" id="skills-container">
+                    <!-- Dynamically rendered -->
+                </div>
+            </div>
+        </section>
+
+        <!-- DEPLOYMENTS SECTION -->
+        <section id="deployments" class="section">
+            <div class="container">
+                <div class="projects-header">
+                    <div class="section-header reveal" style="margin-bottom:0">
+                        <p class="section-label">Deployments</p>
+                        <h2 class="section-title">Selected Projects</h2>
+                        <p class="section-subtitle" id="pinned-subtitle">6 pinned from my project library</p>
+                    </div>
+                    <div id="admin-deploy-toolbar">
+                        <button class="btn btn-outline btn-sm" onclick="openCvEditor()">📝 Edit CV Data</button>
+                        <button class="btn btn-outline btn-sm" onclick="openPhotoManager()">🖼️ Profile Photos</button>
+                        <button class="btn btn-primary btn-sm" id="publish-btn" onclick="openPublish()">☁️ Publish to
+                            All Devices</button>
+                        <button class="btn btn-outline btn-sm" onclick="openDeploymentsModal()">⚙️ Manage Pins</button>
+                        <button class="btn btn-primary btn-sm" onclick="openAddProject()">+ Add Project</button>
+                    </div>
+                </div>
+                <div class="admin-info-bar">
+                    <span class="admin-info-bar-dot"></span>
+                    Admin Console Active — You can pin, unpin, add and delete deployments.
+                </div>
+                <div class="project-filters" id="project-filters" role="tablist" aria-label="Filter projects by domain">
+                    <button type="button" class="proj-filter-btn active" data-filter="all"
+                        onclick="filterProjects('all')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14"
+                            height="14">
+                            <polygon
+                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg>
+                        Featured
+                    </button>
+                    <button type="button" class="proj-filter-btn" data-filter="java" onclick="filterProjects('java')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14"
+                            height="14">
+                            <rect x="3" y="4" width="18" height="7" rx="2" />
+                            <rect x="3" y="13" width="18" height="7" rx="2" />
+                        </svg>
+                        Java &amp; Backend
+                    </button>
+                    <button type="button" class="proj-filter-btn" data-filter="fullstack"
+                        onclick="filterProjects('fullstack')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14"
+                            height="14">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                        </svg>
+                        Full-Stack Web
+                    </button>
+                    <button type="button" class="proj-filter-btn" data-filter="ai" onclick="filterProjects('ai')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14"
+                            height="14">
+                            <path d="M12 3l1.9 5.7L19.6 10.6l-5.7 1.9L12 18.2l-1.9-5.7-5.7-1.9 5.7-1.9z" />
+                        </svg>
+                        AI &amp; ML
+                    </button>
+                    <button type="button" class="proj-filter-btn" data-filter="mobile"
+                        onclick="filterProjects('mobile')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14"
+                            height="14">
+                            <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
+                            <line x1="11" y1="18" x2="13" y2="18" />
+                        </svg>
+                        Mobile &amp; IoT
                     </button>
                 </div>
-            </div>
-            <!-- TIMELINE -->
-            <div class="reveal reveal-delay-2">
-                <h3 style="font-size:1rem;font-weight:700;margin-bottom:1.25rem;color:var(--text-secondary);font-family:var(--font-mono);">// Academic Timeline</h3>
-                <div class="edu-wrapper" id="edu-wrapper">
-                    <!-- Dynamically populated from master_cv_data.json -->
+                <div class="projects-grid" id="pinned-projects-grid"></div>
+                <div class="all-projects-cta">
+                    <button class="btn btn-primary" id="all-projects-btn" onclick="toggleAllProjects()">📂 View All
+                        Projects</button>
                 </div>
+                <div class="projects-grid all-projects-grid" id="all-projects-grid" hidden></div>
             </div>
-        </div>
-    </div>
-</section>
+        </section>
 
-<!-- EXPERIENCE SECTION -->
-<section id="experience" class="section">
-    <div class="container">
-        <div class="section-header reveal">
-            <p class="section-label">Career</p>
-            <h2 class="section-title">Work Experience</h2>
-            <p class="section-subtitle">Roles where I've applied my design, IT and data skills</p>
-        </div>
-        <div class="exp-wrapper" id="exp-wrapper"></div>
-    </div>
-</section>
-
-<!-- SKILLS SECTION -->
-<section id="skills" class="section">
-    <div class="container">
-        <div class="section-header reveal">
-            <p class="section-label">Tech Stack</p>
-            <h2 class="section-title">Tools &amp; Technologies</h2>
-            <p class="section-subtitle">Technologies I work with day-to-day</p>
-        </div>
-        <div class="stack-categories" id="skills-container">
-            <!-- Dynamically rendered -->
-        </div>
-    </div>
-</section>
-
-<!-- DEPLOYMENTS SECTION -->
-<section id="deployments" class="section">
-    <div class="container">
-        <div class="projects-header">
-            <div class="section-header reveal" style="margin-bottom:0">
-                <p class="section-label">Deployments</p>
-                <h2 class="section-title">Selected Projects</h2>
-                <p class="section-subtitle" id="pinned-subtitle">6 pinned from my project library</p>
-            </div>
-            <div id="admin-deploy-toolbar">
-                <button class="btn btn-outline btn-sm" onclick="openCvEditor()">📝 Edit CV Data</button>
-                <button class="btn btn-outline btn-sm" onclick="openPhotoManager()">🖼️ Profile Photos</button>
-                <button class="btn btn-primary btn-sm" id="publish-btn" onclick="openPublish()">☁️ Publish to All Devices</button>
-                <button class="btn btn-outline btn-sm" onclick="openDeploymentsModal()">⚙️ Manage Pins</button>
-                <button class="btn btn-primary btn-sm" onclick="openAddProject()">+ Add Project</button>
-            </div>
-        </div>
-        <div class="admin-info-bar">
-            <span class="admin-info-bar-dot"></span>
-            Admin Console Active — You can pin, unpin, add and delete deployments.
-        </div>
-        <div class="project-filters" id="project-filters" role="tablist" aria-label="Filter projects by domain">
-            <button type="button" class="proj-filter-btn active" data-filter="all" onclick="filterProjects('all')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                Featured
-            </button>
-            <button type="button" class="proj-filter-btn" data-filter="java" onclick="filterProjects('java')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>
-                Java &amp; Backend
-            </button>
-            <button type="button" class="proj-filter-btn" data-filter="fullstack" onclick="filterProjects('fullstack')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-                Full-Stack Web
-            </button>
-            <button type="button" class="proj-filter-btn" data-filter="ai" onclick="filterProjects('ai')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><path d="M12 3l1.9 5.7L19.6 10.6l-5.7 1.9L12 18.2l-1.9-5.7-5.7-1.9 5.7-1.9z"/></svg>
-                AI &amp; ML
-            </button>
-            <button type="button" class="proj-filter-btn" data-filter="mobile" onclick="filterProjects('mobile')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
-                Mobile &amp; IoT
-            </button>
-        </div>
-        <div class="projects-grid" id="pinned-projects-grid"></div>
-        <div class="all-projects-cta">
-            <button class="btn btn-primary" id="all-projects-btn" onclick="toggleAllProjects()">📂 View All Projects</button>
-        </div>
-        <div class="projects-grid all-projects-grid" id="all-projects-grid" hidden></div>
-    </div>
-</section>
-
-<!-- GAMES SECTION -->
-<section id="games" class="section">
-    <div class="container">
-        <div class="section-header reveal">
-            <p class="section-label">Interactive 3D</p>
-            <h2 class="section-title">Games Arcade</h2>
-            <p class="section-subtitle">Playable 3D WebGL mini-game inspired by Sri Lankan heritage — works on desktop &amp; mobile</p>
-        </div>
-
-        <div class="game-shell reveal" id="sigiriya-shell">
-            <div class="game-topbar">
-                <div class="game-title-wrap">
-                    <span class="game-badge-lk">🇱🇰 SRI LANKAN 3D RUNNER</span>
-                    <h3>Sigiriya Run: Escape the Lion Rock</h3>
-                </div>
-                <div class="game-topbar-actions">
-                    <button type="button" class="game-ctrl-btn" id="sr-sound-btn" onclick="SigiriyaRun.toggleMute()" title="Toggle sound">🔊 Sound</button>
-                    <button type="button" class="game-ctrl-btn" id="sr-pause-btn" onclick="SigiriyaRun.togglePause()" title="Pause (P)">⏸ Pause</button>
-                    <button type="button" class="game-ctrl-btn" id="sr-fs-btn" onclick="SigiriyaRun.toggleFullscreen()" title="Fullscreen (F)">⛶ Fullscreen</button>
-                </div>
-            </div>
-
-            <div class="game-viewport" id="sr-viewport">
-                <canvas id="sr-canvas"></canvas>
-
-                <!-- LIVE HUD -->
-                <div class="sr-hud" id="sr-hud" hidden>
-                    <div class="sr-hud-left">
-                        <div class="sr-stat"><span class="sr-stat-lbl">SCORE</span><span class="sr-stat-val" id="sr-score">0</span></div>
-                        <div class="sr-stat"><span class="sr-stat-lbl">DIST</span><span class="sr-stat-val" id="sr-dist">0m</span></div>
-                        <div class="sr-stat"><span class="sr-stat-lbl">🪷 LOTUS</span><span class="sr-stat-val" id="sr-coins">0</span></div>
-                    </div>
-                    <div class="sr-hud-right">
-                        <div class="sr-stat sr-best"><span class="sr-stat-lbl">🏆 BEST</span><span class="sr-stat-val" id="sr-best">0</span></div>
-                    </div>
+        <!-- GAMES SECTION -->
+        <section id="games" class="section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <p class="section-label">Interactive 3D</p>
+                    <h2 class="section-title">Games Arcade</h2>
+                    <p class="section-subtitle">Playable 3D WebGL mini-game inspired by Sri Lankan heritage — works on
+                        desktop &amp; mobile</p>
                 </div>
 
-                <!-- ACTIVE POWERUP BAR -->
-                <div class="sr-powerup-bar" id="sr-powerup-bar" hidden>
-                    <span id="sr-powerup-label">💎 Nil Manik Shield</span>
-                    <div class="sr-powerup-track"><div class="sr-powerup-fill" id="sr-powerup-fill"></div></div>
-                </div>
-
-                <!-- START OVERLAY -->
-                <div class="sr-overlay" id="sr-start-overlay">
-                    <div class="sr-overlay-card">
-                        <div class="sr-emblem">🦁</div>
-                        <h4>SIGIRIYA RUN</h4>
-                        <p class="sr-tagline">Race through ancient Sri Lankan stone causeways, dodge carved Makara gates &amp; boulders, collect Golden Lotus coins, and outrun the Temple Guardian!</p>
-                        <div class="sr-controls-hint">
-                            <span>💻 <strong>Desktop:</strong> ← → / A D Move · ↑ / W / Space Jump · ↓ / S Slide</span>
-                            <span>📱 <strong>Mobile:</strong> Swipe Left / Right / Up / Down or tap controls</span>
+                <div class="game-shell reveal" id="sigiriya-shell">
+                    <div class="game-topbar">
+                        <div class="game-title-wrap">
+                            <span class="game-badge-lk">🇱🇰 SRI LANKAN 3D RUNNER</span>
+                            <h3>Sigiriya Run: Escape the Lion Rock</h3>
                         </div>
-                        <button type="button" class="btn btn-primary sr-play-btn" id="sr-start-btn" onclick="SigiriyaRun.start()">▶ Play in 3D</button>
-                        <div class="sr-loading-msg" id="sr-loading-msg" hidden>⏳ Loading 3D WebGL engine...</div>
-                    </div>
-                </div>
-
-                <!-- PAUSE OVERLAY -->
-                <div class="sr-overlay" id="sr-pause-overlay" hidden>
-                    <div class="sr-overlay-card">
-                        <h4>⏸ PAUSED</h4>
-                        <p class="sr-tagline">Take a breather beneath the coconut palms.</p>
-                        <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap">
-                            <button type="button" class="btn btn-primary" onclick="SigiriyaRun.togglePause()">▶ Resume</button>
-                            <button type="button" class="btn btn-ghost" onclick="SigiriyaRun.restart()">↺ Restart</button>
+                        <div class="game-topbar-actions">
+                            <button type="button" class="game-ctrl-btn" id="sr-sound-btn"
+                                onclick="SigiriyaRun.toggleMute()" title="Toggle sound">🔊 Sound</button>
+                            <button type="button" class="game-ctrl-btn" id="sr-pause-btn"
+                                onclick="SigiriyaRun.togglePause()" title="Pause (P)">⏸ Pause</button>
+                            <button type="button" class="game-ctrl-btn" id="sr-fs-btn"
+                                onclick="SigiriyaRun.toggleFullscreen()" title="Fullscreen (F)">⛶ Fullscreen</button>
                         </div>
                     </div>
-                </div>
 
-                <!-- GAME OVER OVERLAY -->
-                <div class="sr-overlay" id="sr-gameover-overlay" hidden>
-                    <div class="sr-overlay-card">
-                        <div class="sr-emblem">🏛️</div>
-                        <h4>RUN ENDED</h4>
-                        <div class="sr-final-stats">
-                            <div><span>Score</span><strong id="sr-final-score">0</strong></div>
-                            <div><span>Distance</span><strong id="sr-final-dist">0m</strong></div>
-                            <div><span>Lotus Coins</span><strong id="sr-final-coins">0</strong></div>
-                            <div><span>Best</span><strong id="sr-final-best">0</strong></div>
+                    <div class="game-viewport" id="sr-viewport">
+                        <canvas id="sr-canvas"></canvas>
+
+                        <!-- LIVE HUD -->
+                        <div class="sr-hud" id="sr-hud" hidden>
+                            <div class="sr-hud-left">
+                                <div class="sr-stat"><span class="sr-stat-lbl">SCORE</span><span class="sr-stat-val"
+                                        id="sr-score">0</span></div>
+                                <div class="sr-stat"><span class="sr-stat-lbl">DIST</span><span class="sr-stat-val"
+                                        id="sr-dist">0m</span></div>
+                                <div class="sr-stat"><span class="sr-stat-lbl">🪷 LOTUS</span><span class="sr-stat-val"
+                                        id="sr-coins">0</span></div>
+                            </div>
+                            <div class="sr-hud-right">
+                                <div class="sr-stat sr-best"><span class="sr-stat-lbl">🏆 BEST</span><span
+                                        class="sr-stat-val" id="sr-best">0</span></div>
+                            </div>
                         </div>
-                        <p class="sr-new-best" id="sr-new-best" hidden>🎉 NEW HIGH SCORE!</p>
-                        <button type="button" class="btn btn-primary sr-play-btn" onclick="SigiriyaRun.restart()">↻ Run Again</button>
-                    </div>
-                </div>
 
-                <!-- MOBILE ON-SCREEN TOUCH PAD (shown on touch/small screens while playing) -->
-                <div class="sr-touch-controls" id="sr-touch-controls" hidden>
-                    <div class="sr-touch-left">
-                        <button type="button" class="sr-touch-btn" ontouchstart="SigiriyaRun.input('left',event)" onclick="SigiriyaRun.input('left')" aria-label="Move Left">◀</button>
-                        <button type="button" class="sr-touch-btn" ontouchstart="SigiriyaRun.input('right',event)" onclick="SigiriyaRun.input('right')" aria-label="Move Right">▶</button>
+                        <!-- ACTIVE POWERUP BAR -->
+                        <div class="sr-powerup-bar" id="sr-powerup-bar" hidden>
+                            <span id="sr-powerup-label">💎 Nil Manik Shield</span>
+                            <div class="sr-powerup-track">
+                                <div class="sr-powerup-fill" id="sr-powerup-fill"></div>
+                            </div>
+                        </div>
+
+                        <!-- START OVERLAY -->
+                        <div class="sr-overlay" id="sr-start-overlay">
+                            <div class="sr-overlay-card">
+                                <div class="sr-emblem">🦁</div>
+                                <h4>SIGIRIYA RUN</h4>
+                                <p class="sr-tagline">Race through ancient Sri Lankan stone causeways, dodge carved
+                                    Makara gates &amp; boulders, collect Golden Lotus coins, and outrun the Temple
+                                    Guardian!</p>
+                                <div class="sr-controls-hint">
+                                    <span>💻 <strong>Desktop:</strong> ← → / A D Move · ↑ / W / Space Jump · ↓ / S
+                                        Slide</span>
+                                    <span>📱 <strong>Mobile:</strong> Swipe Left / Right / Up / Down or tap
+                                        controls</span>
+                                </div>
+                                <button type="button" class="btn btn-primary sr-play-btn" id="sr-start-btn"
+                                    onclick="SigiriyaRun.start()">▶ Play in 3D</button>
+                                <div class="sr-loading-msg" id="sr-loading-msg" hidden>⏳ Loading 3D WebGL engine...
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PAUSE OVERLAY -->
+                        <div class="sr-overlay" id="sr-pause-overlay" hidden>
+                            <div class="sr-overlay-card">
+                                <h4>⏸ PAUSED</h4>
+                                <p class="sr-tagline">Take a breather beneath the coconut palms.</p>
+                                <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap">
+                                    <button type="button" class="btn btn-primary" onclick="SigiriyaRun.togglePause()">▶
+                                        Resume</button>
+                                    <button type="button" class="btn btn-ghost" onclick="SigiriyaRun.restart()">↺
+                                        Restart</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- GAME OVER OVERLAY -->
+                        <div class="sr-overlay" id="sr-gameover-overlay" hidden>
+                            <div class="sr-overlay-card">
+                                <div class="sr-emblem">🏛️</div>
+                                <h4>RUN ENDED</h4>
+                                <div class="sr-final-stats">
+                                    <div><span>Score</span><strong id="sr-final-score">0</strong></div>
+                                    <div><span>Distance</span><strong id="sr-final-dist">0m</strong></div>
+                                    <div><span>Lotus Coins</span><strong id="sr-final-coins">0</strong></div>
+                                    <div><span>Best</span><strong id="sr-final-best">0</strong></div>
+                                </div>
+                                <p class="sr-new-best" id="sr-new-best" hidden>🎉 NEW HIGH SCORE!</p>
+                                <button type="button" class="btn btn-primary sr-play-btn"
+                                    onclick="SigiriyaRun.restart()">↻ Run Again</button>
+                            </div>
+                        </div>
+
+                        <!-- MOBILE ON-SCREEN TOUCH PAD (shown on touch/small screens while playing) -->
+                        <div class="sr-touch-controls" id="sr-touch-controls" hidden>
+                            <div class="sr-touch-left">
+                                <button type="button" class="sr-touch-btn"
+                                    ontouchstart="SigiriyaRun.input('left',event)" onclick="SigiriyaRun.input('left')"
+                                    aria-label="Move Left">◀</button>
+                                <button type="button" class="sr-touch-btn"
+                                    ontouchstart="SigiriyaRun.input('right',event)" onclick="SigiriyaRun.input('right')"
+                                    aria-label="Move Right">▶</button>
+                            </div>
+                            <div class="sr-touch-right">
+                                <button type="button" class="sr-touch-btn sr-touch-up"
+                                    ontouchstart="SigiriyaRun.input('jump',event)" onclick="SigiriyaRun.input('jump')"
+                                    aria-label="Jump">▲</button>
+                                <button type="button" class="sr-touch-btn"
+                                    ontouchstart="SigiriyaRun.input('slide',event)" onclick="SigiriyaRun.input('slide')"
+                                    aria-label="Slide">▼</button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="sr-touch-right">
-                        <button type="button" class="sr-touch-btn sr-touch-up" ontouchstart="SigiriyaRun.input('jump',event)" onclick="SigiriyaRun.input('jump')" aria-label="Jump">▲</button>
-                        <button type="button" class="sr-touch-btn" ontouchstart="SigiriyaRun.input('slide',event)" onclick="SigiriyaRun.input('slide')" aria-label="Slide">▼</button>
+
+                    <div class="game-footer-legend">
+                        <span>🪷 <strong>Golden Lotus:</strong> +50 pts</span>
+                        <span>💎 <strong>Nil Manik Sapphire:</strong> 1-Hit Shield</span>
+                        <span>🧲 <strong>Tusker Magnet:</strong> Pulls Lotus Coins</span>
+                        <span>🌅 Dynamic Sunset → Perahera Night Cycle</span>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <div class="game-footer-legend">
-                <span>🪷 <strong>Golden Lotus:</strong> +50 pts</span>
-                <span>💎 <strong>Nil Manik Sapphire:</strong> 1-Hit Shield</span>
-                <span>🧲 <strong>Tusker Magnet:</strong> Pulls Lotus Coins</span>
-                <span>🌅 Dynamic Sunset → Perahera Night Cycle</span>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- CONTACT SECTION -->
-<section id="contact" class="section">
-    <div class="container">
-        <div class="section-header reveal">
-            <p class="section-label">Contact</p>
-            <h2 class="section-title">Let's Build Something Together</h2>
-        </div>
-        <div class="contact-grid">
-            <div class="contact-info reveal reveal-delay-1">
-                <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.5rem">Get in Touch ✦</h3>
-                <p style="color:var(--text-secondary);font-size:0.95rem;margin-bottom:1.5rem;font-weight:300">Have an interesting project or a technical problem to solve? Drop me a message and I'll get back to you as soon as possible.</p>
-                <div class="contact-item">
-                    <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>
-                    <div class="contact-item-body"><h4>Location</h4><p id="contact-location">Yakkala, Sri Lanka</p></div>
+        <!-- CONTACT SECTION -->
+        <section id="contact" class="section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <p class="section-label">Contact</p>
+                    <h2 class="section-title">Let's Build Something Together</h2>
                 </div>
-                <div class="contact-item">
-                    <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></div>
-                    <div class="contact-item-body"><h4>Email</h4><p>somidu.d.ranasinghe@gmail.com</p></div>
-                </div>
-                <div class="contact-item">
-                    <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
-                    <div class="contact-item-body"><h4>Phone</h4><p><a id="contact-phone-link" href="tel:+94715480383" style="color:inherit">+94 71 548 0383</a></p></div>
-                </div>
-                <div class="contact-item">
-                    <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
-                    <div class="contact-item-body"><h4>Portfolio</h4><p><a href="https://somidud.github.io" target="_blank" style="color:inherit">somidud.github.io</a></p></div>
-                </div>
-                <div class="contact-item">
-                    <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2"/></svg></div>
-                    <div class="contact-item-body"><h4>Availability</h4><p>Open for Roles &amp; Freelance Projects</p></div>
-                </div>
-                <div class="contact-item">
-                    <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></div>
-                    <div class="contact-item-body"><h4>Response</h4><p>Response within 24 hours</p></div>
-                </div>
-            </div>
-            <form id="portfolio-form" action="https://formspree.io/f/mqakpgyy" method="POST" class="contact-form reveal reveal-delay-2">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="form-name">Full Name *</label>
-                        <input type="text" id="form-name" name="name" placeholder="Your full name" required>
+                <div class="contact-grid">
+                    <div class="contact-info reveal reveal-delay-1">
+                        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.5rem">Get in Touch ✦</h3>
+                        <p style="color:var(--text-secondary);font-size:0.95rem;margin-bottom:1.5rem;font-weight:300">
+                            Have an interesting project or a technical problem to solve? Drop me a message and I'll get
+                            back to you as soon as possible.</p>
+                        <div class="contact-item">
+                            <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20"
+                                    height="20">
+                                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                                    <circle cx="12" cy="10" r="3" />
+                                </svg></div>
+                            <div class="contact-item-body">
+                                <h4>Location</h4>
+                                <p id="contact-location">Yakkala, Sri Lanka</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20"
+                                    height="20">
+                                    <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                                    <path d="m3.5 7 8.5 6 8.5-6" />
+                                </svg></div>
+                            <div class="contact-item-body">
+                                <h4>Email</h4>
+                                <p>somidu.d.ranasinghe@gmail.com</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20"
+                                    height="20">
+                                    <path
+                                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                                </svg></div>
+                            <div class="contact-item-body">
+                                <h4>Phone</h4>
+                                <p><a id="contact-phone-link" href="tel:+94715480383" style="color:inherit">+94 71 548
+                                        0383</a></p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20"
+                                    height="20">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                                </svg></div>
+                            <div class="contact-item-body">
+                                <h4>Portfolio</h4>
+                                <p><a href="https://somidud.github.io" target="_blank"
+                                        style="color:inherit">somidud.github.io</a></p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20"
+                                    height="20">
+                                    <rect x="3" y="7" width="18" height="13" rx="2" />
+                                    <path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2" />
+                                </svg></div>
+                            <div class="contact-item-body">
+                                <h4>Availability</h4>
+                                <p>Open for Roles &amp; Freelance Projects</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="20"
+                                    height="20">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <polyline points="12 7 12 12 15.5 14" />
+                                </svg></div>
+                            <div class="contact-item-body">
+                                <h4>Response</h4>
+                                <p>Response within 24 hours</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label for="form-email">Email *</label>
-                        <input type="email" id="form-email" name="email" placeholder="name@example.com" required>
-                    </div>
+                    <form id="portfolio-form" action="https://formspree.io/f/mqakpgyy" method="POST"
+                        class="contact-form reveal reveal-delay-2">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="form-name">Full Name *</label>
+                                <input type="text" id="form-name" name="name" placeholder="Your full name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="form-email">Email *</label>
+                                <input type="email" id="form-email" name="email" placeholder="name@example.com"
+                                    required>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom:1.25rem">
+                            <label for="form-phone">Telephone</label>
+                            <input type="tel" id="form-phone" name="phone" placeholder="+94 XX XXX XXXX">
+                        </div>
+                        <div class="form-group" style="margin-bottom:1.25rem">
+                            <label for="form-inquiry">Inquiry Type</label>
+                            <select id="form-inquiry" name="inquiry"
+                                style="width:100%;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:0.8rem 1rem;color:var(--text-primary);font-size:0.95rem;outline:none;">
+                                <option>Full-Stack Project Development</option>
+                                <option>Mobile App Development</option>
+                                <option>IoT / Embedded Systems</option>
+                                <option>Internship / Job Offer</option>
+                                <option>Freelance Collaboration</option>
+                                <option>Other Inquiry</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:1.5rem">
+                            <label for="form-message">Message *</label>
+                            <textarea id="form-message" name="message" rows="4"
+                                placeholder="Describe your project or inquiry..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="submit-btn"
+                            style="width:100%;justify-content:center;font-size:0.95rem;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                                <line x1="22" y1="2" x2="11" y2="13" />
+                                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                            </svg>
+                            Send Message
+                        </button>
+                        <div id="success-overlay">
+                            <div class="success-icon">✓</div>
+                            <div class="success-title">Message Sent!</div>
+                            <p class="success-text">Thanks for reaching out. I'll get back to you within 24 hours.</p>
+                            <button type="button" onclick="resetForm()" class="btn btn-ghost btn-sm">Close</button>
+                        </div>
+                    </form>
                 </div>
-                <div class="form-group" style="margin-bottom:1.25rem">
-                    <label for="form-phone">Telephone</label>
-                    <input type="tel" id="form-phone" name="phone" placeholder="+94 XX XXX XXXX">
-                </div>
-                <div class="form-group" style="margin-bottom:1.25rem">
-                    <label for="form-inquiry">Inquiry Type</label>
-                    <select id="form-inquiry" name="inquiry" style="width:100%;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:0.8rem 1rem;color:var(--text-primary);font-size:0.95rem;outline:none;">
-                        <option>Full-Stack Project Development</option>
-                        <option>Mobile App Development</option>
-                        <option>IoT / Embedded Systems</option>
-                        <option>Internship / Job Offer</option>
-                        <option>Freelance Collaboration</option>
-                        <option>Other Inquiry</option>
-                    </select>
-                </div>
-                <div class="form-group" style="margin-bottom:1.5rem">
-                    <label for="form-message">Message *</label>
-                    <textarea id="form-message" name="message" rows="4" placeholder="Describe your project or inquiry..." required></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary" id="submit-btn" style="width:100%;justify-content:center;font-size:0.95rem;">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                    Send Message
-                </button>
-                <div id="success-overlay">
-                    <div class="success-icon">✓</div>
-                    <div class="success-title">Message Sent!</div>
-                    <p class="success-text">Thanks for reaching out. I'll get back to you within 24 hours.</p>
-                    <button type="button" onclick="resetForm()" class="btn btn-ghost btn-sm">Close</button>
-                </div>
-            </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- MOBILE-ONLY FLOATING APPLE LIQUID GLASS BOTTOM BAR (Hidden on Desktop/Tablet) -->
+    <nav id="mobile-apple-dock" class="mobile-apple-dock" aria-label="Mobile quick navigation">
+        <span class="mob-dock-pill" id="mob-dock-pill" aria-hidden="true"></span>
+        <a href="#hero" class="mob-dock-item active" data-section="hero" aria-label="Home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M3.5 10.5 12 3.5l8.5 7V20a1.5 1.5 0 0 1-1.5 1.5h-4.5v-5.5h-5v5.5H5A1.5 1.5 0 0 1 3.5 20z"
+                    fill="currentColor" fill-opacity="0.16" />
+            </svg>
+            <span>Home</span>
+        </a>
+        <a href="#about" class="mob-dock-item" data-section="about" aria-label="About">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"
+                stroke-linejoin="round">
+                <circle cx="12" cy="8" r="3.8" fill="currentColor" fill-opacity="0.2" />
+                <path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" fill="currentColor" fill-opacity="0.12" />
+            </svg>
+            <span>About</span>
+        </a>
+        <a href="#skills" class="mob-dock-item" data-section="skills" aria-label="Skills">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor" fill-opacity="0.18" />
+                <path
+                    d="M9.5 2.5v3.5M14.5 2.5v3.5M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5" />
+            </svg>
+            <span>Skills</span>
+        </a>
+        <a href="#deployments" class="mob-dock-item" data-section="deployments" aria-label="Projects">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="3.2" y="3.2" width="7.2" height="7.2" rx="2.2" fill="currentColor" fill-opacity="0.22" />
+                <rect x="13.6" y="3.2" width="7.2" height="7.2" rx="2.2" fill="currentColor" fill-opacity="0.12" />
+                <rect x="3.2" y="13.6" width="7.2" height="7.2" rx="2.2" fill="currentColor" fill-opacity="0.12" />
+                <rect x="13.6" y="13.6" width="7.2" height="7.2" rx="2.2" fill="currentColor" fill-opacity="0.22" />
+            </svg>
+            <span>Work</span>
+        </a>
+        <a href="#games" class="mob-dock-item" data-section="games" aria-label="Games">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="2.5" y="6.5" width="19" height="11" rx="5.5" fill="currentColor" fill-opacity="0.16" />
+                <path d="M8 10v4M6 12h4" />
+                <circle cx="15.5" cy="10.8" r="0.9" fill="currentColor" />
+                <circle cx="17.6" cy="13.2" r="0.9" fill="currentColor" />
+            </svg>
+            <span>Game</span>
+        </a>
+        <a href="#contact" class="mob-dock-item" data-section="contact" aria-label="Contact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="3" fill="currentColor" fill-opacity="0.16" />
+                <path d="m3.5 7.2 8.5 5.8 8.5-5.8" />
+            </svg>
+            <span>Mail</span>
+        </a>
+        <a href="tools.html" class="mob-dock-item" aria-label="Tools">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path
+                    d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L4 17a2 2 0 1 0 2.8 2.8l4.8-4.8a4.5 4.5 0 0 0 5.9-5.9l-2.5 2.5-2.8-2.8 2.5-2.5z"
+                    fill="currentColor" fill-opacity="0.18" />
+            </svg>
+            <span>Tools</span>
+        </a>
+        <button type="button" class="mob-dock-item theme-morph-btn" id="mob-theme-btn"
+            onclick="document.getElementById('theme-btn')?.click()" aria-label="Toggle Theme">
+            <span class="theme-morph-wrap" aria-hidden="true">
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
+                    stroke-linecap="round">
+                    <circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity="0.22" />
+                    <path
+                        d="M12 2.2v2.1M12 19.7v2.1M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M2.2 12h2.1M19.7 12h2.1M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5" />
+                </svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.6 13.4A8.6 8.6 0 1 1 10.6 3.4a6.8 6.8 0 0 0 10 10z" fill="currentColor"
+                        fill-opacity="0.22" />
+                </svg>
+            </span>
+            <span>Theme</span>
+        </button>
+    </nav>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <p>© 2026 R. D. Somidu Dilankara Ranasinghe — Built with ❤️ &amp; lots of ☕</p>
         </div>
-    </div>
-</section>
-</main>
+    </footer>
 
-<!-- MOBILE-ONLY FLOATING APPLE LIQUID GLASS BOTTOM BAR (Hidden on Desktop/Tablet) -->
-<nav id="mobile-apple-dock" class="mobile-apple-dock" aria-label="Mobile quick navigation">
-    <span class="mob-dock-pill" id="mob-dock-pill" aria-hidden="true"></span>
-    <a href="#hero" class="mob-dock-item active" data-section="hero" aria-label="Home">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7V20a1.5 1.5 0 0 1-1.5 1.5h-4.5v-5.5h-5v5.5H5A1.5 1.5 0 0 1 3.5 20z" fill="currentColor" fill-opacity="0.16"/></svg>
-        <span>Home</span>
-    </a>
-    <a href="#about" class="mob-dock-item" data-section="about" aria-label="About">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8" fill="currentColor" fill-opacity="0.2"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" fill="currentColor" fill-opacity="0.12"/></svg>
-        <span>About</span>
-    </a>
-    <a href="#skills" class="mob-dock-item" data-section="skills" aria-label="Skills">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor" fill-opacity="0.18"/><path d="M9.5 2.5v3.5M14.5 2.5v3.5M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg>
-        <span>Skills</span>
-    </a>
-    <a href="#deployments" class="mob-dock-item" data-section="deployments" aria-label="Projects">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.2" width="7.2" height="7.2" rx="2.2" fill="currentColor" fill-opacity="0.22"/><rect x="13.6" y="3.2" width="7.2" height="7.2" rx="2.2" fill="currentColor" fill-opacity="0.12"/><rect x="3.2" y="13.6" width="7.2" height="7.2" rx="2.2" fill="currentColor" fill-opacity="0.12"/><rect x="13.6" y="13.6" width="7.2" height="7.2" rx="2.2" fill="currentColor" fill-opacity="0.22"/></svg>
-        <span>Work</span>
-    </a>
-    <a href="#games" class="mob-dock-item" data-section="games" aria-label="Games">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="5.5" fill="currentColor" fill-opacity="0.16"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="10.8" r="0.9" fill="currentColor"/><circle cx="17.6" cy="13.2" r="0.9" fill="currentColor"/></svg>
-        <span>Game</span>
-    </a>
-    <a href="#contact" class="mob-dock-item" data-section="contact" aria-label="Contact">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3" fill="currentColor" fill-opacity="0.16"/><path d="m3.5 7.2 8.5 5.8 8.5-5.8"/></svg>
-        <span>Mail</span>
-    </a>
-    <a href="tools.html" class="mob-dock-item" aria-label="Tools">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L4 17a2 2 0 1 0 2.8 2.8l4.8-4.8a4.5 4.5 0 0 0 5.9-5.9l-2.5 2.5-2.8-2.8 2.5-2.5z" fill="currentColor" fill-opacity="0.18"/></svg>
-        <span>Tools</span>
-    </a>
-    <button type="button" class="mob-dock-item theme-morph-btn" id="mob-theme-btn" onclick="document.getElementById('theme-btn')?.click()" aria-label="Toggle Theme">
-        <span class="theme-morph-wrap" aria-hidden="true">
-            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity="0.22"/><path d="M12 2.2v2.1M12 19.7v2.1M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M2.2 12h2.1M19.7 12h2.1M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg>
-            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4A8.6 8.6 0 1 1 10.6 3.4a6.8 6.8 0 0 0 10 10z" fill="currentColor" fill-opacity="0.22"/></svg>
-        </span>
-        <span>Theme</span>
-    </button>
-</nav>
-
-<!-- FOOTER -->
-<footer>
-    <div class="container">
-        <p>© 2026 R. D. Somidu Dilankara Ranasinghe — Built with ❤️ &amp; lots of ☕</p>
-    </div>
-</footer>
-
-<!-- ============================================================
+    <!-- ============================================================
      CHATBOT CHARACTER — MMM (male full-body avatar in a coat)
 ============================================================ -->
-<div id="chat-char-widget" onclick="toggleChat()" aria-label="Open MMM, the AI portfolio guide" role="button" tabindex="0" title="Chat with MMM — AI Portfolio Guide">
-    <!-- Speech bubble -->
-    <div id="char-speech-bubble" class="char-speech-bubble">
-        <span id="char-bubble-text">Hi! Ask me anything 👋</span>
-    </div>
-    <!-- Full-body MMM avatar (SVG with embedded animations) -->
-    <div class="char-body-wrap">
-        <div class="char-status-ring"></div>
-        <object id="char-svg-obj" type="image/svg+xml" data="kavi_avatar.svg"
-                aria-label="MMM AI Assistant Character"
-                style="width:100%;height:100%;pointer-events:none;">
-            <img src="kavi_avatar.svg" alt="MMM" style="width:100%;height:100%;object-fit:contain;object-position:bottom;">
-        </object>
-    </div>
-    <div class="char-pulse-ring"></div>
-</div>
-
-<!-- Chatbot Panel -->
-<div id="chat-panel" role="dialog" aria-label="MMM AI Assistant">
-    <div class="chat-header">
-        <div class="chat-avatar-container" style="overflow:visible;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#3a1a55,#1a1030);border:2px solid rgba(0,245,255,0.3);flex-shrink:0;">
-            <!-- MMM portrait bust - inline SVG -->
-            <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" width="48" height="48" style="border-radius:50%">
-                <defs>
-                    <radialGradient id="kvSkin" cx="45%" cy="38%" r="65%">
-                        <stop offset="0%" stop-color="#d9a273"/>
-                        <stop offset="100%" stop-color="#b57d51"/>
-                    </radialGradient>
-                    <clipPath id="kvCircle"><circle cx="30" cy="30" r="30"/></clipPath>
-                </defs>
-                <g clip-path="url(#kvCircle)">
-                    <rect x="0" y="0" width="60" height="60" fill="#1a1030"/>
-                    <!-- Coat shoulders -->
-                    <path d="M0 60 Q4 42 22 40 L38 40 Q56 42 60 60 Z" fill="#b98355"/>
-                    <path d="M20 40 L12 60 L24 60 L29 46 Z" fill="#a8764b"/>
-                    <path d="M40 40 L48 60 L36 60 L31 46 Z" fill="#a8764b"/>
-                    <!-- Tee -->
-                    <path d="M24 40 L30 56 L36 40 Z" fill="#111827"/>
-                    <!-- Scarf -->
-                    <path d="M19 38 L30 48 L41 38 L42 43 L30 53 L18 43 Z" fill="#7b2fff"/>
-                    <!-- Neck -->
-                    <rect x="26" y="31" width="8" height="10" rx="3" fill="#b57d51"/>
-                    <g class="kavi-head-group">
-                        <!-- Ears -->
-                        <ellipse cx="16" cy="23" rx="2" ry="3.2" fill="#b57d51"/>
-                        <ellipse cx="44" cy="23" rx="2" ry="3.2" fill="#b57d51"/>
-                        <!-- Face -->
-                        <ellipse cx="30" cy="22" rx="14" ry="16" fill="url(#kvSkin)"/>
-                        <!-- Hair -->
-                        <path d="M15.5 22 Q13 3 30 3.5 Q48 3 44.5 22 Q43 12 36 10 Q30 14 24 10 Q17 13 15.5 22 Z" fill="#17100d"/>
-                        <path d="M22 8 Q31 -1 41 9 Q32 6 22 8 Z" fill="#17100d"/>
-                        <!-- Brows -->
-                        <path d="M19.5 17.5 Q24 15 27.5 17.5" stroke="#17100d" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-                        <path d="M32.5 17.5 Q36 15 40.5 17.5" stroke="#17100d" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-                        <!-- Eyes -->
-                        <g class="kavi-eyes">
-                            <ellipse cx="24" cy="22.5" rx="3.2" ry="2.8" fill="#fff"/><circle cx="24.4" cy="22.5" r="1.8" fill="#2a1608"/>
-                            <ellipse cx="36" cy="22.5" rx="3.2" ry="2.8" fill="#fff"/><circle cx="36.4" cy="22.5" r="1.8" fill="#2a1608"/>
-                        </g>
-                        <!-- Glasses -->
-                        <circle cx="24" cy="22.5" r="5.6" fill="none" stroke="#0b1020" stroke-width="1.3"/>
-                        <circle cx="36" cy="22.5" r="5.6" fill="none" stroke="#0b1020" stroke-width="1.3"/>
-                        <path d="M29.6 22 Q30 21 30.4 22" stroke="#0b1020" stroke-width="1.2" fill="none"/>
-                        <!-- Nose -->
-                        <path d="M29 26 Q30 29 31.6 27" stroke="#8d5b36" stroke-width="0.9" fill="none" stroke-linecap="round"/>
-                        <!-- Stubble -->
-                        <path d="M18 30 Q30 41 42 30 Q40 36 30 37 Q20 36 18 30 Z" fill="#17100d" opacity="0.2"/>
-                        <!-- Smile -->
-                        <path class="kavi-mouth" d="M25.5 31.5 Q30 35 34.5 31.5 Z" fill="#fff" stroke="#5c2f1c" stroke-width="1" stroke-linejoin="round"/>
-                    </g>
-                </g>
-                <!-- Online status dot -->
-                <circle cx="46" cy="46" r="6" fill="#00ff88" stroke="#1a1030" stroke-width="2"/>
-            </svg>
+    <div id="chat-char-widget" onclick="toggleChat()" aria-label="Open MMM, the AI portfolio guide" role="button"
+        tabindex="0" title="Chat with MMM — AI Portfolio Guide">
+        <!-- Speech bubble -->
+        <div id="char-speech-bubble" class="char-speech-bubble">
+            <span id="char-bubble-text">Hi! Ask me anything 👋</span>
         </div>
+        <!-- Full-body MMM avatar (SVG with embedded animations) -->
+        <div class="char-body-wrap">
+            <div class="char-status-ring"></div>
+            <object id="char-svg-obj" type="image/svg+xml" data="kavi_avatar.svg"
+                aria-label="MMM AI Assistant Character" style="width:100%;height:100%;pointer-events:none;">
+                <img src="kavi_avatar.svg" alt="MMM"
+                    style="width:100%;height:100%;object-fit:contain;object-position:bottom;">
+            </object>
+        </div>
+        <div class="char-pulse-ring"></div>
+    </div>
 
-        <div class="chat-header-info">
-            <div class="chat-name">MMM <span class="chat-badge">PRO</span></div>
-            <div class="chat-status">
-                <span class="chat-status-dot"></span>
-                AI Recruiter &amp; Portfolio Guide
+    <!-- Chatbot Panel -->
+    <div id="chat-panel" role="dialog" aria-label="MMM AI Assistant">
+        <div class="chat-header">
+            <div class="chat-avatar-container"
+                style="overflow:visible;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#3a1a55,#1a1030);border:2px solid rgba(0,245,255,0.3);flex-shrink:0;">
+                <!-- MMM portrait bust - inline SVG -->
+                <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" width="48" height="48"
+                    style="border-radius:50%">
+                    <defs>
+                        <radialGradient id="kvSkin" cx="45%" cy="38%" r="65%">
+                            <stop offset="0%" stop-color="#d9a273" />
+                            <stop offset="100%" stop-color="#b57d51" />
+                        </radialGradient>
+                        <clipPath id="kvCircle">
+                            <circle cx="30" cy="30" r="30" />
+                        </clipPath>
+                    </defs>
+                    <g clip-path="url(#kvCircle)">
+                        <rect x="0" y="0" width="60" height="60" fill="#1a1030" />
+                        <!-- Coat shoulders -->
+                        <path d="M0 60 Q4 42 22 40 L38 40 Q56 42 60 60 Z" fill="#b98355" />
+                        <path d="M20 40 L12 60 L24 60 L29 46 Z" fill="#a8764b" />
+                        <path d="M40 40 L48 60 L36 60 L31 46 Z" fill="#a8764b" />
+                        <!-- Tee -->
+                        <path d="M24 40 L30 56 L36 40 Z" fill="#111827" />
+                        <!-- Scarf -->
+                        <path d="M19 38 L30 48 L41 38 L42 43 L30 53 L18 43 Z" fill="#7b2fff" />
+                        <!-- Neck -->
+                        <rect x="26" y="31" width="8" height="10" rx="3" fill="#b57d51" />
+                        <g class="kavi-head-group">
+                            <!-- Ears -->
+                            <ellipse cx="16" cy="23" rx="2" ry="3.2" fill="#b57d51" />
+                            <ellipse cx="44" cy="23" rx="2" ry="3.2" fill="#b57d51" />
+                            <!-- Face -->
+                            <ellipse cx="30" cy="22" rx="14" ry="16" fill="url(#kvSkin)" />
+                            <!-- Hair -->
+                            <path d="M15.5 22 Q13 3 30 3.5 Q48 3 44.5 22 Q43 12 36 10 Q30 14 24 10 Q17 13 15.5 22 Z"
+                                fill="#17100d" />
+                            <path d="M22 8 Q31 -1 41 9 Q32 6 22 8 Z" fill="#17100d" />
+                            <!-- Brows -->
+                            <path d="M19.5 17.5 Q24 15 27.5 17.5" stroke="#17100d" stroke-width="1.4" fill="none"
+                                stroke-linecap="round" />
+                            <path d="M32.5 17.5 Q36 15 40.5 17.5" stroke="#17100d" stroke-width="1.4" fill="none"
+                                stroke-linecap="round" />
+                            <!-- Eyes -->
+                            <g class="kavi-eyes">
+                                <ellipse cx="24" cy="22.5" rx="3.2" ry="2.8" fill="#fff" />
+                                <circle cx="24.4" cy="22.5" r="1.8" fill="#2a1608" />
+                                <ellipse cx="36" cy="22.5" rx="3.2" ry="2.8" fill="#fff" />
+                                <circle cx="36.4" cy="22.5" r="1.8" fill="#2a1608" />
+                            </g>
+                            <!-- Glasses -->
+                            <circle cx="24" cy="22.5" r="5.6" fill="none" stroke="#0b1020" stroke-width="1.3" />
+                            <circle cx="36" cy="22.5" r="5.6" fill="none" stroke="#0b1020" stroke-width="1.3" />
+                            <path d="M29.6 22 Q30 21 30.4 22" stroke="#0b1020" stroke-width="1.2" fill="none" />
+                            <!-- Nose -->
+                            <path d="M29 26 Q30 29 31.6 27" stroke="#8d5b36" stroke-width="0.9" fill="none"
+                                stroke-linecap="round" />
+                            <!-- Stubble -->
+                            <path d="M18 30 Q30 41 42 30 Q40 36 30 37 Q20 36 18 30 Z" fill="#17100d" opacity="0.2" />
+                            <!-- Smile -->
+                            <path class="kavi-mouth" d="M25.5 31.5 Q30 35 34.5 31.5 Z" fill="#fff" stroke="#5c2f1c"
+                                stroke-width="1" stroke-linejoin="round" />
+                        </g>
+                    </g>
+                    <!-- Online status dot -->
+                    <circle cx="46" cy="46" r="6" fill="#00ff88" stroke="#1a1030" stroke-width="2" />
+                </svg>
+            </div>
+
+            <div class="chat-header-info">
+                <div class="chat-name">MMM <span class="chat-badge">PRO</span></div>
+                <div class="chat-status">
+                    <span class="chat-status-dot"></span>
+                    AI Recruiter &amp; Portfolio Guide
+                </div>
+            </div>
+            <div class="chat-header-actions">
+                <button class="chat-icon-btn" onclick="clearChat()" title="Clear chat"
+                    aria-label="Clear chat">↺</button>
+                <button class="chat-close" onclick="toggleChat()" title="Close" aria-label="Close chat">✕</button>
             </div>
         </div>
-        <div class="chat-header-actions">
-            <button class="chat-icon-btn" onclick="clearChat()" title="Clear chat" aria-label="Clear chat">↺</button>
-            <button class="chat-close" onclick="toggleChat()" title="Close" aria-label="Close chat">✕</button>
-        </div>
-    </div>
-    <div id="chat-messages">
-        <div class="msg assistant">
-            <div class="msg-bubble">Hey! 👋 I'm <strong>MMM</strong>, Somidu's AI portfolio &amp; recruiter guide. Ask about his projects, skills, or <strong>paste a Job Description</strong> for an instant Role Fit report &amp; tailored CV!
-                <div class="kavi-chips">
-                    <button type="button" class="kavi-chip" onclick="askKavi('Why hire Somidu?')">💼 Why hire Somidu?</button>
-                    <button type="button" class="kavi-chip" onclick="askKavi('Top projects')">🏆 Top Projects</button>
-                    <button type="button" class="kavi-chip" onclick="askKavi('Role fit check')">🎯 Role Fit Check</button>
-                    <button type="button" class="kavi-chip" onclick="askKavi('Tech stack')">⚡ Tech Stack</button>
-                    <button type="button" class="kavi-chip" onclick="askKavi('Generate CV')">📄 Tailored CV</button>
-                    <button type="button" class="kavi-chip" onclick="askKavi('Copy email')">📧 Copy Email</button>
+        <div id="chat-messages">
+            <div class="msg assistant">
+                <div class="msg-bubble">Hey! 👋 I'm <strong>MMM</strong>, Somidu's AI portfolio &amp; recruiter guide.
+                    Ask about his projects, skills, or <strong>paste a Job Description</strong> for an instant Role Fit
+                    report &amp; tailored CV!
+                    <div class="kavi-chips">
+                        <button type="button" class="kavi-chip" onclick="askKavi('Why hire Somidu?')">💼 Why hire
+                            Somidu?</button>
+                        <button type="button" class="kavi-chip" onclick="askKavi('Top projects')">🏆 Top
+                            Projects</button>
+                        <button type="button" class="kavi-chip" onclick="askKavi('Role fit check')">🎯 Role Fit
+                            Check</button>
+                        <button type="button" class="kavi-chip" onclick="askKavi('Tech stack')">⚡ Tech Stack</button>
+                        <button type="button" class="kavi-chip" onclick="askKavi('Generate CV')">📄 Tailored CV</button>
+                        <button type="button" class="kavi-chip" onclick="askKavi('Copy email')">📧 Copy Email</button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-    <div class="chat-disclaimer">Synced live with Somidu's CV · Paste any JD for instant role matching</div>
-    <div class="chat-input-area">
-        <textarea id="chat-input" placeholder="Ask anything, or paste a Job Description..." rows="1"></textarea>
-        <button id="chat-voice" type="button" onclick="toggleKaviVoice()" title="Voice input" aria-label="Voice input">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-        </button>
-        <button id="chat-send" onclick="sendChatMessage()" aria-label="Send message">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
-        </button>
-    </div>
-</div>
-
-<!-- TERMINAL -->
-<div id="terminal-panel">
-    <div class="term-titlebar">
-        <div class="term-titlebar-left">
-            <div class="term-dot red"></div>
-            <div class="term-dot yellow"></div>
-            <div class="term-dot green"></div>
-            <span class="term-title">somidu@portfolio ~ bash</span>
+        <div class="chat-disclaimer">Synced live with Somidu's CV · Paste any JD for instant role matching</div>
+        <div class="chat-input-area">
+            <textarea id="chat-input" placeholder="Ask anything, or paste a Job Description..." rows="1"></textarea>
+            <button id="chat-voice" type="button" onclick="toggleKaviVoice()" title="Voice input"
+                aria-label="Voice input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <line x1="12" y1="19" x2="12" y2="23" />
+                    <line x1="8" y1="23" x2="16" y2="23" />
+                </svg>
+            </button>
+            <button id="chat-send" onclick="sendChatMessage()" aria-label="Send message">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                    <path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z" />
+                </svg>
+            </button>
         </div>
-        <button class="term-close" onclick="toggleTerminal()">✕</button>
     </div>
-    <div id="term-output">
-        <div class="term-line"><span class="term-success-color">Welcome to Somidu's portfolio terminal.</span></div>
-        <div class="term-line"><span class="term-output-color">Type <span class="term-prompt-color">help</span> for available commands.</span></div>
-    </div>
-    <div class="term-input-line">
-        <span class="term-prompt-color">somidu@portfolio:~$&nbsp;</span>
-        <input type="text" id="term-input" autocomplete="off">
-    </div>
-</div>
 
-<!-- ADMIN LOGIN MODAL -->
-<div id="admin-login-overlay">
-    <div id="admin-login-box">
-        <div class="admin-login-header">
-            <div class="admin-login-icon">🔐</div>
-            <div class="admin-login-title">Admin Access</div>
-            <div class="admin-login-subtitle">// Restricted — Authorisation Personnel Only</div>
+    <!-- TERMINAL -->
+    <div id="terminal-panel">
+        <div class="term-titlebar">
+            <div class="term-titlebar-left">
+                <div class="term-dot red"></div>
+                <div class="term-dot yellow"></div>
+                <div class="term-dot green"></div>
+                <span class="term-title">somidu@portfolio ~ bash</span>
+            </div>
+            <button class="term-close" onclick="toggleTerminal()">✕</button>
         </div>
-        <div class="admin-input-group">
-            <div class="admin-input-label">🔑 Password</div>
-            <input type="password" id="admin-password-input" placeholder="Enter admin password">
-            <span id="admin-pw-toggle" onclick="toggleAdminPwVisibility()">👁</span>
+        <div id="term-output">
+            <div class="term-line"><span class="term-success-color">Welcome to Somidu's portfolio terminal.</span></div>
+            <div class="term-line"><span class="term-output-color">Type <span class="term-prompt-color">help</span> for
+                    available commands.</span></div>
         </div>
-        <div class="admin-error-msg" id="admin-error-msg">⚠️ No more keys to success — Power to admin</div>
-        <button class="admin-login-submit" id="admin-login-btn" onclick="attemptAdminLogin()">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-            Authenticate
-        </button>
-        <div class="admin-login-cancel" onclick="closeAdminLogin()">Cancel — Return to Public View</div>
-        <div class="admin-login-hint">no more keys to success | Power to admin</div>
+        <div class="term-input-line">
+            <span class="term-prompt-color">somidu@portfolio:~$&nbsp;</span>
+            <input type="text" id="term-input" autocomplete="off">
+        </div>
     </div>
-</div>
 
-<!-- MANAGE DEPLOYMENTS MODAL -->
-<div id="modal-overlay">
-    <div id="modal-box">
-        <div class="modal-header">
-            <span class="modal-title">⚙️ Manage Deployments</span>
-            <div style="display:flex;align-items:center;gap:0.75rem">
-                <span id="pin-counter" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted)">0 / 6 pinned</span>
-                <button class="modal-close" onclick="closeDeploymentsModal()">✕</button>
+    <!-- ADMIN LOGIN MODAL -->
+    <div id="admin-login-overlay">
+        <div id="admin-login-box">
+            <div class="admin-login-header">
+                <div class="admin-login-icon">🔐</div>
+                <div class="admin-login-title">Admin Access</div>
+                <div class="admin-login-subtitle">// Restricted — Authorisation Personnel Only</div>
+            </div>
+            <div class="admin-input-group">
+                <div class="admin-input-label">🔑 Password</div>
+                <input type="password" id="admin-password-input" placeholder="Enter admin password">
+                <span id="admin-pw-toggle" onclick="toggleAdminPwVisibility()">👁</span>
+            </div>
+            <div class="admin-error-msg" id="admin-error-msg">⚠️ No more keys to success — Power to admin</div>
+            <button class="admin-login-submit" id="admin-login-btn" onclick="attemptAdminLogin()">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                    <path
+                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                Authenticate
+            </button>
+            <div class="admin-login-cancel" onclick="closeAdminLogin()">Cancel — Return to Public View</div>
+            <div class="admin-login-hint">no more keys to success | Power to admin</div>
+        </div>
+    </div>
+
+    <!-- MANAGE DEPLOYMENTS MODAL -->
+    <div id="modal-overlay">
+        <div id="modal-box">
+            <div class="modal-header">
+                <span class="modal-title">⚙️ Manage Deployments</span>
+                <div style="display:flex;align-items:center;gap:0.75rem">
+                    <span id="pin-counter"
+                        style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted)">0 / 6
+                        pinned</span>
+                    <button class="modal-close" onclick="closeDeploymentsModal()">✕</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-grid" id="all-projects-modal"></div>
             </div>
         </div>
-        <div class="modal-body">
-            <div class="modal-grid" id="all-projects-modal"></div>
+    </div>
+
+    <!-- ADD PROJECT MODAL -->
+    <div id="add-project-overlay">
+        <div id="add-project-box">
+            <div class="add-proj-header">
+                <span class="add-proj-title">🚀 New Deployment</span>
+                <button class="add-proj-close" onclick="closeAddProject()">✕</button>
+            </div>
+            <div class="add-proj-body">
+                <div class="form-group" style="margin-bottom:1rem"><label>Title *</label><input type="text"
+                        id="ap-title" placeholder="Project name"></div>
+                <div class="form-group" style="margin-bottom:1rem"><label>Category *</label><input type="text"
+                        id="ap-category" placeholder="e.g. Mobile App • Flutter"></div>
+                <div class="form-group" style="margin-bottom:1rem"><label>Description *</label><textarea
+                        id="ap-description" rows="3" placeholder="Describe your project..."></textarea></div>
+                <div class="form-group" style="margin-bottom:1rem"><label>Tags (comma separated)</label><input
+                        type="text" id="ap-tags" placeholder="Flutter, Firebase, Dart"></div>
+                <div class="form-group" style="margin-bottom:1rem"><label>Video link (YouTube, Google Drive, TikTok,
+                        Vimeo or .mp4)</label><input type="text" id="ap-youtube"
+                        placeholder="Paste any video link here — it will preview automatically"></div>
+                <div class="form-group" style="margin-bottom:1rem"><label>Video orientation</label><select
+                        id="ap-orient"
+                        style="width:100%;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:0.8rem 1rem;color:var(--text-primary);font-size:0.95rem;outline:none;">
+                        <option value="auto">Auto-detect (Shorts/TikTok = portrait)</option>
+                        <option value="landscape">Landscape (16:9)</option>
+                        <option value="portrait">Portrait (9:16)</option>
+                        <option value="square">Square (1:1)</option>
+                    </select></div>
+                <div class="form-group" style="margin-bottom:1rem"><label>GitHub URL</label><input type="url"
+                        id="ap-github" placeholder="https://github.com/..."></div>
+                <div class="form-group" style="margin-bottom:1rem"><label>Live Demo URL</label><input type="url"
+                        id="ap-live" placeholder="https://..."></div>
+                <label
+                    style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--text-secondary);cursor:pointer">
+                    <input type="checkbox" id="ap-pin" checked style="accent-color:var(--accent)"> Pin to featured
+                    deployments
+                </label>
+            </div>
+            <div class="add-proj-footer">
+                <button onclick="closeAddProject()" class="btn btn-ghost btn-sm">Cancel</button>
+                <button onclick="submitNewProject()" class="btn btn-primary btn-sm">🚀 Deploy Project</button>
+            </div>
         </div>
     </div>
-</div>
 
-<!-- ADD PROJECT MODAL -->
-<div id="add-project-overlay">
-    <div id="add-project-box">
-        <div class="add-proj-header">
-            <span class="add-proj-title">🚀 New Deployment</span>
-            <button class="add-proj-close" onclick="closeAddProject()">✕</button>
-        </div>
-        <div class="add-proj-body">
-            <div class="form-group" style="margin-bottom:1rem"><label>Title *</label><input type="text" id="ap-title" placeholder="Project name"></div>
-            <div class="form-group" style="margin-bottom:1rem"><label>Category *</label><input type="text" id="ap-category" placeholder="e.g. Mobile App • Flutter"></div>
-            <div class="form-group" style="margin-bottom:1rem"><label>Description *</label><textarea id="ap-description" rows="3" placeholder="Describe your project..."></textarea></div>
-            <div class="form-group" style="margin-bottom:1rem"><label>Tags (comma separated)</label><input type="text" id="ap-tags" placeholder="Flutter, Firebase, Dart"></div>
-            <div class="form-group" style="margin-bottom:1rem"><label>Video link (YouTube, Google Drive, TikTok, Vimeo or .mp4)</label><input type="text" id="ap-youtube" placeholder="Paste any video link here — it will preview automatically"></div>
-            <div class="form-group" style="margin-bottom:1rem"><label>Video orientation</label><select id="ap-orient" style="width:100%;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:0.8rem 1rem;color:var(--text-primary);font-size:0.95rem;outline:none;"><option value="auto">Auto-detect (Shorts/TikTok = portrait)</option><option value="landscape">Landscape (16:9)</option><option value="portrait">Portrait (9:16)</option><option value="square">Square (1:1)</option></select></div>
-            <div class="form-group" style="margin-bottom:1rem"><label>GitHub URL</label><input type="url" id="ap-github" placeholder="https://github.com/..."></div>
-            <div class="form-group" style="margin-bottom:1rem"><label>Live Demo URL</label><input type="url" id="ap-live" placeholder="https://..."></div>
-            <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--text-secondary);cursor:pointer">
-                <input type="checkbox" id="ap-pin" checked style="accent-color:var(--accent)"> Pin to featured deployments
-            </label>
-        </div>
-        <div class="add-proj-footer">
-            <button onclick="closeAddProject()" class="btn btn-ghost btn-sm">Cancel</button>
-            <button onclick="submitNewProject()" class="btn btn-primary btn-sm">🚀 Deploy Project</button>
+
+    <!-- EDIT PROJECT MODAL -->
+    <div id="edit-project-overlay">
+        <div id="edit-project-box">
+            <div class="add-proj-header">
+                <span class="add-proj-title">✏️ Edit Deployment</span>
+                <button class="add-proj-close" onclick="closeEditProject()">✕</button>
+            </div>
+            <div class="add-proj-body">
+                <input type="hidden" id="ep-id">
+                <div class="form-group" style="margin-bottom:1rem"><label>Title *</label><input type="text"
+                        id="ep-title" placeholder="Project name"></div>
+                <div class="form-group" style="margin-bottom:1rem"><label>Category *</label><input type="text"
+                        id="ep-category" placeholder="e.g. Mobile App • Flutter"></div>
+                <div class="form-group" style="margin-bottom:1rem"><label>Description *</label><textarea
+                        id="ep-description" rows="4" placeholder="Describe your project..."></textarea></div>
+                <div class="form-group" style="margin-bottom:1rem"><label>Tags (comma separated)</label><input
+                        type="text" id="ep-tags" placeholder="Flutter, Firebase, Dart"></div>
+                <div class="form-group" style="margin-bottom:1rem"><label>Video link (YouTube, Google Drive, TikTok,
+                        Vimeo or .mp4)</label><input type="text" id="ep-youtube"
+                        placeholder="Paste any video link here — it will preview automatically"></div>
+                <div class="form-group" style="margin-bottom:1rem"><label>Video orientation</label><select
+                        id="ep-orient"
+                        style="width:100%;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:0.8rem 1rem;color:var(--text-primary);font-size:0.95rem;outline:none;">
+                        <option value="auto">Auto-detect (Shorts/TikTok = portrait)</option>
+                        <option value="landscape">Landscape (16:9)</option>
+                        <option value="portrait">Portrait (9:16)</option>
+                        <option value="square">Square (1:1)</option>
+                    </select></div>
+                <div class="form-group" style="margin-bottom:1rem"><label>GitHub URL</label><input type="url"
+                        id="ep-github" placeholder="https://github.com/..."></div>
+                <div class="form-group" style="margin-bottom:1rem"><label>Live Demo URL</label><input type="url"
+                        id="ep-live" placeholder="https://..."></div>
+            </div>
+            <div class="add-proj-footer">
+                <button onclick="closeEditProject()" class="btn btn-ghost btn-sm">Cancel</button>
+                <button onclick="saveEditProject()" class="btn btn-primary btn-sm">💾 Save Changes</button>
+            </div>
         </div>
     </div>
-</div>
 
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container"></div>
 
-<!-- EDIT PROJECT MODAL -->
-<div id="edit-project-overlay">
-    <div id="edit-project-box">
-        <div class="add-proj-header">
-            <span class="add-proj-title">✏️ Edit Deployment</span>
-            <button class="add-proj-close" onclick="closeEditProject()">✕</button>
-        </div>
-        <div class="add-proj-body">
-            <input type="hidden" id="ep-id">
-            <div class="form-group" style="margin-bottom:1rem"><label>Title *</label><input type="text" id="ep-title" placeholder="Project name"></div>
-            <div class="form-group" style="margin-bottom:1rem"><label>Category *</label><input type="text" id="ep-category" placeholder="e.g. Mobile App • Flutter"></div>
-            <div class="form-group" style="margin-bottom:1rem"><label>Description *</label><textarea id="ep-description" rows="4" placeholder="Describe your project..."></textarea></div>
-            <div class="form-group" style="margin-bottom:1rem"><label>Tags (comma separated)</label><input type="text" id="ep-tags" placeholder="Flutter, Firebase, Dart"></div>
-            <div class="form-group" style="margin-bottom:1rem"><label>Video link (YouTube, Google Drive, TikTok, Vimeo or .mp4)</label><input type="text" id="ep-youtube" placeholder="Paste any video link here — it will preview automatically"></div>
-            <div class="form-group" style="margin-bottom:1rem"><label>Video orientation</label><select id="ep-orient" style="width:100%;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:0.8rem 1rem;color:var(--text-primary);font-size:0.95rem;outline:none;"><option value="auto">Auto-detect (Shorts/TikTok = portrait)</option><option value="landscape">Landscape (16:9)</option><option value="portrait">Portrait (9:16)</option><option value="square">Square (1:1)</option></select></div>
-            <div class="form-group" style="margin-bottom:1rem"><label>GitHub URL</label><input type="url" id="ep-github" placeholder="https://github.com/..."></div>
-            <div class="form-group" style="margin-bottom:1rem"><label>Live Demo URL</label><input type="url" id="ep-live" placeholder="https://..."></div>
-        </div>
-        <div class="add-proj-footer">
-            <button onclick="closeEditProject()" class="btn btn-ghost btn-sm">Cancel</button>
-            <button onclick="saveEditProject()" class="btn btn-primary btn-sm">💾 Save Changes</button>
-        </div>
-    </div>
-</div>
-
-<!-- TOAST CONTAINER -->
-<div id="toast-container"></div>
-
-<script src="cv-data.js?v=20261228a"></script>
-<script src="app.js?v=20261228j"></script>
-<script src="kavi.js?v=20261228b"></script>
-<script src="cv-engine.js?v=20261228h"></script>
-<script src="cv-pdf.js?v=20261228a"></script>
-<script src="cv-export.js?v=20261228a"></script>
-<script src="cv-studio.js?v=20261228h"></script>
-<script src="publish.js?v=20261228a"></script>
-<script src="sigiriya-run.js?v=20261228d"></script>
+    <script src="cv-data.js?v=20261228a"></script>
+    <script src="app.js?v=20261228j"></script>
+    <script src="kavi.js?v=20261228b"></script>
+    <script src="cv-engine.js?v=20261228h"></script>
+    <script src="cv-pdf.js?v=20261228a"></script>
+    <script src="cv-export.js?v=20261228a"></script>
+    <script src="cv-studio.js?v=20261228h"></script>
+    <script src="cv-engine.js?v=20261228k"></script>
+    <script src="cv-pdf.js?v=20261228k"></script>
+    <script src="cv-export.js?v=20261228k"></script>
+    <script src="cv-studio.js?v=20261228k"></script>
+    <script src="publish.js?v=20261228a"></script>
+    <script src="sigiriya-run.js?v=20261228d"></script>
 </body>
+
 </html>
