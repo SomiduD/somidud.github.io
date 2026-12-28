@@ -344,11 +344,11 @@ input, textarea, select { font-family: var(--font-sans); }
 }
 #hero-canvas {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    opacity: 0.75;
+    opacity: 0.5;
     pointer-events: none;
     z-index: 1;
 }
-[data-theme="light"] #hero-canvas { opacity: 0.75; }
+[data-theme="light"] #hero-canvas { opacity: 0.45; }
 .hero-inner {
     position: relative; z-index: 10;
     width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 1.5rem;
