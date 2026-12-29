@@ -345,19 +345,141 @@ function initTypewriter() {
 })();
 
 // ============================================================
-// MUSIC TOGGLE
+// MUSIC TOGGLE (Plays welcome.mp3 if present, or built-in Apple-style Ambient Synth)
 // ============================================================
 (function initMusic() {
+    let ctx = null, masterGain = null, synthRunning = false, chordTimer = null, arpTimer = null;
+    let chordIdx = 0;
+
+    // Warm Maj9 / Add9 ambient progression (Fmaj7 -> Em7 -> Dm9 -> Cmaj9)
+    const CHORDS = [
+        [174.61, 220.00, 261.63, 329.63, 392.00], // Fmaj9
+        [164.81, 196.00, 246.94, 293.66, 392.00], // Em7(add11)
+        [146.83, 174.61, 220.00, 261.63, 329.63], // Dm9
+        [130.81, 196.00, 246.94, 293.66, 329.63]  // Cmaj9
+    ];
+    const MELODY = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50]; // C major pentatonic
+
+    function startAmbientSynth() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        if (!ctx) {
+            ctx = new AC();
+            masterGain = ctx.createGain();
+            masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+
+            // Warm low-pass filter + subtle spacious echo delay
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(1150, ctx.currentTime);
+            filter.Q.setValueAtTime(0.7, ctx.currentTime);
+
+            const delay = ctx.createDelay(1.0);
+            delay.delayTime.setValueAtTime(0.42, ctx.currentTime);
+            const fb = ctx.createGain();
+            fb.gain.setValueAtTime(0.32, ctx.currentTime);
+            const wet = ctx.createGain();
+            wet.gain.setValueAtTime(0.28, ctx.currentTime);
+
+            filter.connect(masterGain);
+            filter.connect(delay);
+            delay.connect(fb);
+            fb.connect(delay);
+            delay.connect(wet);
+            wet.connect(masterGain);
+            masterGain.connect(ctx.destination);
+            ctx._bus = filter;
+        }
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+        const now = ctx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+        masterGain.gain.exponentialRampToValueAtTime(0.18, now + 1.2);
+        synthRunning = true;
+
+        const playChord = () => {
+            if (!synthRunning || !ctx) return;
+            const freqs = CHORDS[chordIdx % CHORDS.length];
+            chordIdx++;
+            const t = ctx.currentTime;
+            freqs.forEach((f, i) => {
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = i === 0 ? 'sine' : 'triangle';
+                osc.frequency.setValueAtTime(f, t);
+                osc.detune.setValueAtTime((i % 2 === 0 ? 1 : -1) * 4, t);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(i === 0 ? 0.16 : 0.065, t + 1.4);
+                g.gain.exponentialRampToValueAtTime(0.0008, t + 5.6);
+                osc.connect(g);
+                g.connect(ctx._bus);
+                osc.start(t);
+                osc.stop(t + 5.8);
+            });
+        };
+
+        const playBell = () => {
+            if (!synthRunning || !ctx) return;
+            if (Math.random() < 0.32) return; // natural breathing space
+            const f = MELODY[Math.floor(Math.random() * MELODY.length)];
+            const t = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(0.055, t + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.0006, t + 2.2);
+            osc.connect(g);
+            g.connect(ctx._bus);
+            osc.start(t);
+            osc.stop(t + 2.3);
+        };
+
+        playChord();
+        chordTimer = setInterval(playChord, 5200);
+        arpTimer = setInterval(playBell, 1650);
+        return true;
+    }
+
+    function stopAmbientSynth() {
+        synthRunning = false;
+        clearInterval(chordTimer);
+        clearInterval(arpTimer);
+        if (ctx && masterGain) {
+            const now = ctx.currentTime;
+            masterGain.gain.cancelScheduledValues(now);
+            masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+            masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         const btn = document.getElementById('music-btn');
         const audio = document.getElementById('welcome-audio');
         const body = document.body;
-        if (!btn || !audio) return;
+        if (!btn) return;
+        let usingFile = false;
+
         btn.addEventListener('click', () => {
-            if (audio.paused) {
-                audio.play().then(() => body.setAttribute('data-audio-state', 'playing')).catch(() => { });
+            const isPlaying = body.getAttribute('data-audio-state') === 'playing';
+            if (!isPlaying) {
+                if (audio) {
+                    audio.volume = 0.35;
+                    audio.play().then(() => {
+                        usingFile = true;
+                        body.setAttribute('data-audio-state', 'playing');
+                    }).catch(() => {
+                        usingFile = false;
+                        if (startAmbientSynth()) body.setAttribute('data-audio-state', 'playing');
+                    });
+                } else if (startAmbientSynth()) {
+                    body.setAttribute('data-audio-state', 'playing');
+                }
             } else {
-                audio.pause();
+                if (usingFile && audio) audio.pause();
+                stopAmbientSynth();
                 body.setAttribute('data-audio-state', 'paused');
             }
         });
